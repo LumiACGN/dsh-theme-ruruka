@@ -80,5 +80,5 @@ node scripts/verify-plugin.mjs
 
 ## 许可与素材声明 / License
 
-- 代码与样式框架采用 **MITNC** 非商业开源许可，详见 [LICENSE](LICENSE)。
+- 代码与样式框架采用 **MIT + NO CLAUDE License (MITNC-1.0)** 许可，详见 [LICENSE](LICENSE)。
 - 角色形象与插画素材说明详见 [docs/ASSETS-CREDITS.md](docs/ASSETS-CREDITS.md)。
