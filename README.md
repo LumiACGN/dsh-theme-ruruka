@@ -1,5 +1,8 @@
 # @lumiacgn/dsh-theme-ruruka · 森亚露露卡魔法少女彩漫主题
 
+[![npm version](https://img.shields.io/npm/v/@lumiacgn/dsh-theme-ruruka?color=9b72f2)](https://www.npmjs.com/package/@lumiacgn/dsh-theme-ruruka)
+[![GitHub release](https://img.shields.io/github/v/release/LumiACGN/dsh-theme-ruruka?color=f272a8)](https://github.com/LumiACGN/dsh-theme-ruruka/releases)
+
 面向 **DeepSeek Harness（DSH `0.2.2` – `0.4.x`）** 的独立开源二次元魔法少女彩漫主题插件。内置 12 张 4K 级清晰度分镜母版、SVG 蕾丝花边与魔法道具装饰、昼夜双生配色与一键还原官方模式——**零外部依赖，开箱即用**。
 
 ---
@@ -38,7 +41,21 @@
 
 ## 安装与卸载 / Install
 
-### 方式一：通过 DSH 插件界面 / CLI 直接安装（推荐）
+### 方式一：通过 npm / DSH 插件安装（推荐）
+
+在 DSH **插件 → 添加插件** 中填入：
+
+```text
+@lumiacgn/dsh-theme-ruruka
+```
+
+或通过 CLI 安装：
+
+```sh
+dsh plugin add @lumiacgn/dsh-theme-ruruka
+```
+
+### 方式二：从 GitHub 仓库直接安装
 
 在 DSH **插件 → 添加插件** 中填入：
 
@@ -52,7 +69,7 @@ github:LumiACGN/dsh-theme-ruruka
 dsh plugin add github:LumiACGN/dsh-theme-ruruka
 ```
 
-### 方式二：Windows 本地脚本安装 / 卸载
+### 方式三：Windows 本地脚本安装 / 卸载
 
 ```powershell
 # Windows 一键安全安装（自动备份 cordis.patch.yml）
