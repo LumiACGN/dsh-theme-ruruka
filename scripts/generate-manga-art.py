@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate 4K-crisp COLORFUL/PASTEL Moria Ruruka manga master panels for DSH 0.4.x.
 
-Produces 12 high-resolution master WebP panels (4 artworks x 3 colorful editions):
+Produces 39 high-resolution master WebP panels (13 artworks x 3 colorful editions):
   - duotone    (Default Light: airy lilac paper, soft 15° amethyst x 75° sakura-pink
                 fine halftones, silky thin plum-lavender linework, luminous highlights)
   - manuscript (Full-Color Pastel Anime-Manga — preserves full golden hair, amethyst
@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import math
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
@@ -24,32 +24,61 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SRC_DIR = REPO_ROOT / "raw-sources"
 
-SOURCE_FILES: Dict[str, str] = {
-    "blush": "blush.jpg",       # STRICT upper crop y <= 0.415
-    "carousel": "carousel.jpg",
-    "loreve": "loreve.jpg",
-    "icecream": "icecream.jpg",
-}
+SOURCE_BASES: List[str] = [
+    "blush",      # STRICT upper crop y <= 0.415
+    "carousel",
+    "loreve",
+    "icecream",
+    "pink",       # cleaned retouch version
+    "bun",
+    "glance",
+    "pop",
+    "daily",      # pre-transformation daily Ruruka
+    "sunset",     # STRICT safe SFW upper portrait crop
+    "nap",        # 16:9 widescreen hero
+    "swing",      # watermark-cropped
+    "butterfly",
+]
+
+VALID_EXTS: Tuple[str, ...] = (".png", ".jpg", ".jpeg", ".webp")
 
 PANELS_DIR = REPO_ROOT / "assets" / "panels"
 WALLS_DIR = REPO_ROOT / "assets" / "wallpapers"
 IMAGES_DIR = REPO_ROOT / "assets" / "images"
 PREVIEWS_DIR = REPO_ROOT / "assets" / "previews"
 
-# Relative crop boxes (x0, y0, x1, y1) — zero stray magazine text, strictly safe blush crop
+# Relative crop boxes (x0, y0, x1, y1) — zero stray text/watermarks, strictly safe framing
 CROPS: Dict[str, Tuple[float, float, float, float]] = {
-    "blush": (0.04, 0.00, 0.96, 0.412),    # CRITICAL SAFETY: NEVER exceed y1 = 0.415!
+    "blush": (0.04, 0.00, 0.96, 0.412),     # CRITICAL SAFETY: NEVER exceed y1 = 0.415!
     "carousel": (0.00, 0.00, 1.00, 0.66),
-    "loreve": (0.22, 0.16, 0.80, 0.62),    # Pure stained-glass side profile, zero text
-    "icecream": (0.02, 0.02, 0.98, 0.71),  # Face + bow + full mint/berry ice cream cone
+    "loreve": (0.22, 0.16, 0.80, 0.62),     # Pure stained-glass side profile, zero text
+    "icecream": (0.02, 0.02, 0.98, 0.71),   # Face + bow + full mint/berry ice cream cone
+    "pink": (0.04, 0.02, 0.98, 0.78),
+    "bun": (0.00, 0.00, 1.00, 0.96),
+    "glance": (0.00, 0.00, 1.00, 0.68),
+    "pop": (0.00, 0.00, 1.00, 1.00),
+    "daily": (0.00, 0.00, 1.00, 0.94),
+    "sunset": (0.04, 0.00, 0.96, 0.435),    # Safe upper portrait crop: face, hair, tiara, shoulders, heart necklace
+    "nap": (0.00, 0.00, 1.00, 1.00),
+    "swing": (0.22, 0.03, 0.985, 0.78),     # Crops out top-left watermark
+    "butterfly": (0.00, 0.00, 1.00, 0.88),
 }
 
-# 4K-crisp master resolutions (1 master file per artwork per edition)
+# Role-tuned retina master resolutions (1 master file per artwork per edition)
 PANEL_SIZES: Dict[str, Tuple[int, int]] = {
-    "blush": (1280, 704),
-    "carousel": (800, 940),
-    "loreve": (820, 860),
-    "icecream": (800, 940),
+    "blush": (1120, 616),
+    "nap": (1120, 616),
+    "carousel": (620, 728),
+    "icecream": (620, 728),
+    "glance": (620, 728),
+    "pink": (620, 728),
+    "swing": (620, 740),
+    "butterfly": (640, 760),
+    "loreve": (620, 650),
+    "pop": (620, 620),
+    "sunset": (620, 640),
+    "daily": (600, 680),
+    "bun": (560, 640),
 }
 
 
@@ -324,23 +353,28 @@ def build_preview_spread(edition: str, panel_imgs: Dict[str, Image.Image]) -> No
     place("carousel", (28, 36, 206, 262), sh_a)
     place("loreve", (28, 286, 206, 484), sh_b)
     place("blush", (236, 30, 724, 298), sh_b)
-    place("icecream", (754, 36, 932, 262), sh_a)
-    place("blush", (754, 286, 932, 484), sh_a)
+    place("glance", (754, 36, 932, 262), sh_a)
+    place("butterfly", (754, 286, 932, 484), sh_a)
     card_bg = (30, 25, 44) if edition == "gothic" else (255, 255, 255)
     d.rectangle([282, 376, 686, 466], fill=sh_b)
     d.rectangle([278, 372, 682, 462], fill=card_bg, outline=border_map[edition], width=2)
     save_webp(canvas, PREVIEWS_DIR / f"{edition}.webp", quality=82)
 
 
+def resolve_source(src_dir: Path, name: str) -> Path:
+    for ext in VALID_EXTS:
+        cand = src_dir / f"{name}{ext}"
+        if cand.exists():
+            return cand
+    raise FileNotFoundError(f"Missing source artwork '{name}' ({'/'.join(VALID_EXTS)}) in {src_dir}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate 4K pastel manga WebP panels from 4 source illustrations.")
-    parser.add_argument("--source-dir", type=Path, default=DEFAULT_SRC_DIR, help="Directory containing blush.jpg, carousel.jpg, loreve.jpg, icecream.jpg")
+    parser = argparse.ArgumentParser(description="Generate 39 retina pastel manga WebP panels from 13 source illustrations.")
+    parser.add_argument("--source-dir", type=Path, default=DEFAULT_SRC_DIR, help="Directory containing source illustrations")
     args = parser.parse_args()
 
-    sources = {name: args.source_dir / fname for name, fname in SOURCE_FILES.items()}
-    for name, path in sources.items():
-        if not path.exists():
-            raise FileNotFoundError(f"Missing source artwork '{name}': {path}")
+    sources = {name: resolve_source(args.source_dir, name) for name in SOURCE_BASES}
 
     # Clean old panel & wallpaper files
     PANELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -364,17 +398,17 @@ def main() -> None:
     for edition, render_fn in EDITIONS.items():
         print(f"\n--- Edition: {edition} ---")
         preview_imgs: Dict[str, Image.Image] = {}
-        q = 72 if edition == "duotone" else 76
+        q = 68 if edition == "duotone" else 72
         for name, img in loaded.items():
             pw, ph = PANEL_SIZES[name]
             rgb_4k = crop_cover_4k(img, CROPS[name], pw, ph, bias_y=0.22)
-            rendered = render_fn(rgb_4k, replace_white_bg=(name == "blush")) if edition == "gothic" else render_fn(rgb_4k)
+            rendered = render_fn(rgb_4k, replace_white_bg=(name in ("blush", "glance"))) if edition == "gothic" else render_fn(rgb_4k)
             styled = Image.fromarray(rendered, "RGB")
             total_bytes += save_webp(styled, PANELS_DIR / f"{edition}-{name}.webp", quality=q)
             preview_imgs[name] = styled
         build_preview_spread(edition, preview_imgs)
 
-    print(f"\nTotal embedded WebP footprint (12 4K master panels + avatar): {total_bytes / 1024:.1f} KB")
+    print(f"\nTotal embedded WebP footprint (39 master panels + avatar): {total_bytes / 1024:.1f} KB")
 
 
 if __name__ == "__main__":

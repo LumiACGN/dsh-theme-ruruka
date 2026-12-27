@@ -43,11 +43,12 @@
     }
   ],
   "scenes": [
-    { "id": "mix", "label": "四景混排" },
-    { "id": "blush", "label": "绯红悸动" },
-    { "id": "carousel", "label": "星光木马" },
-    { "id": "loreve", "label": "紫晶魔杖" },
-    { "id": "icecream", "label": "海滨雪糕" }
+    { "id": "mix", "label": "七景全展" },
+    { "id": "nap", "label": "阳光午憩" },
+    { "id": "starlight", "label": "星空紫蝶" },
+    { "id": "daily", "label": "变身日常" },
+    { "id": "pink", "label": "樱粉特辑" },
+    { "id": "icecream", "label": "雪糕甜点" }
   ],
   "composerModes": [
     { "id": "persistent", "label": "常驻" },

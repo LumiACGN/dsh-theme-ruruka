@@ -9,8 +9,8 @@
 
 ## 替换为你自己的插画素材
 
-1. 准备 4 张源图放入任意目录（如 `./raw-sources/`），命名为：`blush.jpg`、`carousel.jpg`、`loreve.jpg`、`icecream.jpg`。
-2. 运行 4K 分镜管线脚本（需 Python + Pillow + NumPy）：
+1. 准备 13 张源图放入任意目录（如 `./raw-sources/`），支持 `.png` / `.jpg` / `.jpeg` / `.webp`，命名为：`blush`、`carousel`、`loreve`、`icecream`、`pink`、`bun`、`glance`、`pop`、`daily`、`sunset`、`nap`、`swing`、`butterfly`。
+2. 运行高清分镜管线脚本（需 Python + Pillow + NumPy，输出 39 张 WebP 母版）：
    ```bash
    python scripts/generate-manga-art.py --source-dir ./raw-sources
    ```

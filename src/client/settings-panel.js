@@ -115,7 +115,7 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ge
     body.append(grid)
 
     if (Array.isArray(presets.scenes)) {
-      body.append(buildSegmented('主分镜场景（四图）', 'data-rk-scene', presets.scenes, (id) => {
+      body.append(buildSegmented('主分镜场景（十三图 · 零重复）', 'data-rk-scene', presets.scenes, (id) => {
         prefs.update({ scene: id })
       }))
     }
@@ -172,7 +172,7 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ge
     const foot = document.createElement('div')
     foot.className = 'ruruka-drawer-foot'
     const footHint = document.createElement('span')
-    footHint.textContent = 'Ctrl+Alt+R · v0.4'
+    footHint.textContent = 'Ctrl+Alt+R · v0.5'
     const quickNative = document.createElement('button')
     quickNative.type = 'button'
     quickNative.className = 'ruruka-mini-btn ruruka-native-btn'

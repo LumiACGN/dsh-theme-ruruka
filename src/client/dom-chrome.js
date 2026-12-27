@@ -35,7 +35,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   let disposed = false
   let pendingTimer = 0
   let prevBusy = false
-  let lastStickerEdition = ''
+  let lastStickerKey = ''
   let lastFlanksCrowded = false
   let unsubPanel = null
 
@@ -246,9 +246,11 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
 
     const ed = prefs.runtime.edition || 'duotone'
-    if (ed !== lastStickerEdition && sidebarStickerImg) {
-      lastStickerEdition = ed
-      sidebarStickerImg.src = assets[`${ed}_icecream`] || assets.duotone_icecream || assets.avatar
+    const sbArt = backdrop.getSidebarArt?.() || 'bun'
+    const stickerKey = `${ed}:${sbArt}`
+    if (stickerKey !== lastStickerKey && sidebarStickerImg) {
+      lastStickerKey = stickerKey
+      sidebarStickerImg.src = assets[`${ed}_${sbArt}`] || assets[`${ed}_bun`] || assets.avatar
     }
 
     // Carrier guards so native tooltips/dialogs inside the sidebar never clip under the frame

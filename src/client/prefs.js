@@ -7,7 +7,7 @@
 const STORAGE_KEY = 'dsh-theme-ruruka:prefs:v4'
 const LEGACY_KEY = 'dsh-theme-ruruka:prefs:v3'
 const VALID_PRESETS = new Set(['dual', 'manuscript', 'gothic', 'duotone', 'native'])
-const VALID_SCENES = new Set(['mix', 'blush', 'carousel', 'loreve', 'icecream'])
+const VALID_SCENES = new Set(['mix', 'nap', 'starlight', 'daily', 'pink', 'icecream', 'blush', 'carousel', 'loreve'])
 const VALID_COMPOSER_MODES = new Set(['persistent', 'capsule', 'scroll'])
 const BOOL_KEYS = ['panelsEnabled', 'sidebarOrnament', 'particlesEnabled', 'bootEnabled', 'sfxEnabled', 'focusMode']
 

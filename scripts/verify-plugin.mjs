@@ -114,19 +114,19 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.4.4')
+  assert.equal(pkg.version, '0.5.0')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
   const bundleBuf = fs.readFileSync(path.join(ROOT, 'lib/client.js'))
   const bundleMB = bundleBuf.length / (1024 * 1024)
-  assert.ok(bundleMB < 3.0, `Bundle too large: ${bundleMB.toFixed(2)} MB (limit 3.0 MB)`)
+  assert.ok(bundleMB < 5.5, `Bundle too large: ${bundleMB.toFixed(2)} MB (limit 5.5 MB)`)
   const bundleCode = bundleBuf.toString('utf8')
   const codeNoComments = bundleCode.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
   assert.ok(!codeNoComments.includes('@deepseek-ai/dsh-client-runtime'))
   assert.ok(!/\bsetTheme\s*\(/.test(codeNoComments))
   assert.ok(!/ui-theme\.preference\s*=/.test(codeNoComments))
-  console.log(`[PASS] Manifest, DSH 0.4.x contract & bundle budget (${bundleMB.toFixed(2)} MB < 3.0 MB)`)
+  console.log(`[PASS] Manifest, DSH 0.4.x contract & bundle budget (${bundleMB.toFixed(2)} MB < 5.5 MB)`)
 
   const hostMod = await import('file://' + path.join(ROOT, 'lib/index.js').replace(/\\/g, '/'))
   assert.equal(typeof hostMod.apply, 'function')
@@ -282,10 +282,13 @@ async function run() {
   assert.equal(bundleCode.split(avatarSample).length - 1, 1)
   const panelSample = fs.readFileSync(path.join(ROOT, 'assets/panels/duotone-blush.webp')).toString('base64').slice(0, 64)
   assert.equal(bundleCode.split(panelSample).length - 1, 1)
+  for (const key of ['duotone_butterfly', 'duotone_daily', 'duotone_pink', 'duotone_swing', 'duotone_sunset', 'duotone_nap', 'duotone_bun', 'duotone_glance', 'duotone_pop']) {
+    assert.ok(bundleCode.includes(`"${key}"`), `Bundle must include asset key ${key}`)
+  }
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
-  console.log('[PASS] Single-instance 4K asset embedding & header ornament verified')
-  console.log('\nALL v0.4.4 VERIFICATION CHECKS PASSED!')
+  console.log('[PASS] Single-instance 13-art embedding & header ornament verified')
+  console.log('\nALL v0.5.0 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

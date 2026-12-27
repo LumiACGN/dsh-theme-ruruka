@@ -27,20 +27,17 @@ const JS_ORDER = [
   'index.js',
 ]
 
-const ASSET_MAP = {
-  avatar: 'assets/images/ruruka-avatar.webp',
-  duotone_blush: 'assets/panels/duotone-blush.webp',
-  duotone_carousel: 'assets/panels/duotone-carousel.webp',
-  duotone_loreve: 'assets/panels/duotone-loreve.webp',
-  duotone_icecream: 'assets/panels/duotone-icecream.webp',
-  manuscript_blush: 'assets/panels/manuscript-blush.webp',
-  manuscript_carousel: 'assets/panels/manuscript-carousel.webp',
-  manuscript_loreve: 'assets/panels/manuscript-loreve.webp',
-  manuscript_icecream: 'assets/panels/manuscript-icecream.webp',
-  gothic_blush: 'assets/panels/gothic-blush.webp',
-  gothic_carousel: 'assets/panels/gothic-carousel.webp',
-  gothic_loreve: 'assets/panels/gothic-loreve.webp',
-  gothic_icecream: 'assets/panels/gothic-icecream.webp',
+const PANEL_ART_KEYS = [
+  'blush', 'carousel', 'loreve', 'icecream',
+  'pink', 'bun', 'glance', 'pop', 'daily',
+  'sunset', 'nap', 'swing', 'butterfly',
+]
+
+const ASSET_MAP = { avatar: 'assets/images/ruruka-avatar.webp' }
+for (const ed of ['duotone', 'manuscript', 'gothic']) {
+  for (const art of PANEL_ART_KEYS) {
+    ASSET_MAP[`${ed}_${art}`] = `assets/panels/${ed}-${art}.webp`
+  }
 }
 
 function readDataUri(relPath) {

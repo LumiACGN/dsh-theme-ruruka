@@ -3,8 +3,8 @@
  * Replaces the fixed stretched 1920x1080 image with:
  *   1. Infinite-resolution CSS halftone wash + paper texture
  *   2. Crisp inline SVG speedlines & subtle rotating magic rings
- *   3. Individually positioned high-DPI manga panel DOM cards using ALL 4
- *      newly uploaded Ruruka artworks (blush, carousel, loreve, icecream)
+ *   3. Individually positioned high-DPI manga panel DOM cards using 13 distinct
+ *      Ruruka artworks (zero duplication across all 7 visible slots!)
  *   4. Bottom-left editorial chapter card + bottom-right Wand & Ice Cream sticker
  *
  * Because every panel is placed with responsive clamp()/percentages inside
@@ -22,11 +22,16 @@ import {
 } from './svg-assets.js'
 
 const SCENE_LAYOUTS = {
-  mix: { hero: 'blush', lt: 'carousel', lm: 'loreve', lb: 'icecream', rt: 'icecream', rb: 'blush' },
-  blush: { hero: 'blush', lt: 'blush', lm: 'loreve', lb: 'carousel', rt: 'carousel', rb: 'blush' },
-  carousel: { hero: 'carousel', lt: 'blush', lm: 'carousel', lb: 'loreve', rt: 'loreve', rb: 'icecream' },
-  loreve: { hero: 'loreve', lt: 'carousel', lm: 'loreve', lb: 'blush', rt: 'blush', rb: 'icecream' },
-  icecream: { hero: 'icecream', lt: 'icecream', lm: 'blush', lb: 'carousel', rt: 'carousel', rb: 'loreve' },
+  mix: { hero: 'blush', lt: 'carousel', lm: 'loreve', lb: 'pop', rt: 'glance', rb: 'butterfly', sb: 'bun' },
+  nap: { hero: 'nap', lt: 'swing', lm: 'bun', lb: 'daily', rt: 'sunset', rb: 'pink', sb: 'icecream' },
+  starlight: { hero: 'blush', lt: 'swing', lm: 'carousel', lb: 'loreve', rt: 'sunset', rb: 'butterfly', sb: 'pop' },
+  daily: { hero: 'nap', lt: 'daily', lm: 'icecream', lb: 'bun', rt: 'glance', rb: 'pink', sb: 'pop' },
+  pink: { hero: 'blush', lt: 'pink', lm: 'pop', lb: 'bun', rt: 'sunset', rb: 'glance', sb: 'daily' },
+  icecream: { hero: 'nap', lt: 'icecream', lm: 'daily', lb: 'bun', rt: 'carousel', rb: 'swing', sb: 'pop' },
+  // Legacy compatibility aliases (zero duplication!)
+  blush: { hero: 'blush', lt: 'pink', lm: 'loreve', lb: 'pop', rt: 'sunset', rb: 'glance', sb: 'bun' },
+  carousel: { hero: 'nap', lt: 'carousel', lm: 'swing', lb: 'loreve', rt: 'glance', rb: 'butterfly', sb: 'daily' },
+  loreve: { hero: 'blush', lt: 'loreve', lm: 'butterfly', lb: 'pop', rt: 'swing', rb: 'pink', sb: 'icecream' },
 }
 
 const EDITION_META = {
@@ -156,6 +161,11 @@ export function createBackdrop({ assets, prefs }) {
     if (subEl) subEl.textContent = meta.sub
   }
 
+  function getSidebarArt() {
+    const scene = prefs.getSnapshot().scene || 'mix'
+    return (SCENE_LAYOUTS[scene] || SCENE_LAYOUTS.mix).sb || 'bun'
+  }
+
   function dispose() {
     if (disposed) return
     disposed = true
@@ -164,5 +174,5 @@ export function createBackdrop({ assets, prefs }) {
 
   if (document.body) mountInto(document.body)
   sync()
-  return { element: stage, mountInto, sync, dispose }
+  return { element: stage, mountInto, sync, getSidebarArt, dispose }
 }
