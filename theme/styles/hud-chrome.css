@@ -401,8 +401,21 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] [role="treeitem"]::a
 
 /* =========================================================================
  * CONVERSATION HEADER (pastel halftone ribbon + hanging lace + bow crest + pill tabs)
+ * Strictly scoped to headers with [data-conversation-tabs] so the empty Hero header
+ * stays clean and never stacks a second lace trim beneath top-trim.
  * ========================================================================= */
-body[data-dsh-ruruka] [data-slot="conversation.header"] > header,
+html[data-ruruka-phase="hero"] [data-ruruka-chrome="header-ornament"] {
+  display: none !important;
+}
+
+html[data-ruruka-phase="hero"] [data-slot="conversation.header"] > header:not(:has([data-conversation-tabs])) {
+  background: transparent !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 body[data-dsh-ruruka] header:has([data-conversation-tabs]) {
   position: relative;
   z-index: 21;
@@ -416,7 +429,6 @@ body[data-dsh-ruruka] header:has([data-conversation-tabs]) {
   backdrop-filter: blur(12px);
 }
 
-body[data-dsh-ruruka] [data-slot="conversation.header"] > header > :not([data-ruruka-owned]),
 body[data-dsh-ruruka] header:has([data-conversation-tabs]) > :not([data-ruruka-owned]) {
   position: relative;
   z-index: 2;
@@ -515,7 +527,7 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-chrome="header-orname
 }
 
 /* Conversation pill tabs (对话 / 轨迹 / 统计) */
-body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"] {
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-tabs][role="tablist"] > button[role="tab"] {
   position: relative;
   border-radius: 999px !important;
   padding: 3px 12px !important;
@@ -525,13 +537,13 @@ body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
-body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"]:hover {
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-tabs][role="tablist"] > button[role="tab"]:hover {
   background: rgba(155, 114, 223, 0.14) !important;
   border-color: var(--rk-border-soft) !important;
   color: var(--rk-ink) !important;
 }
 
-body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"] {
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"] {
   background: var(--rk-card-bg) !important;
   border: 1.5px solid var(--rk-border) !important;
   color: var(--rk-accent) !important;
@@ -539,31 +551,31 @@ body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has
   box-shadow: 2px 2px 0 var(--rk-shadow-alt, var(--rk-shadow-hard)), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
 }
 
-body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"]::before {
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"]::before {
   content: "✦";
   margin-right: 4px;
   font-size: 9px;
   color: var(--rk-gold);
 }
 
-body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"]::after {
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"]::after {
   opacity: 0 !important;
 }
 
 /* Non-tab header buttons with strict popup/dialog overlay guard */
-body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) button:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):not([role="tab"]) {
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) button:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):not([role="tab"]) {
   border-radius: 8px;
   transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
-body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) button:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):not([role="tab"]):hover {
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) button:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):not([role="tab"]):hover {
   background: var(--rk-header-pill-bg) !important;
   border-color: var(--rk-border-soft) !important;
   box-shadow: 1.5px 1.5px 0 var(--rk-shadow-hard);
   transform: translateY(-0.5px);
 }
 
-html[data-ruruka-busy="1"] [data-slot="conversation.header"] > header::after {
+html[data-ruruka-busy="1"] body[data-dsh-ruruka] header:has([data-conversation-tabs])::after {
   content: "";
   position: absolute;
   left: 0;
@@ -969,7 +981,6 @@ body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::af
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  body[data-dsh-ruruka] [data-slot="conversation.header"] > header,
   body[data-dsh-ruruka] header:has([data-conversation-tabs]),
   [data-conversation-content] [data-chat-flow-kind="assistant-step"] > * > * > * > div[class*="markdown"],
   body[data-dsh-ruruka][data-ruruka-panel-page] [class*="centerCol"]::before {

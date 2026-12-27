@@ -292,7 +292,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
 
   function syncHeaderOrnaments() {
     for (const [hdr, rail] of headerRails) {
-      if (!hdr.isConnected || rail.parentElement !== hdr) {
+      if (!hdr.isConnected || rail.parentElement !== hdr || !hdr.querySelector?.('[data-conversation-tabs]')) {
         rail.remove()
         ownedNodes.delete(rail)
         headerRails.delete(hdr)
@@ -300,11 +300,13 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
     let headers = []
     try {
-      headers = document.querySelectorAll?.('[data-slot="conversation.header"] > header, header:has([data-conversation-tabs])') || []
+      headers = document.querySelectorAll?.('header:has([data-conversation-tabs])') || []
     } catch {
-      headers = document.querySelectorAll?.('[data-slot="conversation.header"] > header') || []
+      const candidates = document.querySelectorAll?.('[data-slot="conversation.header"] > header') || []
+      headers = Array.from(candidates).filter((hdr) => Boolean(hdr.querySelector?.('[data-conversation-tabs]')))
     }
     for (const hdr of headers) {
+      if (!hdr.querySelector?.('[data-conversation-tabs]')) continue
       if (headerRails.has(hdr)) continue
       const rail = createHeaderOrnament()
       headerRails.set(hdr, rail)
