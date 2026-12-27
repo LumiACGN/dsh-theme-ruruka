@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 (2026-12-27)
+
+- **用户发送消息胶囊气泡精修**：适配 DSH 真实气泡节点（`userRow` / `bubble`、`command-input`、`question-reply`，严格排除 `[role="tooltip"]` 与 `bubbleWidth` 包装层），升级为与输入框呼应的**魔法少女胶囊风格**——双层内描边、粉紫/薄荷微光底色、偏移柔硬阴影、左上角迷你**紫晶魔法杖**与底部内缘**微蕾丝星点花边**。
+- 同步更新 `tools/preview-bench.html` 示例 DOM 结构。
+
 ## 0.4.1 (2026-12-27)
 
 - 将 `package.json` 的 `license` 规范化为 `SEE LICENSE IN LICENSE` 并添加 `publishConfig.access: "public"`，完整兼容 npm 与 `dsh.so` 自动预检。

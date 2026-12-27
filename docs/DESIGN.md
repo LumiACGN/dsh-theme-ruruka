@@ -1,6 +1,6 @@
 # 森亚露露卡（Moria Ruruka）DSH 主题设计规范
 
-> 包名：`@lumiacgn/dsh-theme-ruruka` · 版本：`0.4.1`
+> 包名：`@lumiacgn/dsh-theme-ruruka` · 版本：`0.4.2`
 
 ## 1. 架构与安全设计原则
 
