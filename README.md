@@ -1,0 +1,84 @@
+# @lumiacgn/dsh-theme-ruruka · 森亚露露卡魔法少女彩漫主题
+
+面向 **DeepSeek Harness（DSH `0.2.2` – `0.4.x`）** 的独立开源二次元魔法少女彩漫主题插件。内置 12 张 4K 级清晰度分镜母版、SVG 蕾丝花边与魔法道具装饰、昼夜双生配色与一键还原官方模式——**零外部依赖，开箱即用**。
+
+---
+
+## 精选刊号预览 / Presets
+
+| 紫晶樱粉 · 双色漫 (`duotone` · 浅) | 彩漫绘本 · 全彩刊 (`manuscript` · 浅) | 暗夜星晶 · 哥特彩漫 (`gothic` · 深) |
+| :---: | :---: | :---: |
+| ![Duotone](assets/previews/duotone.webp) | ![Manuscript](assets/previews/manuscript.webp) | ![Gothic](assets/previews/gothic.webp) |
+
+点击右下角 **`露露卡`** 按钮（或按 **`Ctrl + Alt + R`**）即可即时切换 **4 档预设**：
+
+- **`紫晶樱粉 · 昼夜双生`（默认）**：自动跟随 DSH 明暗模式——浅色采用 **紫晶 15° × 樱粉 75° 清透双色漫**，深色采用 **暗夜星晶哥特彩漫**。
+- **`彩漫绘本 · 全彩刊`**：保留四张插画完整全彩与细腻暖紫漫线、柔和阴影网点。
+- **`暗夜星晶 · 哥特彩漫`**：固定深色——黑曜紫夜、鎏金星阵与宝石彩漫高光。
+- **`还原 DSH 官方默认`**：立刻卸载全部皮肤样式、令牌覆盖、分镜与装饰，无需重启即可恢复原生 DSH，随时可一键切回。
+
+---
+
+## 特性一览 / Features
+
+- **全屏自适应 4K 分镜布局**：主画布直接挂载在 DSH `centerCol` 内（`overflow: clip`），两侧全高分镜列随窗口宽度自适应伸缩，零裁切、零偏移；窄窗或打开右侧栏时通过 `ResizeObserver` 自动优雅避让。
+- **插件页 / 自动化页清晰阅读**：订阅官方 `ctx.layout.panelInfo`（含 DOM 回退），进入非对话页面时自动收起分镜、粒子与上下花边，铺设磨砂阅读纸并保持文字 100% 清晰可读。
+- **魔法少女花边与道具装饰**：
+  - 顶部 / 底部可平铺 SVG 扇贝蕾丝边，搭配中央哥特蝴蝶结心石徽章与交叉魔杖徽章（对话态与插件页自动平滑收起）。
+  - 侧边栏四角巴洛克花纹边框、顶部网点、书签式会话高亮与底部带渐隐遮罩的雪糕贴纸小景（自动适配折叠/窄栏与弹出提示层级）。
+  - 输入框顶部蕾丝边 + 蝴蝶结 + 左侧**紫晶新月魔法杖** + 右侧**薄荷草莓双球雪糕**（支持轻柔悬浮动效与聚焦星辉）。
+- **克制且顺手的控制面板（`Ctrl + Alt + R`）**：
+  - **5 档主分镜场景**：四景混排 / 绯红悸动 / 星光木马 / 紫晶魔杖 / 海滨雪糕。
+  - **3 种输入框形态**：常驻 / 闲置胶囊 / 上滑滚隐。
+  - **6 项独立开关**：漫画分镜立绘 / 侧栏花纹与贴纸 / 魔法星心粒子 / 启动开机动画（含重播）/ 魔法交互音效 / 专注阅读（`Ctrl + Alt + F`）。
+- **WCAG 2.1 AA/AAA 对比度**：3 套主题 × 205 项令牌，**51/51** 对比度断言全部通过。
+- **安全可逆**：仅通过 Cordis 注入标准客户端插件与 `overrideTokens`，**绝不修改 `app.asar` 或官方包**。
+
+---
+
+## 安装与卸载 / Install
+
+### 方式一：通过 DSH 插件界面 / CLI 直接安装（推荐）
+
+在 DSH **插件 → 添加插件** 中填入：
+
+```text
+github:LumiACGN/dsh-theme-ruruka
+```
+
+或通过 CLI 安装：
+
+```sh
+dsh plugin add github:LumiACGN/dsh-theme-ruruka
+```
+
+### 方式二：Windows 本地脚本安装 / 卸载
+
+```powershell
+# Windows 一键安全安装（自动备份 cordis.patch.yml）
+powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1
+
+# 彻底卸载并回滚
+powershell -ExecutionPolicy Bypass -File .\scripts\uninstall-windows.ps1
+```
+
+## 本地构建与校验 / Build & Verify
+
+```powershell
+# 可选：放入 blush.jpg / carousel.jpg / loreve.jpg / icecream.jpg 后重新生成 4K 分镜 WebP（需 Pillow + NumPy）
+python scripts/generate-manga-art.py --source-dir ./raw-sources
+
+# 构建独立单包 lib/client.js 并执行全部校验
+node scripts/build.mjs
+node scripts/check-contrast.mjs
+node scripts/verify-plugin.mjs
+```
+
+独立浏览器调试页：直接打开 `tools/preview-bench.html` 即可预览首页、对话态、插件页与明暗切换效果。
+
+---
+
+## 许可与素材声明 / License
+
+- 代码与样式框架采用 **MITNC** 非商业开源许可，详见 [LICENSE](LICENSE)。
+- 角色形象与插画素材说明详见 [docs/ASSETS-CREDITS.md](docs/ASSETS-CREDITS.md)。

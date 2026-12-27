@@ -1,0 +1,5 @@
+# @lumiacgn/dsh-theme-ruruka bundle patch
+# Inserts the client presentation plugin idempotently into the DSH plugin roster.
+- insert:
+    - id: ui-skin-ruruka
+      name: '@lumiacgn/dsh-theme-ruruka'

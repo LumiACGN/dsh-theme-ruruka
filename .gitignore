@@ -1,0 +1,20 @@
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Temporary staging & local backups
+.tmp/
+*.bak
+*.backup
+coverage/

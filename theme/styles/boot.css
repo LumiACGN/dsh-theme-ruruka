@@ -1,0 +1,185 @@
+/* =========================================================================
+ * @lumiacgn/dsh-theme-ruruka v0.3 — Edition-Aware Manga Boot Intro
+ * ========================================================================= */
+
+.ruruka-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--rk-paper);
+  color: var(--rk-ink);
+  user-select: none;
+}
+
+.ruruka-boot-frame {
+  position: absolute;
+  inset: 18px;
+  border: 2px solid var(--rk-border);
+  box-shadow: inset 0 0 0 4px var(--rk-paper), inset 0 0 0 5.5px var(--rk-accent);
+  pointer-events: none;
+}
+
+.ruruka-boot-corner {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+}
+
+.ruruka-boot-corner svg { width: 100%; height: 100%; display: block; }
+.ruruka-boot-corner.is-tl { top: 4px; left: 4px; }
+.ruruka-boot-corner.is-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+.ruruka-boot-corner.is-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+.ruruka-boot-corner.is-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+
+.ruruka-boot-wand-l,
+.ruruka-boot-ice-r {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ruruka-boot-wand-l { left: -74px; bottom: 26px; }
+.ruruka-boot-ice-r { right: -64px; bottom: 22px; width: 58px; height: 72px; }
+.ruruka-boot-wand-l svg,
+.ruruka-boot-ice-r svg { width: 100%; height: 100%; display: block; }
+
+.ruruka-boot-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px;
+}
+
+.ruruka-boot-ring-wrap {
+  position: relative;
+  width: 204px;
+  height: 204px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ruruka-boot-ring {
+  position: absolute;
+  inset: 0;
+  color: var(--rk-border);
+  opacity: 0;
+}
+
+.ruruka-boot-ring.outer svg {
+  width: 100%;
+  height: 100%;
+  animation: ruruka-spin-cw 18s linear infinite;
+}
+
+.ruruka-boot-ring.inner {
+  inset: 26px;
+  color: var(--rk-accent);
+}
+
+.ruruka-boot-ring.inner svg {
+  width: 100%;
+  height: 100%;
+  animation: ruruka-spin-ccw 12s linear infinite;
+}
+
+.ruruka-boot-emblem {
+  position: relative;
+  z-index: 2;
+  width: 124px;
+  color: var(--rk-border);
+}
+
+.ruruka-boot-portrait {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2.5px solid var(--rk-border);
+  box-shadow: 0 0 0 4px var(--rk-paper), 0 0 0 6px var(--rk-accent);
+  opacity: 0;
+}
+
+.ruruka-boot-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+.ruruka-boot-title {
+  margin: 4px 0 0;
+  font-family: var(--ruruka-font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: 0.20em;
+  opacity: 0;
+}
+
+.ruruka-boot-sub {
+  margin: 0;
+  font-size: 12.5px;
+  letter-spacing: 0.18em;
+  color: var(--rk-accent);
+  font-weight: 600;
+  opacity: 0;
+}
+
+.ruruka-boot-progress {
+  width: 220px;
+  height: 3px;
+  border: 1px solid var(--rk-border-soft);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.ruruka-boot-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--rk-border), var(--rk-accent));
+}
+
+.ruruka-boot-curtain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, var(--rk-accent), var(--rk-paper));
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.ruruka-boot-skip {
+  position: absolute;
+  right: 28px;
+  bottom: 26px;
+  z-index: 5;
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: 1.5px solid var(--rk-border);
+  background: var(--rk-card-bg);
+  color: var(--rk-ink);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--rk-shadow-hard);
+  cursor: pointer;
+}
+
+.ruruka-boot-skip:hover {
+  background: var(--rk-accent);
+  color: #FFFFFF;
+}
+
+@keyframes ruruka-spin-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ruruka-spin-ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }

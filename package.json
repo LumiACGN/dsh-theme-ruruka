@@ -1,0 +1,71 @@
+{
+  "name": "@lumiacgn/dsh-theme-ruruka",
+  "version": "0.4.0",
+  "icon": "assets/plugin-icon.webp",
+  "description": "Moria Ruruka (森亚露露卡) 4K-crisp colorful/pastel magical-girl manga theme plugin for DeepSeek Harness (DSH 0.2.2–0.4.x) with full DSH layout adaptation, ornate bow/wand/ice-cream chrome, and interactive composer/scene switchers.",
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <1.0.0"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./skin.json": "./skin.json",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "verify": "node scripts/check-contrast.mjs && node scripts/verify-plugin.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LumiACGN/dsh-theme-ruruka.git"
+  },
+  "homepage": "https://github.com/LumiACGN/dsh-theme-ruruka#readme",
+  "bugs": {
+    "url": "https://github.com/LumiACGN/dsh-theme-ruruka/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "dsh-theme",
+    "dsh-skin",
+    "anime",
+    "manga",
+    "magical-girl",
+    "ruruka",
+    "dual-theme"
+  ],
+  "author": "LumiACGN",
+  "license": "MITNC",
+  "files": [
+    "lib",
+    "theme",
+    "assets",
+    "cordis.patch.yml",
+    "skin.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
+}

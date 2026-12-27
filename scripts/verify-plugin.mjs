@@ -1,0 +1,289 @@
+#!/usr/bin/env node
+/**
+ * Verification suite for @lumiacgn/dsh-theme-ruruka v0.4.0.
+ * Checks manifest, DSH 0.4.x safety, layout injection, panel-page reading sheet
+ * toggle, dual Light(duotone)<->Dark(gothic) auto-switch, adopt() immunity,
+ * bundle size budget (< 3.0 MB), single-instance asset embedding, and 0-leak dispose.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import vm from 'node:vm'
+import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(__dirname, '..')
+
+function createMockElement(tagName) {
+  const attrs = new Map()
+  const styles = new Map()
+  const classes = new Set()
+  const children = []
+  const listeners = new Map()
+  const dataset = new Proxy({}, {
+    get: (_, prop) => attrs.get('data-' + prop.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())),
+    set: (_, prop, val) => {
+      attrs.set('data-' + prop.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), String(val))
+      return true
+    },
+    deleteProperty: (_, prop) => {
+      attrs.delete('data-' + prop.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()))
+      return true
+    },
+  })
+  const el = {
+    tagName: tagName.toUpperCase(),
+    nodeType: 1,
+    id: '',
+    textContent: '',
+    innerHTML: '',
+    hidden: false,
+    firstChild: null,
+    parentElement: null,
+    dataset,
+    classList: {
+      add: (...ns) => ns.forEach((n) => classes.add(n)),
+      remove: (...ns) => ns.forEach((n) => classes.delete(n)),
+      contains: (n) => classes.has(n),
+      toggle: (n, force) => (force === undefined ? (classes.has(n) ? classes.delete(n) : classes.add(n)) : (force ? classes.add(n) : classes.delete(n))),
+    },
+    style: {
+      setProperty: (k, v) => styles.set(k, String(v)),
+      getPropertyValue: (k) => styles.get(k) || '',
+      removeProperty: (k) => styles.delete(k),
+    },
+    get className() { return [...classes].join(' ') },
+    set className(v) { classes.clear(); String(v).split(/\s+/).filter(Boolean).forEach((n) => classes.add(n)) },
+    get attributes() { return [...attrs.keys()] },
+    get children() { return children },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
+    hasAttribute: (k) => attrs.has(k),
+    removeAttribute: (k) => attrs.delete(k),
+    toggleAttribute: (k, force) => {
+      const next = force === undefined ? !attrs.has(k) : Boolean(force)
+      if (next) attrs.set(k, '')
+      else attrs.delete(k)
+      return next
+    },
+    append: (...nodes) => {
+      for (const n of nodes) { if (!n) continue; n.parentElement = el; children.push(n) }
+      el.firstChild = children[0] || null
+    },
+    prepend: (...nodes) => {
+      for (const n of nodes.reverse()) { if (!n) continue; n.parentElement = el; children.unshift(n) }
+      el.firstChild = children[0] || null
+    },
+    remove: () => {
+      if (el.parentElement) {
+        const idx = el.parentElement._children.indexOf(el)
+        if (idx >= 0) el.parentElement._children.splice(idx, 1)
+        el.parentElement = null
+      }
+    },
+    get _children() { return children },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    closest: () => null,
+    contains: () => false,
+    getBoundingClientRect: () => ({ width: 1280, height: 800, left: 260, top: 32, right: 1540, bottom: 832 }),
+    getContext: () => ({
+      setTransform() {}, clearRect() {}, save() {}, restore() {}, translate() {},
+      rotate() {}, scale() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {},
+      arc() {}, ellipse() {}, bezierCurveTo() {}, quadraticCurveTo() {}, fill() {},
+    }),
+    addEventListener: (ev, fn) => {
+      if (!listeners.has(ev)) listeners.set(ev, new Set())
+      listeners.get(ev).add(fn)
+    },
+    removeEventListener: (ev, fn) => listeners.get(ev)?.delete(fn),
+    dispatchEvent: () => true,
+    animate: () => ({ finished: Promise.resolve(), cancel() {}, pause() {}, play() {} }),
+  }
+  return el
+}
+
+function collectOwned(root, acc = []) {
+  for (const ch of root._children) {
+    if (ch.getAttribute?.('data-ruruka-owned') === 'true') acc.push(ch)
+    collectOwned(ch, acc)
+  }
+  return acc
+}
+
+async function run() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+  assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
+  assert.equal(pkg.version, '0.4.0')
+  assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
+  assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
+
+  const bundleBuf = fs.readFileSync(path.join(ROOT, 'lib/client.js'))
+  const bundleMB = bundleBuf.length / (1024 * 1024)
+  assert.ok(bundleMB < 3.0, `Bundle too large: ${bundleMB.toFixed(2)} MB (limit 3.0 MB)`)
+  const bundleCode = bundleBuf.toString('utf8')
+  const codeNoComments = bundleCode.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  assert.ok(!codeNoComments.includes('@deepseek-ai/dsh-client-runtime'))
+  assert.ok(!/\bsetTheme\s*\(/.test(codeNoComments))
+  assert.ok(!/ui-theme\.preference\s*=/.test(codeNoComments))
+  console.log(`[PASS] Manifest, DSH 0.4.x contract & bundle budget (${bundleMB.toFixed(2)} MB < 3.0 MB)`)
+
+  const hostMod = await import('file://' + path.join(ROOT, 'lib/index.js').replace(/\\/g, '/'))
+  assert.equal(typeof hostMod.apply, 'function')
+  hostMod.apply({})
+  console.log('[PASS] Host entry (lib/index.js) clean ESM & DOM-free')
+
+  const htmlEl = createMockElement('html')
+  const headEl = createMockElement('head')
+  const bodyEl = createMockElement('body')
+  const activeTimers = new Set()
+  const activeRafs = new Set()
+  let tid = 1
+  let rid = 1
+  const fakeStorage = new Map()
+  let loadedModule = null
+  const themeLayers = new Map()
+  const themeListeners = new Set()
+  const panelListeners = new Set()
+  let emissions = 0
+  let scheme = 'light'
+  let activePanelId = null
+
+  function applyMerged() {
+    for (const layer of themeLayers.values()) {
+      for (const [k, pair] of Object.entries(layer)) {
+        assert.equal(typeof pair.light, 'string')
+        assert.equal(typeof pair.dark, 'string')
+        bodyEl.style.setProperty(k, pair[scheme])
+      }
+    }
+  }
+  function emitChange() {
+    emissions += 1
+    assert.ok(emissions < 25, 'Recursion detected')
+    applyMerged()
+    const snap = { active: { id: scheme, colorScheme: scheme } }
+    for (const fn of [...themeListeners]) fn(snap)
+  }
+
+  const sandbox = {
+    Symbol, Object, Array, Map, Set, Math, Number, String, Boolean, JSON, Date, RegExp, Promise, Error,
+    encodeURIComponent,
+    performance: { now: () => 16 },
+    ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
+    MutationObserver: class { observe() {} disconnect() {} },
+    document: {
+      documentElement: htmlEl, head: headEl, body: bodyEl, hidden: false, activeElement: null,
+      createElement: createMockElement,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener() {}, removeEventListener() {},
+    },
+    localStorage: {
+      getItem: (k) => (fakeStorage.has(k) ? fakeStorage.get(k) : null),
+      setItem: (k, v) => fakeStorage.set(k, String(v)),
+      removeItem: (k) => fakeStorage.delete(k),
+    },
+    __ModuleLoader__: { load: ({ id, factory }) => { loadedModule = { id, exports: factory() } } },
+  }
+  sandbox.window = {
+    innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1,
+    localStorage: sandbox.localStorage,
+    matchMedia: () => ({ matches: false }),
+    setTimeout: () => { const id = tid++; activeTimers.add(id); return id },
+    clearTimeout: (id) => activeTimers.delete(id),
+    requestAnimationFrame: () => { const id = rid++; activeRafs.add(id); return id },
+    cancelAnimationFrame: (id) => activeRafs.delete(id),
+    addEventListener() {}, removeEventListener() {}, dispatchEvent: () => true,
+    __ModuleLoader__: sandbox.__ModuleLoader__,
+  }
+  sandbox.globalThis = sandbox
+
+  vm.runInNewContext(bundleCode, sandbox, { filename: 'lib/client.js' })
+  assert.equal(loadedModule.id, '@lumiacgn/dsh-theme-ruruka')
+  assert.deepEqual(Array.from(loadedModule.exports.inject), ['theme', 'layout'])
+
+  let disposeEffect = null
+  const mockCtx = {
+    theme: {
+      getTheme: () => ({ active: { id: scheme, colorScheme: scheme } }),
+      overrideTokens: (src, tokens) => {
+        themeLayers.set(src, tokens)
+        applyMerged()
+        emitChange()
+        return () => { themeLayers.delete(src); emitChange() }
+      },
+    },
+    layout: {
+      panelInfo: {
+        getSnapshot: () => ({ activePanelId }),
+        subscribe: (fn) => { panelListeners.add(fn); return () => panelListeners.delete(fn) },
+      },
+    },
+    on: (ev, fn) => {
+      if (ev === 'theme/change') { themeListeners.add(fn); return () => themeListeners.delete(fn) }
+      return () => {}
+    },
+    effect: (fn) => { disposeEffect = fn() },
+  }
+
+  loadedModule.exports.apply(mockCtx)
+  assert.equal(htmlEl.dataset.rurukaEdition, 'duotone', 'Default dual light mode must activate 4K pastel duotone')
+  assert.equal(bodyEl.style.getPropertyValue('--dsw-alias-brand-primary'), '#7432CC')
+  assert.equal(bodyEl.style.getPropertyValue('--dsw-alias-bg-base'), 'transparent')
+  assert.equal(bodyEl.hasAttribute('data-ruruka-panel-page'), false)
+  console.log(`[PASS] Activated default duotone edition (${collectOwned(bodyEl).length} owned nodes)`)
+
+  // Official panel-page state toggling (Plugins / Automations reading sheet fix)
+  activePanelId = 'plugins'
+  panelListeners.forEach((fn) => fn())
+  assert.equal(bodyEl.hasAttribute('data-ruruka-panel-page'), true, 'Plugins page must set data-ruruka-panel-page')
+  activePanelId = null
+  panelListeners.forEach((fn) => fn())
+  assert.equal(bodyEl.hasAttribute('data-ruruka-panel-page'), false, 'Leaving panel page must clear data-ruruka-panel-page')
+  console.log('[PASS] Official ctx.layout.panelInfo panel-page toggle verified')
+
+  // Dual auto-switch Light (duotone) -> Dark (gothic)
+  scheme = 'dark'
+  bodyEl.setAttribute('data-ds-dark-theme', '')
+  emitChange()
+  assert.equal(htmlEl.dataset.rurukaEdition, 'gothic', 'Dual dark mode must activate gothic')
+  assert.equal(bodyEl.style.getPropertyValue('--dsw-alias-brand-primary'), '#C92464')
+  console.log(`[PASS] Dual Light(duotone)↔Dark(gothic) auto-switch & adopt() immunity (emissions=${emissions})`)
+
+  // Verify 1-click "native" official DSH restore mode completely unmounts skin layers & CSS
+  fakeStorage.set('dsh-theme-ruruka:prefs:v4', JSON.stringify({ schemaVersion: 4, data: { preset: 'native' } }))
+  disposeEffect()
+  assert.equal(themeLayers.size, 0)
+  assert.equal(headEl._children.some((n) => n.id === 'dsh-theme-ruruka-style'), false)
+
+  loadedModule.exports.apply(mockCtx)
+  assert.equal(themeLayers.size, 0, 'Native mode must apply 0 token overrides')
+  assert.equal(headEl._children.some((n) => n.id === 'dsh-theme-ruruka-style'), false, 'Native mode must not mount skin stylesheet')
+  assert.equal(headEl._children.some((n) => n.id === 'dsh-theme-ruruka-ui-style'), true, 'Switcher UI stylesheet must remain available in native mode')
+  assert.equal(bodyEl.hasAttribute('data-dsh-ruruka'), false, 'Native mode must not tag body')
+  assert.equal(panelListeners.size, 0, 'Native mode must not listen to panelInfo')
+  console.log('[PASS] Native official DSH restore mode verified (0 overrides, 0 skin CSS, 0 ornaments)')
+
+  // Final spotless dispose from native mode
+  disposeEffect()
+  assert.equal(themeLayers.size, 0)
+  assert.equal(panelListeners.size, 0)
+  assert.equal(collectOwned(headEl).length, 0)
+  assert.equal(collectOwned(bodyEl).length, 0)
+  assert.equal(htmlEl.attributes.filter((a) => a.startsWith('data-ruruka-')).length, 0)
+  assert.equal(bodyEl.hasAttribute('data-dsh-ruruka'), false)
+  assert.equal(bodyEl.hasAttribute('data-ruruka-panel-page'), false)
+  assert.equal(activeTimers.size, 0)
+  assert.equal(activeRafs.size, 0)
+  console.log('[PASS] Spotless teardown verified (0 layers, 0 panel listeners, 0 DOM nodes, 0 attrs, 0 timers, 0 rAFs)')
+
+  const avatarSample = fs.readFileSync(path.join(ROOT, 'assets/images/ruruka-avatar.webp')).toString('base64').slice(0, 64)
+  assert.equal(bundleCode.split(avatarSample).length - 1, 1)
+  const panelSample = fs.readFileSync(path.join(ROOT, 'assets/panels/duotone-blush.webp')).toString('base64').slice(0, 64)
+  assert.equal(bundleCode.split(panelSample).length - 1, 1)
+  console.log('[PASS] Single-instance 4K asset embedding verified')
+  console.log('\nALL v0.4.0 VERIFICATION CHECKS PASSED!')
+}
+
+run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

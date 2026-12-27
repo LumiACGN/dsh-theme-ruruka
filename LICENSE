@@ -1,0 +1,32 @@
+MIT Non-Commercial License (MITNC)
+
+Copyright (c) 2026 LumiACGN
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction for NON-COMMERCIAL PURPOSES, including
+without limitation the rights to use, copy, modify, merge, publish, distribute,
+and/or sublicense copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+1. NON-COMMERCIAL USE ONLY: The Software may NOT be used for commercial
+   purposes, sold, monetized, or bundled into paid products or services
+   without explicit prior written permission from the copyright holder.
+
+2. ATTRIBUTION: The above copyright notice and this permission notice shall
+   be included in all copies or substantial portions of the Software.
+
+3. THIRD-PARTY & FAN-ART ASSETS: This license applies strictly to the plugin
+   source code, build scripts, stylesheets, CSS/SVG design tokens, and
+   documentation authored by LumiACGN. Character designs, hand-drawn reference
+   illustrations, derived wallpapers, and any user-supplied fonts or audio
+   files remain the property of their respective creators and rights holders.
+   See docs/ASSETS-CREDITS.md for attribution and replacement instructions.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

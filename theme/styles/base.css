@@ -1,0 +1,583 @@
+/* =========================================================================
+ * @lumiacgn/dsh-theme-ruruka v0.4 — DSH-Adapted Manga Stage & Panel Sheet
+ * Three curated editions: manuscript (Light) / gothic (Dark) / duotone (Light)
+ * Stage lives strictly INSIDE [class*='centerCol'] — zero clipping or drift!
+ * ========================================================================= */
+
+:root,
+html[data-ruruka-edition="duotone"] {
+  --rk-paper: #FAF7FD;
+  --rk-sidebar-bg: #EFE8F9;
+  --rk-card-bg: #FFFFFF;
+  --rk-panel-sheet: rgba(250, 247, 253, 0.96);
+  --rk-ink: #2B213B;
+  --rk-ink-soft: #5A4972;
+  --rk-ink-muted: #786694;
+  --rk-border: #8B76AE;
+  --rk-border-soft: rgba(139, 118, 174, 0.30);
+  --rk-seam: #E078A8;
+  --rk-accent: #C83E80;
+  --rk-accent-2: #8B5CD4;
+  --rk-gold: #D4A456;
+  --rk-mint: #6ED4B6;
+  --rk-berry: #E676A8;
+  --rk-bow-dark: #4A3070;
+  --rk-wand-shaft: #8E63D4;
+  --rk-wand-gem: #B688F8;
+  --rk-dot-col: rgba(139, 108, 198, 0.105);
+  --rk-shadow-hard: rgba(164, 128, 224, 0.85);
+  --rk-shadow-alt: rgba(232, 138, 180, 0.85);
+  --rk-panel-bg: rgba(255, 255, 255, 0.94);
+  --ruruka-sidebar-w: 260px;
+  --ruruka-font-display: "Cormorant Garamond", "Georgia", "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  --ruruka-font-sans: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Segoe UI Variable", system-ui, sans-serif;
+  --ruruka-font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", "Consolas", monospace;
+}
+
+html[data-ruruka-edition="manuscript"] {
+  --rk-paper: #FAF6F2;
+  --rk-sidebar-bg: #F1E9E2;
+  --rk-card-bg: #FFFFFF;
+  --rk-panel-sheet: rgba(250, 246, 242, 0.96);
+  --rk-ink: #2B2032;
+  --rk-ink-soft: #54425E;
+  --rk-ink-muted: #705D78;
+  --rk-border: #6B5272;
+  --rk-border-soft: rgba(107, 82, 114, 0.28);
+  --rk-seam: #CC4A82;
+  --rk-accent: #C23874;
+  --rk-accent-2: #7A54B8;
+  --rk-gold: #D09B46;
+  --rk-mint: #62CE9E;
+  --rk-berry: #E26296;
+  --rk-bow-dark: #442C52;
+  --rk-wand-shaft: #7A54B8;
+  --rk-wand-gem: #A876EC;
+  --rk-dot-col: rgba(138, 92, 128, 0.085);
+  --rk-shadow-hard: rgba(196, 94, 140, 0.72);
+  --rk-shadow-alt: rgba(140, 98, 186, 0.72);
+  --rk-panel-bg: rgba(255, 255, 255, 0.94);
+}
+
+html[data-ruruka-edition="gothic"] {
+  --rk-paper: #14111E;
+  --rk-sidebar-bg: #1B1728;
+  --rk-card-bg: #1E192C;
+  --rk-panel-sheet: rgba(20, 17, 30, 0.96);
+  --rk-ink: #F2EFF7;
+  --rk-ink-soft: #C8BFD8;
+  --rk-ink-muted: #A49AB8;
+  --rk-border: #D9A74A;
+  --rk-border-soft: rgba(217, 167, 74, 0.34);
+  --rk-seam: #E03074;
+  --rk-accent: #E03074;
+  --rk-accent-2: #9B64E6;
+  --rk-gold: #D9A74A;
+  --rk-mint: #5ECBA6;
+  --rk-berry: #E8548C;
+  --rk-bow-dark: #2B2040;
+  --rk-wand-shaft: #7C52C4;
+  --rk-wand-gem: #B478FF;
+  --rk-dot-col: rgba(217, 167, 74, 0.09);
+  --rk-shadow-hard: rgba(224, 48, 116, 0.72);
+  --rk-shadow-alt: rgba(142, 92, 214, 0.72);
+  --rk-panel-bg: rgba(28, 23, 42, 0.94);
+}
+
+/* Base typography & paper floor. NEVER target [class$="_root"] (protects dsh-better-sidebar). */
+body[data-dsh-ruruka] {
+  font-family: var(--ruruka-font-sans);
+  caret-color: var(--rk-accent);
+  background-color: var(--rk-paper) !important;
+}
+
+body[data-dsh-ruruka]:not([data-ds-dark-theme]),
+body[data-dsh-ruruka][data-ds-dark-theme] {
+  --dsw-alias-bg-base: transparent;
+}
+
+/* Seat centerCol cleanly as the clipping host for stage, trims & particles (NO z-index stacking context!) */
+body[data-dsh-ruruka] [class*="centerCol"],
+body[data-dsh-ruruka] [data-ruruka-pane] {
+  position: relative;
+  overflow: clip;
+  background: var(--rk-paper) !important;
+}
+
+/* Transparent conversation shell ONLY when NOT on a panel page (Plugins / Automations) */
+body[data-dsh-ruruka]:not([data-ruruka-panel-page]) [id="root"] [class*="frame"],
+body[data-dsh-ruruka]:not([data-ruruka-panel-page]) :is([data-slot="main.conversation"], [data-slot="conversation"]) > *,
+body[data-dsh-ruruka]:not([data-ruruka-panel-page]) [data-dockkit-column],
+body[data-dsh-ruruka]:not([data-ruruka-panel-page]) [data-conversation-content] {
+  background: transparent !important;
+}
+
+/* Keep native conversation root above the stage WITHOUT creating a stacking context that traps popups */
+body[data-dsh-ruruka] [class*="centerCol"] > :not(.ruruka-stage):not(.ruruka-particles-canvas):not([data-ruruka-chrome]) {
+  position: relative;
+  z-index: 4;
+}
+
+body[data-dsh-ruruka] code,
+body[data-dsh-ruruka] pre,
+body[data-dsh-ruruka] kbd {
+  font-family: var(--ruruka-font-mono);
+}
+
+/* =========================================================================
+ * PANEL PAGE READING SHEET (Plugins, Automations, Settings, etc.)
+ * Guarantees 100% crisp, opaque, zero-bleed text readability!
+ * ========================================================================= */
+body[data-dsh-ruruka][data-ruruka-panel-page] [class*="centerCol"]::before,
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-pane]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1px, transparent 1.2px) 0 0 / 16px 16px,
+    var(--rk-panel-sheet);
+  -webkit-backdrop-filter: blur(16px) saturate(0.95);
+  backdrop-filter: blur(16px) saturate(0.95);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] > *,
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [data-slot] > * {
+  position: relative;
+  z-index: 5;
+  --dsw-alias-bg-base: var(--rk-paper);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-panels,
+body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-speedlines,
+body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-magic-rings,
+body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-particles-canvas {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* =========================================================================
+ * Composable Zero-Clip Manga Stage (inside [class*='centerCol'])
+ * ========================================================================= */
+.ruruka-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--rk-paper);
+  transition: background-color 220ms ease;
+}
+
+/* Fallback if rendered bare in unit test without centerCol */
+body > .ruruka-stage {
+  position: fixed;
+  left: var(--ruruka-sidebar-w, 260px);
+  top: 32px;
+  right: 0;
+  bottom: 0;
+}
+
+/* Infinite-resolution CSS halftone paper tone */
+.ruruka-stage-tone {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 28%, transparent 0%, var(--rk-paper) 96%),
+    radial-gradient(circle, var(--rk-dot-col) 1.35px, transparent 1.6px) 0 0 / 14px 14px,
+    radial-gradient(circle, var(--rk-dot-col) 1.35px, transparent 1.6px) 7px 7px / 14px 14px,
+    var(--rk-paper);
+}
+
+html[data-ruruka-edition="duotone"] .ruruka-stage-tone {
+  background:
+    linear-gradient(112deg, rgba(116, 50, 204, 0.08) 0%, transparent 24%, transparent 76%, rgba(204, 34, 104, 0.08) 100%),
+    radial-gradient(ellipse 68% 58% at 50% 28%, transparent 0%, var(--rk-paper) 96%),
+    radial-gradient(circle, var(--rk-dot-col) 1.4px, transparent 1.6px) 0 0 / 14px 14px,
+    radial-gradient(circle, rgba(204, 34, 104, 0.075) 1.2px, transparent 1.4px) 7px 7px / 14px 14px,
+    var(--rk-paper);
+}
+
+/* Crisp SVG speedlines */
+.ruruka-stage-speedlines {
+  position: absolute;
+  inset: 0;
+  color: var(--rk-ink);
+  opacity: 0.72;
+  transition: opacity 260ms ease;
+}
+
+.ruruka-stage-speedlines svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+html[data-ruruka-phase="active"] .ruruka-stage-speedlines {
+  opacity: 0.24;
+}
+
+/* Subtle rotating magical circles */
+.ruruka-stage-magic-rings {
+  position: absolute;
+  inset: 0;
+  transition: opacity 260ms ease;
+}
+
+.ruruka-ring {
+  position: absolute;
+  color: var(--rk-gold);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-ring {
+  opacity: 0.36;
+}
+
+html[data-ruruka-edition="duotone"] .ruruka-ring {
+  color: var(--rk-accent-2);
+  opacity: 0.22;
+}
+
+.ruruka-ring svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ruruka-ring.is-center {
+  width: min(460px, 44vw);
+  height: min(460px, 44vw);
+  left: 50%;
+  top: 24%;
+  margin-left: calc(min(460px, 44vw) / -2);
+  margin-top: calc(min(460px, 44vw) / -2);
+  animation: ruruka-spin-slow 48s linear infinite;
+}
+
+.ruruka-ring.is-left {
+  width: min(290px, 26vw);
+  height: min(290px, 26vw);
+  left: -40px;
+  bottom: 40px;
+  animation: ruruka-spin-slow-rev 38s linear infinite;
+}
+
+.ruruka-ring.is-right {
+  width: min(300px, 28vw);
+  height: min(300px, 28vw);
+  right: -46px;
+  bottom: 24px;
+  animation: ruruka-spin-slow 42s linear infinite;
+}
+
+@keyframes ruruka-spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ruruka-spin-slow-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+/* ---- Responsive High-DPI 4-Art Manga Panel Cards ---- */
+.ruruka-stage-panels {
+  position: absolute;
+  inset: 0;
+  transition: opacity 240ms ease;
+}
+
+html[data-ruruka-panels="0"] .ruruka-stage-panels,
+html[data-ruruka-focus="1"] .ruruka-stage-panels,
+html[data-ruruka-focus="1"] .ruruka-stage-speedlines,
+html[data-ruruka-focus="1"] .ruruka-stage-magic-rings {
+  opacity: 0 !important;
+}
+
+.ruruka-panel {
+  position: absolute;
+  margin: 0;
+  border: 2.5px solid var(--rk-border);
+  background: var(--rk-card-bg);
+  box-shadow: 5px 5px 0 var(--rk-shadow-hard);
+  overflow: visible;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ruruka-panel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+/* Hero centerpiece — generously scaled for fullscreen 4K while staying above greeting */
+.ruruka-panel.is-hero {
+  position: absolute;
+  left: 50%;
+  top: clamp(44px, 4.6vh, 60px);
+  width: clamp(460px, 44%, 740px);
+  max-height: 36vh;
+  aspect-ratio: 1280 / 704;
+  transform: translateX(-50%);
+  border-width: 3px;
+  box-shadow: 7px 7px 0 var(--rk-shadow-hard);
+}
+
+.ruruka-hero-sfx {
+  position: absolute;
+  width: clamp(104px, 9.2vw, 152px);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.14));
+}
+
+.ruruka-hero-sfx.is-right {
+  right: -60px;
+  top: 16px;
+  transform: rotate(10deg);
+}
+
+.ruruka-hero-sfx.is-left {
+  left: -58px;
+  bottom: 12px;
+  transform: rotate(-12deg);
+}
+
+/* ---- Full-Height Responsive Flank Manga Columns (fills 100% of fullscreen!) ---- */
+.ruruka-flank {
+  position: absolute;
+  top: clamp(42px, 4.4vh, 56px);
+  bottom: clamp(26px, 3vh, 38px);
+  width: clamp(240px, calc((100% - 860px) / 2 - 22px), 440px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.3vh, 16px);
+  pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ruruka-flank.is-left {
+  left: clamp(14px, 1.4vw, 24px);
+}
+
+.ruruka-flank.is-right {
+  right: clamp(14px, 1.4vw, 24px);
+  bottom: clamp(108px, 11vh, 134px); /* Leaves clean room for Wand + Ice Cream emblem & launcher pill */
+}
+
+.ruruka-flank .ruruka-panel {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.ruruka-flank .ruruka-panel img {
+  object-position: center 20%;
+}
+
+/* Left flank fills entire height with 3 rich panels + integrated chapter plaque */
+.ruruka-panel.is-left-top {
+  flex: 1.15 1 0;
+  box-shadow: 6px 6px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+}
+
+.ruruka-panel.is-left-mid {
+  flex: 1.05 1 0;
+  box-shadow: 6px 6px 0 var(--rk-shadow-hard);
+}
+
+.ruruka-panel.is-left-bottom {
+  flex: 0.90 1 0;
+  box-shadow: 6px 6px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+}
+
+/* Right flank balances with 2 generous expressive panels */
+.ruruka-panel.is-right-top {
+  flex: 1.05 1 0;
+  box-shadow: -6px 6px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+}
+
+.ruruka-panel.is-right-bottom {
+  flex: 1.40 1 0;
+  box-shadow: -6px 6px 0 var(--rk-shadow-hard);
+}
+
+.ruruka-panel-sfx {
+  position: absolute;
+  left: -18px;
+  bottom: -14px;
+  width: clamp(92px, 7.8vw, 126px);
+  transform: rotate(-8deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Integrated chapter plaque anchored cleanly at bottom of left flank */
+.ruruka-chapter-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 9px 14px;
+  border: 2px solid var(--rk-border);
+  background: var(--rk-card-bg);
+  box-shadow: 5px 5px 0 var(--rk-shadow-hard);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.ruruka-chapter-ep {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--rk-ink);
+  letter-spacing: 0.05em;
+}
+
+.ruruka-chapter-title {
+  font-family: var(--ruruka-font-display);
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 700;
+  color: var(--rk-accent);
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+}
+
+.ruruka-chapter-sub {
+  font-size: 9.5px;
+  color: var(--rk-ink-muted);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+
+/* Bottom-right Magic Wand & Double-Scoop Ice Cream Sticker Cluster */
+.ruruka-prop-emblem {
+  position: absolute;
+  right: clamp(20px, 2vw, 34px);
+  bottom: clamp(48px, 5vh, 64px);
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  filter: drop-shadow(3px 4px 0 rgba(22, 20, 26, 0.24));
+  transition: opacity 260ms ease, transform 280ms ease;
+}
+
+.ruruka-prop-wand {
+  width: clamp(78px, 6.4vw, 108px);
+  height: clamp(78px, 6.4vw, 108px);
+  display: block;
+  transform: rotate(-10deg);
+}
+
+.ruruka-prop-icecream {
+  width: clamp(62px, 5.2vw, 86px);
+  height: clamp(76px, 6.4vw, 106px);
+  display: block;
+  margin-left: -14px;
+  transform: rotate(8deg);
+}
+
+.ruruka-prop-wand svg,
+.ruruka-prop-icecream svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Active conversation phase: hide hero centerpiece, keep lush full-height flanks */
+html[data-ruruka-phase="active"] .ruruka-panel.is-hero {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-18px) scale(0.95);
+}
+
+html[data-ruruka-phase="active"] .ruruka-flank {
+  opacity: 0.94;
+}
+
+html[data-ruruka-phase="active"] .ruruka-prop-emblem {
+  opacity: 0.92;
+  transform: scale(0.94);
+}
+
+/* Column-fit flank guard: gracefully yield flanks when centerCol narrows or right pane opens */
+html[data-ruruka-flanks-crowded="1"] .ruruka-flank,
+html[data-ruruka-flanks-crowded="1"] .ruruka-prop-emblem {
+  opacity: 0 !important;
+  transform: scale(0.94) !important;
+}
+
+html[data-ruruka-flanks-crowded="1"] .ruruka-hero-sfx {
+  opacity: 0;
+}
+
+/* ---- Magical-Girl Manga Particles (inside centerCol) ---- */
+.ruruka-particles-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 52%, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 1) 76%);
+  mask-image: radial-gradient(ellipse 46% 52% at 50% 52%, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 1) 76%);
+}
+
+html[data-ruruka-particles="0"] .ruruka-particles-canvas,
+html[data-ruruka-focus="1"] .ruruka-particles-canvas {
+  display: none !important;
+}
+
+/* Crisp manga scrollbar */
+body[data-dsh-ruruka] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+body[data-dsh-ruruka] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body[data-dsh-ruruka] ::-webkit-scrollbar-thumb {
+  background: var(--rk-border-soft);
+  border-radius: 999px;
+}
+
+body[data-dsh-ruruka] ::-webkit-scrollbar-thumb:hover {
+  background: var(--rk-accent);
+}
+
+/* Click sparkle */
+.ruruka-click-ripple {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  z-index: 9100;
+  pointer-events: none;
+  color: var(--rk-accent);
+  animation: ruruka-spark-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ruruka-spark-pop {
+  0% { transform: scale(0.4) rotate(0deg); opacity: 0.95; }
+  100% { transform: scale(1.6) rotate(60deg); opacity: 0; }
+}
+
+@media (max-height: 700px) {
+  .ruruka-panel.is-left-bottom,
+  .ruruka-panel.is-right-bottom {
+    opacity: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruruka-ring,
+  .ruruka-click-ripple,
+  .ruruka-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .ruruka-stage,
+  .ruruka-particles-canvas {
+    display: none !important;
+  }
+}

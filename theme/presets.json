@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 4,
+  "id": "ruruka",
+  "defaults": {
+    "preset": "dual",
+    "scene": "mix",
+    "composerMode": "persistent",
+    "panelsEnabled": true,
+    "sidebarOrnament": true,
+    "particlesEnabled": true,
+    "bootEnabled": true,
+    "sfxEnabled": true,
+    "focusMode": false
+  },
+  "presets": [
+    {
+      "id": "dual",
+      "label": "紫晶樱粉 · 昼夜双生",
+      "sub": "自动跟随 DSH 明暗：浅色紫晶樱粉 / 深色暗夜星晶",
+      "mode": "auto",
+      "swatches": ["#FAF7FD", "#9B72DF", "#E479A8", "#151220"]
+    },
+    {
+      "id": "manuscript",
+      "label": "彩漫绘本 · 全彩刊",
+      "sub": "全彩魔法少女插画 × 精细漫线 × 柔和网点",
+      "mode": "light",
+      "swatches": ["#FAF6F2", "#F1E9E2", "#6B5272", "#D4528A"]
+    },
+    {
+      "id": "gothic",
+      "label": "暗夜星晶 · 哥特彩漫",
+      "sub": "固定深色：黑曜紫夜 × 鎏金星阵 × 宝石高光",
+      "mode": "dark",
+      "swatches": ["#14111E", "#1C1828", "#D9A74A", "#E03074"]
+    },
+    {
+      "id": "native",
+      "label": "还原 DSH 官方默认",
+      "sub": "立刻停用全部漫画装饰与配色，随时可一键切回",
+      "mode": "native",
+      "swatches": ["#FFFFFF", "#F3F4F6", "#4D6BFE", "#111827"]
+    }
+  ],
+  "scenes": [
+    { "id": "mix", "label": "四景混排" },
+    { "id": "blush", "label": "绯红悸动" },
+    { "id": "carousel", "label": "星光木马" },
+    { "id": "loreve", "label": "紫晶魔杖" },
+    { "id": "icecream", "label": "海滨雪糕" }
+  ],
+  "composerModes": [
+    { "id": "persistent", "label": "常驻" },
+    { "id": "capsule", "label": "胶囊" },
+    { "id": "scroll", "label": "滚隐" }
+  ]
+}

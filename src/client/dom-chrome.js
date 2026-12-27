@@ -1,0 +1,448 @@
+/**
+ * Deep DSH 0.4.x DOM Chrome Orchestrator.
+ *   - Official ctx.layout.panelInfo panel-page tracking -> data-ruruka-panel-page
+ *     (makes Plugins, Automations, and all non-chat pages 100% opaque & readable!)
+ *   - Seats stage, particles, top-trim & bottom-trim INSIDE [class*='centerCol']
+ *   - Column-fit flank guard (ResizeObserver with hysteresis) -> data-ruruka-flanks-crowded
+ *   - Sidebar 4-corner baroque-manga filigree frame + bottom sticker vignette
+ *     (safe z-index stacking + tooltip/dialog carrier guards)
+ *   - Workspace tree delta tagging -> rich manga chapter & bookmark ribbon styling
+ *   - Composer ornament rail inside every [data-composer-card]:
+ *     top scalloped lace + center gothic bow + left Magic Wand + right Ice Cream Cone!
+ */
+
+import {
+  SVG_DIAMOND_STAR,
+  SVG_CENTER_BOW_CREST,
+  SVG_BOTTOM_WAND_CREST,
+  SVG_SIDEBAR_CORNER,
+  SVG_MAGIC_WAND,
+  SVG_ICE_CREAM,
+} from './svg-assets.js'
+
+const SIDEBAR_COL_SEL = "[class*='sidebarCol']"
+const CENTER_COL_SEL = "[class*='centerCol']"
+
+const WORKSPACE_FLAGS = [
+  'data-ruruka-workspace-row',
+  'data-ruruka-session-row',
+  'data-ruruka-session-active',
+  'data-ruruka-tooltip-carrier',
+  'data-ruruka-dialog-carrier',
+]
+
+export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, sfx }) {
+  let disposed = false
+  let pendingTimer = 0
+  let prevBusy = false
+  let lastStickerEdition = ''
+  let lastFlanksCrowded = false
+  let unsubPanel = null
+
+  const marks = new Map()
+  const ownedNodes = new Set()
+  const taggedEls = new Set()
+  const composerRails = new Map()
+  const observed = new Set()
+  let resizeObserver = null
+
+  /* ---- Persistent owned chrome layers (moved cleanly into centerCol) ---- */
+  const topTrim = document.createElement('div')
+  topTrim.dataset.rurukaChrome = 'top-trim'
+  topTrim.dataset.rurukaOwned = 'true'
+  topTrim.setAttribute('aria-hidden', 'true')
+  topTrim.innerHTML = `
+    <div class="ruruka-top-lace"></div>
+    <div class="ruruka-top-crest">${SVG_CENTER_BOW_CREST}</div>
+  `
+  ownedNodes.add(topTrim)
+
+  const bottomTrim = document.createElement('div')
+  bottomTrim.dataset.rurukaChrome = 'bottom-trim'
+  bottomTrim.dataset.rurukaOwned = 'true'
+  bottomTrim.setAttribute('aria-hidden', 'true')
+  bottomTrim.innerHTML = `
+    <div class="ruruka-bottom-lace"></div>
+    <div class="ruruka-bottom-crest">${SVG_BOTTOM_WAND_CREST}</div>
+  `
+  ownedNodes.add(bottomTrim)
+
+  let sidebarCorners = null
+  let sidebarVignette = null
+  let sidebarStickerImg = null
+
+  function createSidebarCorners() {
+    const wrap = document.createElement('div')
+    wrap.dataset.rurukaChrome = 'sidebar-corners'
+    wrap.dataset.rurukaOwned = 'true'
+    wrap.setAttribute('aria-hidden', 'true')
+    for (const pos of ['top-left', 'top-right', 'bottom-right', 'bottom-left']) {
+      const c = document.createElement('span')
+      c.dataset.rurukaCorner = pos
+      c.innerHTML = SVG_SIDEBAR_CORNER
+      wrap.append(c)
+    }
+    return wrap
+  }
+
+  function createSidebarVignette() {
+    const wrap = document.createElement('div')
+    wrap.dataset.rurukaChrome = 'sidebar-vignette'
+    wrap.dataset.rurukaOwned = 'true'
+    wrap.setAttribute('aria-hidden', 'true')
+    wrap.innerHTML = `
+      <span class="ruruka-sb-wand">${SVG_MAGIC_WAND}</span>
+      <img class="ruruka-sb-sticker" alt="" decoding="async" draggable="false"/>
+      <span class="ruruka-sb-icecream">${SVG_ICE_CREAM}</span>
+      <div class="ruruka-sb-caption">✦ MORIA RURUKA · 魔法原稿 ✦</div>
+    `
+    return wrap
+  }
+
+  function createComposerOrnament() {
+    const rail = document.createElement('div')
+    rail.dataset.rurukaChrome = 'composer-ornament'
+    rail.dataset.rurukaOwned = 'true'
+    rail.setAttribute('aria-hidden', 'true')
+    rail.innerHTML = `
+      <div class="ruruka-composer-lace"></div>
+      <div class="ruruka-composer-bow">${SVG_CENTER_BOW_CREST}</div>
+      <span class="ruruka-composer-wand">${SVG_MAGIC_WAND}</span>
+      <span class="ruruka-composer-icecream">${SVG_ICE_CREAM}</span>
+      <span class="ruruka-composer-corner is-bl">${SVG_DIAMOND_STAR}</span>
+      <span class="ruruka-composer-corner is-br">${SVG_DIAMOND_STAR}</span>
+    `
+    return rail
+  }
+
+  function hasBox(el) {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return false
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 80
+  }
+
+  function findBoxAncestor(slot) {
+    for (let node = slot; node && node !== document.body; node = node.parentElement) {
+      if (hasBox(node)) return node
+    }
+    return null
+  }
+
+  function setMark(attr, el) {
+    const prev = marks.get(attr)
+    if (prev?.el === el) return
+    if (prev?.owned && prev.el) prev.el.removeAttribute(attr)
+    marks.delete(attr)
+    if (!el) return
+    const owned = !el.hasAttribute(attr)
+    if (owned) el.setAttribute(attr, '')
+    marks.set(attr, { el, owned })
+  }
+
+  function toggleFlag(el, attr, on) {
+    if (!el) return
+    if (on) {
+      if (!el.hasAttribute(attr)) {
+        el.setAttribute(attr, '')
+        taggedEls.add(el)
+      }
+    } else if (el.hasAttribute(attr)) {
+      el.removeAttribute(attr)
+    }
+  }
+
+  function ensureTitlebarBadge() {
+    const tb = document.querySelector('[data-windows-titlebar]')
+    if (!tb || tb.querySelector('.ruruka-titlebar-badge')) return
+    const badge = document.createElement('span')
+    badge.className = 'ruruka-titlebar-badge'
+    badge.dataset.rurukaOwned = 'true'
+    badge.setAttribute('aria-hidden', 'true')
+    badge.innerHTML = `${SVG_DIAMOND_STAR}<span>MORIA RURUKA</span><i class="ruruka-tb-dot"></i>`
+    tb.append(badge)
+    ownedNodes.add(badge)
+  }
+
+  /* ---- Official panel-page state (Plugins / Automations / non-chat pages) ---- */
+  function readPanelPage() {
+    try {
+      const snap = ctx?.layout?.panelInfo?.getSnapshot?.()
+      if (snap && 'activePanelId' in snap) {
+        return snap.activePanelId !== null
+      }
+    } catch { /* fall through to DOM heuristic */ }
+    const mainSlot = document.querySelector('[data-slot="main"]')
+    if (mainSlot && mainSlot.children && mainSlot.children.length > 0) {
+      const hasChat = Boolean(document.querySelector('[data-conversation-content], [data-composer-card], [data-phase="hero"], [data-phase="active"]'))
+      return !hasChat
+    }
+    return false
+  }
+
+  function applyPanelPage() {
+    const isPanel = readPanelPage()
+    if (prefs.runtime.panelPage !== isPanel) {
+      prefs.runtime.panelPage = isPanel
+    }
+    if (document.body) {
+      if (document.body.hasAttribute('data-ruruka-panel-page') !== isPanel) {
+        document.body.toggleAttribute('data-ruruka-panel-page', isPanel)
+      }
+    }
+    if (document.documentElement) {
+      if (document.documentElement.hasAttribute('data-ruruka-panel-page') !== isPanel) {
+        document.documentElement.toggleAttribute('data-ruruka-panel-page', isPanel)
+      }
+    }
+  }
+
+  function detectIsHero() {
+    if (document.querySelector('[data-phase="hero"], [data-slot="conversation.hero.agentPreset"]')) return true
+    const composer = document.querySelector('[data-composer-card]')
+    const hasMessages = Boolean(document.querySelector('[data-conversation-content] [data-message-role], [data-chat-flow-kind="assistant-step"], [data-chat-flow-kind="user"], [data-conversation-content] [class*="_markdown"]'))
+    return Boolean(composer && !hasMessages)
+  }
+
+  function syncSidebarDecoration(sidebarBox) {
+    if (!sidebarBox) return
+    // Mount directly onto the real box-owning sidebarBox (NEVER a display:contents child!)
+    if (!sidebarCorners) {
+      sidebarCorners = createSidebarCorners()
+      ownedNodes.add(sidebarCorners)
+    }
+    if (sidebarCorners.parentElement !== sidebarBox) {
+      if (typeof sidebarBox.prepend === 'function') sidebarBox.prepend(sidebarCorners)
+      else sidebarBox.append(sidebarCorners)
+    }
+
+    if (!sidebarVignette) {
+      sidebarVignette = createSidebarVignette()
+      sidebarStickerImg = sidebarVignette.querySelector?.('.ruruka-sb-sticker') || null
+      ownedNodes.add(sidebarVignette)
+    }
+    if (sidebarVignette.parentElement !== sidebarBox) {
+      if (typeof sidebarBox.prepend === 'function') sidebarBox.prepend(sidebarVignette)
+      else sidebarBox.append(sidebarVignette)
+    }
+
+    const ed = prefs.runtime.edition || 'duotone'
+    if (ed !== lastStickerEdition && sidebarStickerImg) {
+      lastStickerEdition = ed
+      sidebarStickerImg.src = assets[`${ed}_icecream`] || assets.duotone_icecream || assets.avatar
+    }
+
+    // Carrier guards so native tooltips/dialogs inside the sidebar never clip under the frame
+    const kids = sidebarBox.children || []
+    for (const child of kids) {
+      if (child.getAttribute?.('data-ruruka-owned') === 'true') continue
+      toggleFlag(child, 'data-ruruka-tooltip-carrier', Boolean(child.querySelector?.('[role="tooltip"]')))
+      toggleFlag(child, 'data-ruruka-dialog-carrier', Boolean(child.querySelector?.('dialog, [role="dialog"], [role="alertdialog"]')))
+    }
+
+    // Tag workspace & session tree items for editorial chapter styling
+    const rows = sidebarBox.querySelectorAll?.('[role="tree"] [role="treeitem"]') || []
+    for (const row of rows) {
+      const isGroup = row.hasAttribute?.('aria-expanded')
+      const isSession = !isGroup && row.hasAttribute?.('aria-selected')
+      const isSelected = row.getAttribute?.('aria-selected') === 'true'
+      toggleFlag(row, 'data-ruruka-workspace-row', isGroup)
+      toggleFlag(row, 'data-ruruka-session-row', isSession)
+      toggleFlag(row, 'data-ruruka-session-active', isSession && isSelected)
+    }
+  }
+
+  function syncComposerOrnaments() {
+    for (const [card, rail] of composerRails) {
+      if (!card.isConnected || rail.parentElement !== card) {
+        rail.remove()
+        ownedNodes.delete(rail)
+        composerRails.delete(card)
+      }
+    }
+    const cards = document.querySelectorAll?.('[data-composer-card]') || []
+    for (const card of cards) {
+      if (composerRails.has(card)) continue
+      const rail = createComposerOrnament()
+      composerRails.set(card, rail)
+      ownedNodes.add(rail)
+      if (typeof card.prepend === 'function') card.prepend(rail)
+      else card.append(rail)
+    }
+  }
+
+  function reconcile() {
+    pendingTimer = 0
+    if (disposed || !document.body) return
+
+    const mainSlot = document.querySelector('[data-slot="main"]')
+    const sidebarSlot = document.querySelector('[data-slot="sidebar"]')
+    const centerCol = document.querySelector(CENTER_COL_SEL) || findBoxAncestor(mainSlot)
+    const sidebarBox = document.querySelector(SIDEBAR_COL_SEL)
+      || (sidebarSlot?.parentElement && hasBox(sidebarSlot.parentElement) ? sidebarSlot.parentElement : (hasBox(sidebarSlot) ? sidebarSlot : null))
+
+    setMark('data-ruruka-pane', centerCol)
+    setMark('data-ruruka-sidebar', sidebarBox)
+    ensureTitlebarBadge()
+    applyPanelPage()
+
+    // Seat stage, particles, and ornamental top/bottom trims INSIDE centerCol!
+    const stageHost = centerCol || document.body
+    backdrop.mountInto(stageHost)
+    particles?.mountInto?.(stageHost)
+    if (centerCol) {
+      if (topTrim.parentElement !== centerCol) centerCol.append(topTrim)
+      if (bottomTrim.parentElement !== centerCol) centerCol.append(bottomTrim)
+    } else if (document.body) {
+      if (topTrim.parentElement !== document.body) document.body.append(topTrim)
+      if (bottomTrim.parentElement !== document.body) document.body.append(bottomTrim)
+    }
+
+    // Sidebar width & size tier
+    const collapsed = Boolean(document.querySelector('[data-sidebar-collapsed="true"]'))
+    const sw = collapsed ? 0 : (sidebarBox ? Math.round(sidebarBox.getBoundingClientRect().width) : 260)
+    const sidebarSize = sw <= 120 ? 'rail' : (sw <= 220 ? 'narrow' : 'wide')
+    prefs.runtime.sidebarSize = sidebarSize
+
+    // Measure actual centerCol width for zero-collision flank guard (with 60px hysteresis)
+    const colW = centerCol && typeof centerCol.getBoundingClientRect === 'function'
+      ? Math.round(centerCol.getBoundingClientRect().width)
+      : ((window.innerWidth || 1280) - sw)
+    const narrow = colW < 1040
+    prefs.runtime.narrow = narrow
+    const isHero = detectIsHero()
+    const hideThresh = isHero ? 960 : 1180
+    const showThresh = isHero ? 1020 : 1240
+    const nextCrowded = lastFlanksCrowded ? (colW < showThresh) : (colW < hideThresh)
+    lastFlanksCrowded = nextCrowded
+    prefs.runtime.flanksCrowded = nextCrowded
+
+    if (document.documentElement) {
+      document.documentElement.style.setProperty('--ruruka-sidebar-w', `${sw}px`)
+      document.documentElement.dataset.rurukaSidebarSize = sidebarSize
+      document.documentElement.dataset.rurukaRail = (sw > 0 && sw < 120) ? '1' : '0'
+      document.documentElement.dataset.rurukaNarrow = narrow ? '1' : '0'
+      document.documentElement.dataset.rurukaFlanksCrowded = nextCrowded ? '1' : '0'
+    }
+
+    const prevPhase = prefs.runtime.phase
+    const nextPhase = isHero ? 'hero' : 'active'
+    if (nextPhase !== prevPhase) {
+      themeEngine.setPhase(nextPhase)
+      backdrop.sync()
+    }
+
+    const busy = Boolean(document.querySelector('[data-streaming="true"], [data-agent-state="thinking"], [data-agent-state="running"], [aria-busy="true"][data-conversation-content]'))
+    if (busy !== prevBusy) {
+      if (prevBusy && !busy) sfx?.play('reply-done')
+      prevBusy = busy
+    }
+    prefs.runtime.busy = busy
+    if (document.documentElement) document.documentElement.dataset.rurukaBusy = busy ? '1' : '0'
+
+    syncSidebarDecoration(sidebarBox)
+    syncComposerOrnaments()
+    composerModes?.sync?.()
+    particles?.sync?.()
+
+    if (resizeObserver) {
+      const targets = new Set([sidebarBox, centerCol].filter(Boolean))
+      for (const n of observed) {
+        if (!targets.has(n)) { resizeObserver.unobserve(n); observed.delete(n) }
+      }
+      for (const n of targets) {
+        if (!observed.has(n)) { resizeObserver.observe(n); observed.add(n) }
+      }
+    }
+  }
+
+  function schedule() {
+    if (disposed || pendingTimer) return
+    pendingTimer = window.setTimeout(reconcile, 40)
+  }
+
+  const onPointerDown = (e) => {
+    if (disposed) return
+    const p = prefs.getSnapshot()
+    if (!p.focusMode && !prefs.runtime.panelPage && e.target?.closest?.('.ruruka-launcher, .ruruka-settings-drawer') == null) {
+      const rip = document.createElement('span')
+      rip.className = 'ruruka-click-ripple'
+      rip.dataset.rurukaOwned = 'true'
+      rip.style.left = `${e.clientX}px`
+      rip.style.top = `${e.clientY}px`
+      rip.innerHTML = SVG_DIAMOND_STAR
+      document.body?.append(rip)
+      window.setTimeout(() => rip.remove(), 300)
+      if (!e.target?.closest?.('input, textarea, [contenteditable="true"]')) {
+        particles?.burst(e.clientX, e.clientY)
+      }
+    }
+    if (e.target?.closest?.('button[data-action="send"], [data-composer-card] button[type="submit"], [data-composer-card] button[class*="primary"]')) {
+      sfx?.play('send')
+    } else if (e.target?.closest?.('summary')) {
+      sfx?.play('panel-toggle')
+    }
+  }
+
+  if (typeof ctx?.layout?.panelInfo?.subscribe === 'function') {
+    unsubPanel = ctx.layout.panelInfo.subscribe(() => {
+      if (disposed) return
+      applyPanelPage()
+      composerModes?.sync?.()
+      particles?.sync?.()
+    })
+  }
+
+  if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(schedule)
+
+  const observer = typeof MutationObserver !== 'undefined'
+    ? new MutationObserver((records) => {
+      if (disposed) return
+      for (const rec of records) {
+        const tgt = rec.target
+        if (tgt && tgt.nodeType === 1 && tgt.closest?.('[data-ruruka-owned]')) continue
+        schedule()
+        break
+      }
+    })
+    : null
+
+  if (observer && document.body) {
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-phase', 'data-streaming', 'data-agent-state', 'aria-busy', 'data-slot', 'data-sidebar-collapsed', 'aria-expanded', 'aria-selected'],
+    })
+  }
+
+  window.addEventListener('resize', schedule, { passive: true })
+  document.addEventListener('pointerdown', onPointerDown, { passive: true })
+  reconcile()
+
+  function dispose() {
+    if (disposed) return
+    disposed = true
+    if (typeof unsubPanel === 'function') unsubPanel()
+    observer?.disconnect()
+    resizeObserver?.disconnect()
+    if (pendingTimer) window.clearTimeout(pendingTimer)
+    window.removeEventListener('resize', schedule)
+    document.removeEventListener('pointerdown', onPointerDown)
+    for (const node of ownedNodes) node.remove()
+    ownedNodes.clear()
+    composerRails.clear()
+    for (const el of taggedEls) {
+      for (const f of WORKSPACE_FLAGS) el.removeAttribute?.(f)
+    }
+    taggedEls.clear()
+    for (const [attr, { el, owned }] of marks) {
+      if (owned && el) el.removeAttribute(attr)
+    }
+    marks.clear()
+    observed.clear()
+    document.body?.removeAttribute('data-ruruka-panel-page')
+    document.documentElement?.removeAttribute('data-ruruka-panel-page')
+  }
+
+  return { refresh: reconcile, dispose }
+}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Moria Ruruka v0.4 · DSH Preview Bench</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "HarmonyOS Sans SC", "Microsoft YaHei UI", system-ui, sans-serif; }
+    body { display: grid; grid-template-rows: 32px 1fr; overflow: hidden; }
+    [data-windows-titlebar] {
+      display: flex; align-items: center; padding: 0 12px; gap: 10px;
+      font-size: 12px; color: var(--rk-ink, #2B213B); z-index: 50;
+    }
+    .bench-shell { display: grid; grid-template-columns: 260px 1fr; height: 100%; min-height: 0; }
+    .sidebarCol_demo > div { height: 100%; display: flex; flex-direction: column; padding: 14px 12px; gap: 10px; overflow: hidden; }
+    .newSession_demo { height: 36px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--rk-ink, #2B213B); }
+    .treeBody_demo { flex: 1; overflow-y: auto; }
+    .list_demo { display: flex; flex-direction: column; gap: 4px; }
+    [role="treeitem"] { padding: 7px 10px; font-size: 12.5px; cursor: pointer; color: var(--rk-ink, #2B213B); }
+    .centerCol_demo { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+    [data-slot="main"] { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 18px 24px; }
+    .bench-tools { margin-left: auto; display: flex; gap: 6px; }
+    .bench-tools button {
+      padding: 2px 9px; font-size: 11px; border-radius: 5px;
+      border: 1px solid rgba(139, 118, 174, 0.45); background: #fff; color: #2B213B; cursor: pointer;
+    }
+    .hero-box { margin: auto; width: min(640px, 92%); display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 230px; }
+    .chat-box { flex: 1; display: flex; flex-direction: column; width: min(760px, 94%); margin: 0 auto; gap: 14px; overflow-y: auto; padding: 14px 4px; }
+    .msg-user { align-self: flex-end; max-width: 72%; padding: 10px 14px; font-size: 13.5px; color: var(--rk-ink); }
+    .msg-ai { align-self: flex-start; max-width: 86%; font-size: 13.5px; line-height: 1.65; color: var(--rk-ink); }
+    [data-composer-seat] { width: min(640px, 94%); margin: 10px auto 18px; }
+    [data-composer-card] { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+    [data-composer-input] { min-height: 44px; outline: none; font-size: 13px; color: var(--rk-ink); }
+    .composer-row { display: flex; justify-content: space-between; align-items: center; }
+    .send-btn { padding: 5px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .plugin-page { max-width: 780px; margin: 20px auto; width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .plugin-card { padding: 14px; border-radius: 10px; border: 1.5px solid var(--rk-border-soft); background: var(--rk-card-bg); color: var(--rk-ink); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div data-windows-titlebar>
+    <strong>deepseek HARNESS</strong>
+    <div class="bench-tools">
+      <button id="btn-hero">首页 Hero</button>
+      <button id="btn-chat">对话 Chat</button>
+      <button id="btn-plugins">插件页 Plugins</button>
+      <button id="btn-dark">明/暗切换</button>
+    </div>
+  </div>
+  <div class="bench-shell">
+    <aside class="sidebarCol_demo" data-slot="sidebar">
+      <div>
+        <button class="newSession_demo">⊕ 新会话</button>
+        <div data-slot="sidebar.workspaces" class="treeBody_demo">
+          <div class="list_demo" role="tree">
+            <div role="treeitem" aria-expanded="true">📁 默认工作区</div>
+            <div role="treeitem" aria-selected="true">紫晶樱粉 4K 彩漫适配</div>
+            <div role="treeitem" aria-selected="false">魔法杖与雪糕装饰检查</div>
+            <div role="treeitem" aria-selected="false">插件页阅读纸对比度</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--rk-ink-soft);padding:6px 4px;border-top:1px dashed var(--rk-border-soft);">● 墨染樱</div>
+      </div>
+    </aside>
+    <main class="centerCol_demo">
+      <div data-slot="main">
+        <section id="view-hero" class="hero-box" data-phase="hero">
+          <h2 style="margin:0;font-size:22px;color:var(--rk-ink);">✦ 探索未至之境</h2>
+          <div data-composer-seat>
+            <div data-composer-card>
+              <div data-composer-input contenteditable="true"></div>
+              <div class="composer-row">
+                <span style="font-size:11.5px;color:var(--rk-ink-soft);">⊕ 完全权限 ▾</span>
+                <button class="send-btn" type="submit">施法 ↑</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-chat" class="chat-box" data-phase="active" data-conversation-content data-conversation-scroll hidden>
+          <div data-chat-flow-kind="user"><div class="msg-user">帮我看看紫晶樱粉 4K 彩漫风格和插件页清晰度！</div></div>
+          <div data-chat-flow-kind="assistant-step"><div><div><div><div class="_markdown msg-ai">
+            <strong>Moria Ruruka v0.4.0</strong> 已完成 4K 清透粉紫双色漫 + 全彩绘本刊 + 暗夜星晶哥特漫三套管线适配！
+            顶部/底部蕾丝花边、侧栏四角花纹与贴纸小景、输入框蝴蝶结/魔法杖/双球雪糕均已就位。
+          </div></div></div></div></div>
+          <div data-composer-seat style="margin-top:auto;">
+            <div data-composer-card>
+              <div data-composer-input contenteditable="true"></div>
+              <div class="composer-row">
+                <span style="font-size:11.5px;color:var(--rk-ink-soft);">⊕ 完全权限 ▾</span>
+                <button class="send-btn" type="submit">施法 ↑</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-plugins" class="plugin-page" hidden>
+          <div class="plugin-card"><b>插件管理页</b><p style="font-size:12.5px;color:var(--rk-ink-soft);">通过 ctx.layout.panelInfo 自动切换磨砂阅读纸，文字 100% 清晰可见。</p></div>
+          <div class="plugin-card"><b>自动化任务</b><p style="font-size:12.5px;color:var(--rk-ink-soft);">顶部/底部蕾丝花边与漫画分镜在非对话页自动收起。</p></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const listeners = new Set();
+    let scheme = 'light';
+    let activePanelId = null;
+    const panelListeners = new Set();
+    const applyTheme = () => {
+      document.body.toggleAttribute('data-ds-dark-theme', scheme === 'dark');
+      listeners.forEach(fn => fn({ active: { id: scheme, colorScheme: scheme } }));
+    };
+    const setView = (mode) => {
+      document.getElementById('view-hero').hidden = mode !== 'hero';
+      document.getElementById('view-chat').hidden = mode !== 'chat';
+      document.getElementById('view-plugins').hidden = mode !== 'plugins';
+      activePanelId = mode === 'plugins' ? 'plugins' : null;
+      panelListeners.forEach(fn => fn());
+    };
+    document.getElementById('btn-hero').onclick = () => setView('hero');
+    document.getElementById('btn-chat').onclick = () => setView('chat');
+    document.getElementById('btn-plugins').onclick = () => setView('plugins');
+    document.getElementById('btn-dark').onclick = () => { scheme = scheme === 'light' ? 'dark' : 'light'; applyTheme(); };
+
+    window.__ModuleLoader__ = {
+      load({ factory }) {
+        const mod = factory();
+        mod.apply({
+          theme: {
+            getTheme: () => ({ active: { id: scheme, colorScheme: scheme } }),
+            overrideTokens: (_src, pairs) => {
+              const apply = () => Object.entries(pairs).forEach(([k, v]) => document.body.style.setProperty(k, v[scheme]));
+              apply();
+              const fn = () => apply();
+              listeners.add(fn);
+              return () => listeners.delete(fn);
+            },
+          },
+          layout: {
+            panelInfo: {
+              getSnapshot: () => ({ activePanelId }),
+              subscribe: (fn) => { panelListeners.add(fn); return () => panelListeners.delete(fn); },
+            },
+          },
+          on: (ev, fn) => { if (ev === 'theme/change') { listeners.add(fn); return () => listeners.delete(fn); } return () => {}; },
+          effect: (fn) => fn(),
+        });
+      },
+    };
+  </script>
+  <script src="../lib/client.js"></script>
+</body>
+</html>
