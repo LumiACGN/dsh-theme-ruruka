@@ -20,4 +20,3 @@
    node scripts/check-contrast.mjs
    node scripts/verify-plugin.mjs
    ```
-4. （可选）在 `assets/fonts/` 中放入自定义 `.woff2` 字体并在 `theme/styles/base.css` 启用 `@font-face`。

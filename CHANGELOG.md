@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-12-27)
+
+- 将 `package.json` 的 `license` 规范化为 `SEE LICENSE IN LICENSE` 并添加 `publishConfig.access: "public"`，完整兼容 npm 与 `dsh.so` 自动预检。
+- 精简 `package.json` 的 `files` 发布白名单（仅包含运行时单包、图标、预览图与必要文档，移除已被 `lib/client.js` 内嵌的重复 `assets/panels/` 目录，大幅缩小 npm 包体积）。
+- 清理无实际资源的占位目录 `assets/audio/` 与 `assets/fonts/`，保持仓库精简干净。
+
 ## 0.4.0 (2026-12-27)
 
 - **全新 4K 级彩色/清透粉紫分镜管线**：使用纯 NumPy + Pillow 管线从四幅角色插画（绯红悸动 / 星光木马 / 紫晶魔杖 / 海滨雪糕）生成 **12 张 4K 清晰度母版 WebP**——紫晶 15° × 樱粉 75° 清透双色漫（`duotone`）、全彩绘本刊（`manuscript`）与暗夜星晶哥特彩漫（`gothic`），严格安全裁切且无文字残留。
