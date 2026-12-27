@@ -9,6 +9,8 @@ html[data-ruruka-edition="duotone"] {
   --rk-paper: #FAF7FD;
   --rk-sidebar-bg: #EFE8F9;
   --rk-card-bg: #FFFFFF;
+  --rk-header-bg: linear-gradient(96deg, rgba(239, 232, 249, 0.94) 0%, rgba(250, 244, 253, 0.92) 48%, rgba(252, 238, 247, 0.94) 100%);
+  --rk-header-pill-bg: rgba(255, 255, 255, 0.86);
   --rk-panel-sheet: rgba(250, 247, 253, 0.96);
   --rk-ink: #2B213B;
   --rk-ink-soft: #5A4972;
@@ -38,6 +40,8 @@ html[data-ruruka-edition="manuscript"] {
   --rk-paper: #FAF6F2;
   --rk-sidebar-bg: #F1E9E2;
   --rk-card-bg: #FFFFFF;
+  --rk-header-bg: linear-gradient(96deg, rgba(241, 233, 226, 0.94) 0%, rgba(250, 245, 242, 0.92) 50%, rgba(251, 236, 243, 0.94) 100%);
+  --rk-header-pill-bg: rgba(255, 255, 255, 0.86);
   --rk-panel-sheet: rgba(250, 246, 242, 0.96);
   --rk-ink: #2B2032;
   --rk-ink-soft: #54425E;
@@ -63,6 +67,8 @@ html[data-ruruka-edition="gothic"] {
   --rk-paper: #14111E;
   --rk-sidebar-bg: #1B1728;
   --rk-card-bg: #1E192C;
+  --rk-header-bg: linear-gradient(96deg, rgba(27, 23, 40, 0.94) 0%, rgba(34, 26, 52, 0.92) 50%, rgba(44, 24, 50, 0.94) 100%);
+  --rk-header-pill-bg: rgba(34, 28, 52, 0.88);
   --rk-panel-sheet: rgba(20, 17, 30, 0.96);
   --rk-ink: #F2EFF7;
   --rk-ink-soft: #C8BFD8;

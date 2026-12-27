@@ -43,6 +43,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   const ownedNodes = new Set()
   const taggedEls = new Set()
   const composerRails = new Map()
+  const headerRails = new Map()
   const observed = new Set()
   let resizeObserver = null
 
@@ -111,6 +112,25 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       <span class="ruruka-composer-icecream">${SVG_ICE_CREAM}</span>
       <span class="ruruka-composer-corner is-bl">${SVG_DIAMOND_STAR}</span>
       <span class="ruruka-composer-corner is-br">${SVG_DIAMOND_STAR}</span>
+    `
+    return rail
+  }
+
+  function createHeaderOrnament() {
+    const rail = document.createElement('div')
+    rail.dataset.rurukaChrome = 'header-ornament'
+    rail.dataset.rurukaOwned = 'true'
+    rail.setAttribute('aria-hidden', 'true')
+    rail.innerHTML = `
+      <div class="ruruka-header-top-rule"></div>
+      <div class="ruruka-header-lace"></div>
+      <div class="ruruka-header-crest-group">
+        <span class="ruruka-header-wand-mini">${SVG_MAGIC_WAND}</span>
+        <span class="ruruka-header-bow">${SVG_CENTER_BOW_CREST}</span>
+        <span class="ruruka-header-ice-mini">${SVG_ICE_CREAM}</span>
+      </div>
+      <span class="ruruka-header-spark is-left">${SVG_DIAMOND_STAR}</span>
+      <span class="ruruka-header-spark is-right">${SVG_DIAMOND_STAR}</span>
     `
     return rail
   }
@@ -270,6 +290,30 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
   }
 
+  function syncHeaderOrnaments() {
+    for (const [hdr, rail] of headerRails) {
+      if (!hdr.isConnected || rail.parentElement !== hdr) {
+        rail.remove()
+        ownedNodes.delete(rail)
+        headerRails.delete(hdr)
+      }
+    }
+    let headers = []
+    try {
+      headers = document.querySelectorAll?.('[data-slot="conversation.header"] > header, header:has([data-conversation-tabs])') || []
+    } catch {
+      headers = document.querySelectorAll?.('[data-slot="conversation.header"] > header') || []
+    }
+    for (const hdr of headers) {
+      if (headerRails.has(hdr)) continue
+      const rail = createHeaderOrnament()
+      headerRails.set(hdr, rail)
+      ownedNodes.add(rail)
+      if (typeof hdr.prepend === 'function') hdr.prepend(rail)
+      else hdr.append(rail)
+    }
+  }
+
   function reconcile() {
     pendingTimer = 0
     if (disposed || !document.body) return
@@ -341,6 +385,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
 
     syncSidebarDecoration(sidebarBox)
     syncComposerOrnaments()
+    syncHeaderOrnaments()
     composerModes?.sync?.()
     particles?.sync?.()
 
@@ -431,6 +476,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     for (const node of ownedNodes) node.remove()
     ownedNodes.clear()
     composerRails.clear()
+    headerRails.clear()
     for (const el of taggedEls) {
       for (const f of WORKSPACE_FLAGS) el.removeAttribute?.(f)
     }

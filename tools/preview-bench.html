@@ -80,6 +80,29 @@
         </section>
 
         <section id="view-chat" class="chat-box" data-phase="active" data-conversation-content data-conversation-scroll hidden>
+          <div data-slot="conversation.header" style="margin:-14px -4px 4px;">
+            <header style="padding:10px 16px 8px;border-radius:10px 10px 0 0;">
+              <div data-slot="conversation.session.header" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                  <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--rk-ink);">
+                    <strong>可用 Skill 查询</strong>
+                    <button type="button" style="font-size:11.5px;padding:2px 8px;border:1px solid transparent;background:transparent;color:var(--rk-ink-soft);cursor:pointer;">PTC 模式</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;">
+                    <button type="button" style="padding:3px 7px;border:1px solid transparent;background:transparent;color:var(--rk-ink-soft);cursor:pointer;">☰</button>
+                    <button type="button" style="padding:3px 7px;border:1px solid transparent;background:transparent;color:var(--rk-ink-soft);cursor:pointer;">⋯</button>
+                    <button type="button" style="padding:3px 7px;border:1px solid transparent;background:transparent;color:var(--rk-ink-soft);cursor:pointer;">◫</button>
+                  </div>
+                </div>
+                <div data-conversation-tabs role="tablist" style="display:flex;align-items:center;">
+                  <button type="button" role="tab" aria-selected="true" style="font-size:12.5px;background:transparent;cursor:pointer;">对话</button>
+                  <button type="button" role="tab" aria-selected="false" style="font-size:12.5px;background:transparent;cursor:pointer;">轨迹</button>
+                  <button type="button" role="tab" aria-selected="false" style="font-size:12.5px;background:transparent;cursor:pointer;">统计</button>
+                  <button type="button" role="tab" aria-selected="false" style="font-size:12.5px;background:transparent;cursor:pointer;">⋯</button>
+                </div>
+              </div>
+            </header>
+          </div>
           <div data-chat-flow-kind="user"><div class="userRow_demo" style="display:flex;justify-content:flex-end;"><div class="bubble_demo msg-user">帮我看看紫晶樱粉 4K 彩漫风格和胶囊气泡效果！</div></div></div>
           <div data-chat-flow-kind="assistant-step"><div><div><div><div class="_markdown msg-ai">
             <strong>Moria Ruruka v0.4.0</strong> 已完成 4K 清透粉紫双色漫 + 全彩绘本刊 + 暗夜星晶哥特漫三套管线适配！

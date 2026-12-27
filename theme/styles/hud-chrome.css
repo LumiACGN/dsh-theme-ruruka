@@ -93,8 +93,8 @@
 }
 
 html[data-ruruka-phase="active"] [data-ruruka-chrome="top-trim"] {
-  transform: translateY(-50%);
-  opacity: 0.82;
+  transform: translateY(-100%);
+  opacity: 0;
 }
 
 html[data-ruruka-phase="active"] .ruruka-top-crest {
@@ -400,15 +400,167 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] [role="treeitem"]::a
 }
 
 /* =========================================================================
- * CONVERSATION HEADER (lace bottom hairline + streaming shimmer sweep)
+ * CONVERSATION HEADER (pastel halftone ribbon + hanging lace + bow crest + pill tabs)
  * ========================================================================= */
-[data-slot="conversation.header"] > header,
+body[data-dsh-ruruka] [data-slot="conversation.header"] > header,
 body[data-dsh-ruruka] header:has([data-conversation-tabs]) {
   position: relative;
-  background: var(--rk-panel-bg) !important;
-  border-bottom: 1.5px solid var(--rk-border-soft);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  z-index: 21;
+  overflow: visible !important;
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.15px, transparent 1.35px) 0 0 / 12px 12px,
+    var(--rk-header-bg) !important;
+  border-bottom: 1.5px solid var(--rk-border) !important;
+  box-shadow: 0 3px 0 var(--rk-border-soft), 0 8px 20px rgba(139, 92, 212, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+body[data-dsh-ruruka] [data-slot="conversation.header"] > header > :not([data-ruruka-owned]),
+body[data-dsh-ruruka] header:has([data-conversation-tabs]) > :not([data-ruruka-owned]) {
+  position: relative;
+  z-index: 2;
+}
+
+[data-ruruka-chrome="header-ornament"] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.ruruka-header-top-rule {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 3px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rk-border-soft) 14%, var(--rk-gold) 50%, var(--rk-border-soft) 86%, transparent);
+  opacity: 0.72;
+}
+
+.ruruka-header-lace {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -13px;
+  height: 14px;
+  background-image: var(--rk-lace-tile);
+  background-repeat: repeat-x;
+  background-position: left top;
+  background-size: 36px 18px;
+  opacity: 0.9;
+  filter: drop-shadow(0 1.5px 1.5px rgba(22, 20, 26, 0.12));
+}
+
+.ruruka-header-crest-group {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  filter: drop-shadow(0 2px 3px rgba(22, 20, 26, 0.18));
+}
+
+.ruruka-header-bow {
+  width: 96px;
+  height: 30px;
+  display: block;
+}
+
+.ruruka-header-wand-mini {
+  width: 28px;
+  height: 28px;
+  display: block;
+  transform: rotate(-10deg);
+  margin-right: -8px;
+}
+
+.ruruka-header-ice-mini {
+  width: 24px;
+  height: 30px;
+  display: block;
+  transform: rotate(8deg);
+  margin-left: -8px;
+}
+
+.ruruka-header-crest-group svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ruruka-header-spark {
+  position: absolute;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  color: var(--rk-gold);
+  opacity: 0.72;
+}
+
+.ruruka-header-spark.is-left { left: 8px; }
+.ruruka-header-spark.is-right { right: 8px; }
+
+html[data-ruruka-narrow="1"] .ruruka-header-wand-mini,
+html[data-ruruka-narrow="1"] .ruruka-header-ice-mini {
+  display: none;
+}
+
+html[data-ruruka-focus="1"] [data-ruruka-chrome="header-ornament"],
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-chrome="header-ornament"] {
+  display: none !important;
+}
+
+/* Conversation pill tabs (对话 / 轨迹 / 统计) */
+body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"] {
+  position: relative;
+  border-radius: 999px !important;
+  padding: 3px 12px !important;
+  margin-right: 4px;
+  border: 1.2px solid transparent !important;
+  color: var(--rk-ink-soft);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"]:hover {
+  background: rgba(155, 114, 223, 0.14) !important;
+  border-color: var(--rk-border-soft) !important;
+  color: var(--rk-ink) !important;
+}
+
+body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"] {
+  background: var(--rk-card-bg) !important;
+  border: 1.5px solid var(--rk-border) !important;
+  color: var(--rk-accent) !important;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--rk-shadow-alt, var(--rk-shadow-hard)), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"]::before {
+  content: "✦";
+  margin-right: 4px;
+  font-size: 9px;
+  color: var(--rk-gold);
+}
+
+body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"]::after {
+  opacity: 0 !important;
+}
+
+/* Non-tab header buttons with strict popup/dialog overlay guard */
+body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) button:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):not([role="tab"]) {
+  border-radius: 8px;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+body[data-dsh-ruruka] :is([data-slot="conversation.header"] > header, header:has([data-conversation-tabs])) button:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):not([role="tab"]):hover {
+  background: var(--rk-header-pill-bg) !important;
+  border-color: var(--rk-border-soft) !important;
+  box-shadow: 1.5px 1.5px 0 var(--rk-shadow-hard);
+  transform: translateY(-0.5px);
 }
 
 html[data-ruruka-busy="1"] [data-slot="conversation.header"] > header::after {
@@ -817,7 +969,8 @@ body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::af
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  [data-slot="conversation.header"] > header,
+  body[data-dsh-ruruka] [data-slot="conversation.header"] > header,
+  body[data-dsh-ruruka] header:has([data-conversation-tabs]),
   [data-conversation-content] [data-chat-flow-kind="assistant-step"] > * > * > * > div[class*="markdown"],
   body[data-dsh-ruruka][data-ruruka-panel-page] [class*="centerCol"]::before {
     -webkit-backdrop-filter: none !important;

@@ -114,7 +114,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.4.2')
+  assert.equal(pkg.version, '0.4.3')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -282,8 +282,10 @@ async function run() {
   assert.equal(bundleCode.split(avatarSample).length - 1, 1)
   const panelSample = fs.readFileSync(path.join(ROOT, 'assets/panels/duotone-blush.webp')).toString('base64').slice(0, 64)
   assert.equal(bundleCode.split(panelSample).length - 1, 1)
-  console.log('[PASS] Single-instance 4K asset embedding verified')
-  console.log('\nALL v0.4.2 VERIFICATION CHECKS PASSED!')
+  assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
+  assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
+  console.log('[PASS] Single-instance 4K asset embedding & header ornament verified')
+  console.log('\nALL v0.4.3 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })
