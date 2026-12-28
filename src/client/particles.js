@@ -1,12 +1,12 @@
 /**
  * 3-Layer Depth-of-Field Magical-Girl Floating Particle Engine (Canvas 2D).
  *   - Mounted strictly INSIDE [class*='centerCol'] so it never overlaps sidebar.
- *   - Far layer  (8): softly glowing bokeh mana orbs gently rising upward/diagonally.
- *   - Mid layer (12): sakura petals, pure-white angel feathers, hearts, faceted
- *                     soul-gem crystals, and fluttering translucent silk ribbons.
- *   - Near layer (3): soft-focus large sakura petals / bokeh halos drifting along
- *                     outer margins for subtle cinematic depth without obscuring text.
- *   - Dedicated burst pool (24): click heart/petal/sparkle bursts & magic-keyword casts.
+ *   - Far layer  (16): softly glowing bokeh mana orbs gently rising upward/diagonally.
+ *   - Mid layer  (28): sakura petals, pure-white angel feathers, hearts, faceted
+ *                      soul-gem crystals, and fluttering translucent silk ribbons.
+ *   - Near layer  (8): soft-focus large sakura petals / feathers / bokeh halos drifting
+ *                      along the open flanking corridors for cinematic depth.
+ *   - Dedicated burst pool (36): click heart/petal/sparkle bursts & magic-keyword casts.
  *   - Auto-pauses on panelPage, subTab, focusMode, !particlesEnabled, or hidden tab.
  */
 
@@ -20,11 +20,11 @@ export function createParticles({ prefs }) {
   let boost = 0
   const frameSamples = []
 
-  const FAR_COUNT = 8
-  const MID_COUNT = 12
-  const NEAR_COUNT = 3
-  const AMBIENT_MAX = FAR_COUNT + MID_COUNT + NEAR_COUNT // 23
-  const BURST_MAX = 24
+  const FAR_COUNT = 16
+  const MID_COUNT = 28
+  const NEAR_COUNT = 8
+  const AMBIENT_MAX = FAR_COUNT + MID_COUNT + NEAR_COUNT // 52
+  const BURST_MAX = 36
 
   const canvas = document.createElement('canvas')
   canvas.className = 'ruruka-particles-canvas'
@@ -53,15 +53,15 @@ export function createParticles({ prefs }) {
       y: 0,
       vx: 0,
       vy: 0,
-      size: 4,
+      size: 6,
       rot: 0,
       vrot: 0,
       tumble: 0,
       vtumble: 0,
-      swayAmp: 12,
+      swayAmp: 14,
       swayFreq: 1,
       phase: 0,
-      alphaBase: 0.5,
+      alphaBase: 0.7,
       kind: 'orb',
       colorIdx: 0,
     }
@@ -75,9 +75,9 @@ export function createParticles({ prefs }) {
       y: 0,
       vx: 0,
       vy: 0,
-      size: 5,
+      size: 7,
       life: 0,
-      maxLife: 1.4,
+      maxLife: 1.5,
       rot: 0,
       vrot: 0,
       kind: 'heart',
@@ -102,41 +102,51 @@ export function createParticles({ prefs }) {
         rose: '224, 92, 162',
         purple: '179, 157, 219',
         blue: '129, 212, 250',
-        pearl: '225, 245, 254',
+        pearl: '230, 246, 255',
         gold: '255, 224, 130',
         featherStroke: '179, 157, 219',
-        glow: 'rgba(179, 157, 219, 0.55)',
+        glow: 'rgba(179, 157, 219, 0.58)',
       }
     }
     return {
-      sakura: '255, 183, 213',
-      rose: '236, 114, 168',
-      purple: '164, 122, 224',
-      blue: '154, 196, 240',
+      sakura: '248, 150, 194',
+      rose: '228, 92, 154',
+      purple: '154, 108, 220',
+      blue: '142, 192, 238',
       pearl: '255, 253, 249',
-      gold: '232, 186, 86',
-      featherStroke: '164, 130, 212',
-      glow: 'rgba(236, 114, 168, 0.25)',
+      gold: '224, 174, 68',
+      featherStroke: '154, 108, 220',
+      glow: 'rgba(228, 92, 154, 0.28)',
     }
   }
 
   function pickMidKind() {
     const r = Math.random()
-    if (r < 0.30) return 'petal'
-    if (r < 0.55) return 'feather'
-    if (r < 0.75) return 'heart'
+    if (r < 0.32) return 'petal'
+    if (r < 0.58) return 'feather'
+    if (r < 0.78) return 'heart'
     if (r < 0.90) return 'gem'
     return 'ribbon'
   }
 
-  function pickMarginX() {
+  function pickOpenX() {
     const w = Math.max(width, 320)
-    const onLeft = Math.random() < 0.5
-    return onLeft ? Math.random() * w * 0.22 : w * (0.78 + Math.random() * 0.22)
+    // Concentrate 72% inside the open center viewport between left/right comic flanks
+    if (Math.random() < 0.72) {
+      return w * (0.16 + Math.random() * 0.68)
+    }
+    return Math.random() * w
+  }
+
+  function pickNearX() {
+    const w = Math.max(width, 320)
+    const r = Math.random()
+    if (r < 0.36) return w * (0.17 + Math.random() * 0.20)
+    if (r < 0.72) return w * (0.63 + Math.random() * 0.20)
+    return w * (0.24 + Math.random() * 0.52)
   }
 
   function resetAmbient(pt, randomY = false) {
-    const w = Math.max(width, 320)
     const h = Math.max(height, 320)
     pt.phase = Math.random() * Math.PI * 2
     pt.rot = Math.random() * Math.PI * 2
@@ -145,70 +155,71 @@ export function createParticles({ prefs }) {
     if (pt.layer === 0) {
       // Far layer: softly glowing rising mana orbs
       pt.kind = 'orb'
-      pt.x = Math.random() * w
-      pt.y = randomY ? Math.random() * h : h + 12 + Math.random() * 32
+      pt.x = pickOpenX()
+      pt.y = randomY ? Math.random() * h : h + 14 + Math.random() * 34
       pt.vx = -4 + Math.random() * 10
-      pt.vy = -(5 + Math.random() * 8)
-      pt.size = 2.2 + Math.random() * 2.0
+      pt.vy = -(5.5 + Math.random() * 9)
+      pt.size = 3.2 + Math.random() * 2.8
       pt.vrot = 0
       pt.vtumble = 0
-      pt.swayAmp = 6 + Math.random() * 8
-      pt.swayFreq = 0.35 + Math.random() * 0.35
-      pt.alphaBase = 0.22 + Math.random() * 0.18
+      pt.swayAmp = 8 + Math.random() * 10
+      pt.swayFreq = 0.38 + Math.random() * 0.36
+      pt.alphaBase = 0.36 + Math.random() * 0.22
       pt.colorIdx = Math.floor(Math.random() * 3)
     } else if (pt.layer === 1) {
-      // Mid layer: sakura petals, angel feathers, hearts, soul-gems, silk ribbons
+      // Mid layer: lush sakura petals, angel feathers, hearts, soul-gems, silk ribbons
       pt.kind = pickMidKind()
-      pt.x = Math.random() * w
-      pt.y = randomY ? Math.random() * h : -(22 + Math.random() * 36)
-      pt.vx = (Math.random() - 0.5) * 8
-      pt.swayAmp = pt.kind === 'feather' ? (22 + Math.random() * 18) : (12 + Math.random() * 16)
-      pt.swayFreq = pt.kind === 'feather' ? (0.55 + Math.random() * 0.4) : (0.75 + Math.random() * 0.55)
+      pt.x = pickOpenX()
+      pt.y = randomY ? Math.random() * h : -(26 + Math.random() * 44)
+      pt.vx = (Math.random() - 0.5) * 9
+      pt.swayAmp = pt.kind === 'feather' ? (24 + Math.random() * 20) : (14 + Math.random() * 18)
+      pt.swayFreq = pt.kind === 'feather' ? (0.55 + Math.random() * 0.42) : (0.75 + Math.random() * 0.55)
       if (pt.kind === 'feather') {
-        pt.size = 10 + Math.random() * 4.5
-        pt.vy = 11 + Math.random() * 8
-        pt.vrot = (Math.random() - 0.5) * 0.45
+        pt.size = 16 + Math.random() * 8
+        pt.vy = 12 + Math.random() * 9
+        pt.vrot = (Math.random() - 0.5) * 0.46
         pt.vtumble = 0.8 + Math.random() * 0.7
-        pt.alphaBase = 0.68 + Math.random() * 0.2
+        pt.alphaBase = 0.80 + Math.random() * 0.16
       } else if (pt.kind === 'petal') {
-        pt.size = 6.5 + Math.random() * 3.5
-        pt.vy = 16 + Math.random() * 11
+        pt.size = 10 + Math.random() * 6
+        pt.vy = 16 + Math.random() * 12
         pt.vrot = (Math.random() - 0.5) * 1.15
         pt.vtumble = 1.4 + Math.random() * 1.1
-        pt.alphaBase = 0.58 + Math.random() * 0.24
+        pt.alphaBase = 0.72 + Math.random() * 0.22
       } else if (pt.kind === 'heart') {
-        pt.size = 5.4 + Math.random() * 2.8
-        pt.vy = 13 + Math.random() * 9
+        pt.size = 8.5 + Math.random() * 4.5
+        pt.vy = 13 + Math.random() * 10
         pt.vrot = (Math.random() - 0.5) * 0.65
         pt.vtumble = 0.9 + Math.random() * 0.7
-        pt.alphaBase = 0.52 + Math.random() * 0.22
+        pt.alphaBase = 0.68 + Math.random() * 0.22
       } else if (pt.kind === 'gem') {
-        pt.size = 5.8 + Math.random() * 2.8
-        pt.vy = 12 + Math.random() * 9
+        pt.size = 8.5 + Math.random() * 4.5
+        pt.vy = 12 + Math.random() * 10
         pt.vrot = (Math.random() - 0.5) * 0.9
         pt.vtumble = 1.3 + Math.random() * 0.8
-        pt.alphaBase = 0.54 + Math.random() * 0.22
+        pt.alphaBase = 0.70 + Math.random() * 0.22
       } else {
-        pt.size = 10 + Math.random() * 4.5
-        pt.vy = 14 + Math.random() * 9
+        pt.size = 15 + Math.random() * 7
+        pt.vy = 14 + Math.random() * 10
         pt.vrot = (Math.random() - 0.5) * 0.75
         pt.vtumble = 1.2 + Math.random() * 0.9
-        pt.alphaBase = 0.44 + Math.random() * 0.2
+        pt.alphaBase = 0.60 + Math.random() * 0.22
       }
       pt.colorIdx = Math.floor(Math.random() * 4)
     } else {
-      // Near layer: large soft-focus blurred petals / bokeh halos along outer margins
-      pt.kind = Math.random() < 0.7 ? 'near-petal' : 'near-bokeh'
-      pt.x = pickMarginX()
-      pt.y = randomY ? Math.random() * h : -(36 + Math.random() * 48)
+      // Near layer: large soft-focus blurred petals, feathers & bokeh in open corridors
+      const r = Math.random()
+      pt.kind = r < 0.55 ? 'near-petal' : (r < 0.75 ? 'near-feather' : 'near-bokeh')
+      pt.x = pickNearX()
+      pt.y = randomY ? Math.random() * h : -(44 + Math.random() * 54)
       pt.vx = (Math.random() - 0.5) * 10
-      pt.vy = 36 + Math.random() * 18
-      pt.size = 18 + Math.random() * 6
-      pt.vrot = (Math.random() - 0.5) * 0.85
-      pt.vtumble = 0.9 + Math.random() * 0.7
-      pt.swayAmp = 16 + Math.random() * 14
-      pt.swayFreq = 0.6 + Math.random() * 0.4
-      pt.alphaBase = pt.kind === 'near-bokeh' ? (0.14 + Math.random() * 0.08) : (0.24 + Math.random() * 0.12)
+      pt.vy = 32 + Math.random() * 20
+      pt.size = 24 + Math.random() * 10
+      pt.vrot = (Math.random() - 0.5) * 0.75
+      pt.vtumble = 0.85 + Math.random() * 0.7
+      pt.swayAmp = 18 + Math.random() * 16
+      pt.swayFreq = 0.55 + Math.random() * 0.4
+      pt.alphaBase = pt.kind === 'near-bokeh' ? (0.20 + Math.random() * 0.10) : (0.34 + Math.random() * 0.16)
       pt.colorIdx = Math.floor(Math.random() * 3)
     }
   }
@@ -227,19 +238,19 @@ export function createParticles({ prefs }) {
     const h = Math.max(height, 1)
     const yn = y / h
     if (isRising) {
-      const fadeIn = Math.min(1, Math.max(0, (1.06 - yn) / 0.16))
-      const fadeOut = Math.min(1, Math.max(0, yn / 0.14))
+      const fadeIn = Math.min(1, Math.max(0, (1.06 - yn) / 0.14))
+      const fadeOut = Math.min(1, Math.max(0, yn / 0.12))
       return fadeIn * fadeOut
     }
-    const fadeIn = Math.min(1, Math.max(0, (yn + 0.05) / 0.14))
-    const fadeOut = Math.min(1, Math.max(0, (1 - yn) / 0.20))
+    const fadeIn = Math.min(1, Math.max(0, (yn + 0.06) / 0.12))
+    const fadeOut = Math.min(1, Math.max(0, (1 - yn) / 0.18))
     return fadeIn * fadeOut
   }
 
   function drawBokehOrb(x, y, r, rgb, alpha) {
     const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.8)
     grad.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`)
-    grad.addColorStop(0.45, `rgba(${rgb}, ${(alpha * 0.42).toFixed(3)})`)
+    grad.addColorStop(0.45, `rgba(${rgb}, ${(alpha * 0.45).toFixed(3)})`)
     grad.addColorStop(1, `rgba(${rgb}, 0)`)
     ctx.fillStyle = grad
     ctx.beginPath()
@@ -250,7 +261,7 @@ export function createParticles({ prefs }) {
   function drawSakuraPetal(r, rgb, strokeRgb, alpha, soft = false) {
     const layers = soft ? [1.38, 1.12, 0.88] : [1]
     for (const s of layers) {
-      const a = soft ? alpha * (s > 1.2 ? 0.24 : s > 1 ? 0.36 : 0.46) : alpha
+      const a = soft ? alpha * (s > 1.2 ? 0.24 : s > 1 ? 0.36 : 0.48) : alpha
       ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`
       ctx.beginPath()
       const rs = r * s
@@ -263,8 +274,13 @@ export function createParticles({ prefs }) {
       ctx.fill()
     }
     if (!soft) {
-      ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * 0.42).toFixed(3)})`
-      ctx.lineWidth = 0.8
+      if (!isDark()) {
+        ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * 0.45).toFixed(3)})`
+        ctx.lineWidth = 0.9
+        ctx.stroke()
+      }
+      ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * 0.46).toFixed(3)})`
+      ctx.lineWidth = 0.85
       ctx.beginPath()
       ctx.moveTo(0, r * 0.72)
       ctx.quadraticCurveTo(0, 0, 0, -r * 0.46)
@@ -272,26 +288,32 @@ export function createParticles({ prefs }) {
     }
   }
 
-  function drawAngelFeather(r, fillRgb, strokeRgb, alpha) {
-    ctx.fillStyle = `rgba(${fillRgb}, ${alpha.toFixed(3)})`
-    ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (isDark() ? 0.38 : 0.52)).toFixed(3)})`
-    ctx.lineWidth = 0.9
-    ctx.lineJoin = 'round'
-
-    ctx.beginPath()
-    ctx.moveTo(0, r * 1.15)
-    ctx.bezierCurveTo(-r * 0.52, r * 0.55, -r * 0.62, -r * 0.32, -r * 0.14, -r * 1.05)
-    ctx.quadraticCurveTo(0, -r * 1.26, r * 0.18, -r * 1.02)
-    ctx.bezierCurveTo(r * 0.58, -r * 0.38, r * 0.48, r * 0.28, r * 0.22, r * 0.56)
-    ctx.lineTo(r * 0.34, r * 0.62)
-    ctx.bezierCurveTo(r * 0.24, r * 0.88, r * 0.12, r * 1.04, 0, r * 1.15)
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
+  function drawAngelFeather(r, fillRgb, strokeRgb, alpha, soft = false) {
+    const layers = soft ? [1.32, 1.06] : [1]
+    for (const s of layers) {
+      const a = soft ? alpha * (s > 1.15 ? 0.28 : 0.56) : alpha
+      const rs = r * s
+      ctx.fillStyle = `rgba(${fillRgb}, ${a.toFixed(3)})`
+      ctx.beginPath()
+      ctx.moveTo(0, rs * 1.15)
+      ctx.bezierCurveTo(-rs * 0.52, rs * 0.55, -rs * 0.62, -rs * 0.32, -rs * 0.14, -rs * 1.05)
+      ctx.quadraticCurveTo(0, -rs * 1.26, rs * 0.18, -rs * 1.02)
+      ctx.bezierCurveTo(rs * 0.58, -rs * 0.38, rs * 0.48, rs * 0.28, rs * 0.22, rs * 0.56)
+      ctx.lineTo(rs * 0.34, rs * 0.62)
+      ctx.bezierCurveTo(rs * 0.24, rs * 0.88, rs * 0.12, rs * 1.04, 0, rs * 1.15)
+      ctx.closePath()
+      ctx.fill()
+      if (!soft) {
+        ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (isDark() ? 0.46 : 0.68)).toFixed(3)})`
+        ctx.lineWidth = isDark() ? 1.0 : 1.15
+        ctx.lineJoin = 'round'
+        ctx.stroke()
+      }
+    }
 
     // Slender central quill curve
-    ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (isDark() ? 0.48 : 0.56)).toFixed(3)})`
-    ctx.lineWidth = 0.8
+    ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (soft ? 0.34 : (isDark() ? 0.52 : 0.66))).toFixed(3)})`
+    ctx.lineWidth = soft ? 1.0 : 0.9
     ctx.beginPath()
     ctx.moveTo(0, r * 1.32)
     ctx.quadraticCurveTo(r * 0.08, 0, -r * 0.03, -r * 0.92)
@@ -307,7 +329,7 @@ export function createParticles({ prefs }) {
     ctx.closePath()
     ctx.fill()
     // Glossy pearl specular dot
-    ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.68).toFixed(3)})`
+    ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.72).toFixed(3)})`
     ctx.beginPath()
     ctx.arc(-r * 0.34, -r * 0.34, r * 0.18, 0, Math.PI * 2)
     ctx.fill()
@@ -333,8 +355,8 @@ export function createParticles({ prefs }) {
     ctx.closePath()
     ctx.fill()
 
-    ctx.strokeStyle = `rgba(${goldRgb}, ${(alpha * 0.72).toFixed(3)})`
-    ctx.lineWidth = 0.85
+    ctx.strokeStyle = `rgba(${goldRgb}, ${(alpha * 0.78).toFixed(3)})`
+    ctx.lineWidth = 0.95
     ctx.beginPath()
     ctx.moveTo(0, -r * 1.25)
     ctx.lineTo(r * 0.72, -r * 0.15)
@@ -385,9 +407,9 @@ export function createParticles({ prefs }) {
     }
     const speedMul = 1 + boost * 1.4
 
-    const farLim = tier >= 2 ? 4 : (tier === 1 ? 6 : FAR_COUNT)
-    const midLim = tier >= 2 ? 6 : (tier === 1 ? 8 : MID_COUNT)
-    const nearLim = tier >= 2 ? 2 : (tier === 1 ? 2 : NEAR_COUNT)
+    const farLim = tier >= 2 ? 7 : (tier === 1 ? 11 : FAR_COUNT)
+    const midLim = tier >= 2 ? 11 : (tier === 1 ? 18 : MID_COUNT)
+    const nearLim = tier >= 2 ? 4 : (tier === 1 ? 5 : NEAR_COUNT)
 
     for (let i = 0; i < AMBIENT_MAX; i++) {
       const pt = ambientPool[i]
@@ -403,9 +425,9 @@ export function createParticles({ prefs }) {
 
       const isRising = pt.layer === 0
       if (isRising && pt.y < -36) resetAmbient(pt, false)
-      else if (!isRising && pt.y > height + 46) resetAmbient(pt, false)
-      if (pt.x < -56) pt.x = width + 36
-      if (pt.x > width + 56) pt.x = -36
+      else if (!isRising && pt.y > height + 54) resetAmbient(pt, false)
+      if (pt.x < -64) pt.x = width + 42
+      if (pt.x > width + 64) pt.x = -42
 
       const alpha = pt.alphaBase * edgeFade(pt.y, isRising)
       if (alpha <= 0.01) continue
@@ -419,7 +441,7 @@ export function createParticles({ prefs }) {
       ctx.save()
       ctx.translate(pt.x, pt.y)
       if (dark && pt.layer === 1) {
-        ctx.shadowBlur = pt.kind === 'feather' ? 10 : 8
+        ctx.shadowBlur = pt.kind === 'feather' ? 12 : 9
         ctx.shadowColor = pal.glow
       }
       if (pt.kind === 'near-bokeh') {
@@ -430,10 +452,14 @@ export function createParticles({ prefs }) {
         ctx.scale(1, 0.56 + 0.44 * Math.cos(pt.tumble))
         const pCol = dark ? [pal.sakura, pal.purple, pal.pearl][pt.colorIdx % 3] : [pal.sakura, pal.rose, pal.pearl][pt.colorIdx % 3]
         drawSakuraPetal(pt.size * 0.72, pCol, pal.featherStroke, alpha, true)
+      } else if (pt.kind === 'near-feather') {
+        const rock = Math.sin(nowS * 0.7 + pt.phase) * 0.36
+        ctx.rotate(rock + pt.rot * 0.2)
+        drawAngelFeather(pt.size * 0.76, pal.pearl, pal.featherStroke, alpha, true)
       } else if (pt.kind === 'feather') {
         const rock = Math.sin(nowS * 0.8 + pt.phase) * 0.42
         ctx.rotate(rock + pt.rot * 0.25)
-        drawAngelFeather(pt.size, pal.pearl, pal.featherStroke, alpha)
+        drawAngelFeather(pt.size, pal.pearl, pal.featherStroke, alpha, false)
       } else if (pt.kind === 'petal') {
         ctx.rotate(pt.rot)
         ctx.scale(1, 0.52 + 0.48 * Math.cos(pt.tumble))
@@ -471,20 +497,20 @@ export function createParticles({ prefs }) {
       bp.y += bp.vy * dt
       bp.rot += bp.vrot * dt
       const t = bp.life / bp.maxLife
-      const alpha = Math.min(1, t / 0.12) * Math.pow(1 - t, 1.35) * 0.85
+      const alpha = Math.min(1, t / 0.12) * Math.pow(1 - t, 1.35) * 0.90
 
       ctx.save()
       ctx.translate(bp.x, bp.y)
       ctx.rotate(bp.rot)
       if (dark) {
-        ctx.shadowBlur = 10
+        ctx.shadowBlur = 11
         ctx.shadowColor = pal.glow
       }
       const cols = dark ? [pal.gold, pal.sakura, pal.blue, pal.pearl] : [pal.rose, pal.gold, pal.purple, pal.sakura]
       const col = cols[bp.colorIdx % cols.length]
       if (bp.kind === 'heart') drawHeart(bp.size, col, alpha)
       else if (bp.kind === 'petal') drawSakuraPetal(bp.size, col, pal.rose, alpha, false)
-      else if (bp.kind === 'feather') drawAngelFeather(bp.size * 1.15, pal.pearl, pal.featherStroke, alpha)
+      else if (bp.kind === 'feather') drawAngelFeather(bp.size * 1.15, pal.pearl, pal.featherStroke, alpha, false)
       else drawFourStar(bp.size * 0.85, col, alpha)
       ctx.restore()
     }
@@ -561,11 +587,11 @@ export function createParticles({ prefs }) {
     const lx = r ? clientX - r.left : clientX
     const ly = r ? clientY - r.top : clientY
     if (lx < 0 || ly < 0 || lx > width || ly > height) return
-    const kinds = ['heart', 'petal', 'star', 'heart', 'petal', 'star', 'feather']
-    for (let i = 0; i < 7; i++) {
-      const a = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.4
-      const spd = 34 + Math.random() * 26
-      spawnBurstSlot(lx, ly, Math.cos(a) * spd, Math.sin(a) * spd - 16, 4.8 + Math.random() * 2.4, 1.1 + Math.random() * 0.45, kinds[i], i, 32)
+    const kinds = ['heart', 'petal', 'star', 'heart', 'petal', 'star', 'feather', 'heart', 'petal']
+    for (let i = 0; i < 9; i++) {
+      const a = (Math.PI * 2 * i) / 9 + (Math.random() - 0.5) * 0.4
+      const spd = 40 + Math.random() * 34
+      spawnBurstSlot(lx, ly, Math.cos(a) * spd, Math.sin(a) * spd - 18, 6.5 + Math.random() * 3.0, 1.15 + Math.random() * 0.5, kinds[i], i, 32)
     }
   }
 
@@ -574,11 +600,14 @@ export function createParticles({ prefs }) {
     boost = 1
     const w = Math.max(width, 320)
     const h = Math.max(height, 320)
-    const kinds = ['heart', 'feather', 'petal', 'star', 'petal', 'heart', 'feather', 'star', 'petal', 'heart']
-    for (let i = 0; i < 10; i++) {
-      const bx = w * (0.12 + Math.random() * 0.76)
-      const by = h - 8 - Math.random() * 34
-      spawnBurstSlot(bx, by, (Math.random() - 0.5) * 28, -(58 + Math.random() * 52), 6.2 + Math.random() * 3.0, 2.2 + Math.random() * 0.9, kinds[i], i, -10)
+    const kinds = [
+      'heart', 'feather', 'petal', 'star', 'petal', 'heart', 'feather', 'star',
+      'petal', 'heart', 'feather', 'petal', 'heart', 'star', 'feather', 'petal',
+    ]
+    for (let i = 0; i < 16; i++) {
+      const bx = w * (0.14 + Math.random() * 0.72)
+      const by = h - 8 - Math.random() * 36
+      spawnBurstSlot(bx, by, (Math.random() - 0.5) * 32, -(64 + Math.random() * 58), 8.5 + Math.random() * 4.5, 2.3 + Math.random() * 1.0, kinds[i], i, -12)
     }
   }
 

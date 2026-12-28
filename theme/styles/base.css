@@ -354,13 +354,13 @@ html[data-ruruka-phase="active"] .ruruka-stage-speedlines {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 48% at 50% 54%, rgba(255, 183, 213, 0.14) 0%, rgba(168, 128, 232, 0.10) 42%, transparent 76%);
+    radial-gradient(ellipse 58% 60% at 50% 52%, rgba(255, 183, 213, 0.16) 0%, rgba(168, 128, 232, 0.12) 44%, transparent 78%);
   transition: opacity 260ms ease;
 }
 
 html[data-ruruka-edition="gothic"] .ruruka-stage-aura {
   background:
-    radial-gradient(ellipse 48% 50% at 50% 52%, rgba(179, 157, 219, 0.18) 0%, rgba(129, 212, 250, 0.08) 42%, rgba(224, 48, 116, 0.06) 62%, transparent 80%);
+    radial-gradient(ellipse 58% 60% at 50% 52%, rgba(179, 157, 219, 0.20) 0%, rgba(129, 212, 250, 0.09) 44%, rgba(224, 48, 116, 0.07) 64%, transparent 82%);
 }
 
 /* Rising pastel rainbow aurora triggered by magical keywords */
@@ -399,17 +399,17 @@ html[data-ruruka-edition="gothic"] .ruruka-stage-aura {
 .ruruka-ring {
   position: absolute;
   color: var(--rk-gold);
-  opacity: 0.22;
+  opacity: 0.28;
   pointer-events: none;
 }
 
 html[data-ruruka-edition="gothic"] .ruruka-ring {
-  opacity: 0.42;
+  opacity: 0.48;
 }
 
 html[data-ruruka-edition="duotone"] .ruruka-ring {
   color: var(--rk-accent-2);
-  opacity: 0.28;
+  opacity: 0.34;
 }
 
 .ruruka-ring svg {
@@ -419,23 +419,23 @@ html[data-ruruka-edition="duotone"] .ruruka-ring {
 }
 
 .ruruka-ring.is-center {
-  width: min(540px, 46vw);
-  height: min(540px, 46vw);
+  width: min(940px, 78vh, 64vw);
+  height: min(940px, 78vh, 64vw);
   left: 50%;
   top: 50%;
-  margin-left: calc(min(540px, 46vw) / -2);
-  margin-top: calc(min(540px, 46vw) / -2);
+  margin-left: calc(min(940px, 78vh, 64vw) / -2);
+  margin-top: calc(min(940px, 78vh, 64vw) / -2);
   animation: ruruka-spin-slow 56s linear infinite;
   transition: top 320ms ease;
 }
 
 .ruruka-ring.is-center-inner {
-  width: min(380px, 32vw);
-  height: min(380px, 32vw);
+  width: min(670px, 56vh, 46vw);
+  height: min(670px, 56vh, 46vw);
   left: 50%;
   top: 50%;
-  margin-left: calc(min(380px, 32vw) / -2);
-  margin-top: calc(min(380px, 32vw) / -2);
+  margin-left: calc(min(670px, 56vh, 46vw) / -2);
+  margin-top: calc(min(670px, 56vh, 46vw) / -2);
   color: var(--rk-accent);
   animation: ruruka-spin-slow-rev 38s linear infinite;
   transition: top 320ms ease;
@@ -443,7 +443,7 @@ html[data-ruruka-edition="duotone"] .ruruka-ring {
 
 html[data-ruruka-phase="hero"] .ruruka-ring.is-center,
 html[data-ruruka-phase="hero"] .ruruka-ring.is-center-inner {
-  top: 56%;
+  top: 54%;
 }
 
 .ruruka-ring.is-left {
@@ -471,34 +471,36 @@ html[data-ruruka-phase="hero"] .ruruka-ring.is-center-inner {
   left: 50%;
   top: 51%;
   transform: translate(-50%, -50%);
-  height: min(82vh, 740px);
-  max-width: min(560px, 44vw);
+  height: min(86vh, 840px);
+  max-width: min(780px, 56vw);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  opacity: 0.28;
+  opacity: 0.36;
   transition: opacity 320ms ease, top 320ms ease;
 }
 
 html[data-ruruka-phase="hero"] .ruruka-center-figure {
-  top: 59%;
-  height: min(62vh, 540px);
-  opacity: 0.26;
+  top: 56%;
+  height: min(74vh, 720px);
+  max-width: min(720px, 52vw);
+  opacity: 0.34;
 }
 
 html[data-ruruka-phase="active"] .ruruka-center-figure {
   top: 51%;
-  height: min(82vh, 740px);
-  opacity: 0.28;
+  height: min(86vh, 840px);
+  max-width: min(780px, 56vw);
+  opacity: 0.36;
 }
 
 html[data-ruruka-edition="gothic"][data-ruruka-phase="hero"] .ruruka-center-figure {
-  opacity: 0.34;
+  opacity: 0.42;
 }
 
 html[data-ruruka-edition="gothic"][data-ruruka-phase="active"] .ruruka-center-figure {
-  opacity: 0.38;
+  opacity: 0.44;
 }
 
 .ruruka-center-figure img {
@@ -763,8 +765,13 @@ html[data-ruruka-flanks-crowded="1"] .ruruka-hero-sfx {
   height: 100%;
   z-index: 3;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 48% 54% at 50% 50%, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.58) 56%, rgba(0, 0, 0, 1) 82%);
-  mask-image: radial-gradient(ellipse 48% 54% at 50% 50%, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.58) 56%, rgba(0, 0, 0, 1) 82%);
+  -webkit-mask-image: radial-gradient(ellipse 42% 48% at 50% 50%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.78) 54%, rgba(0, 0, 0, 1) 80%);
+  mask-image: radial-gradient(ellipse 42% 48% at 50% 50%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.78) 54%, rgba(0, 0, 0, 1) 80%);
+}
+
+html[data-ruruka-phase="hero"] .ruruka-particles-canvas {
+  -webkit-mask-image: radial-gradient(ellipse 44% 46% at 50% 50%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.94) 55%, rgba(0, 0, 0, 1) 82%);
+  mask-image: radial-gradient(ellipse 44% 46% at 50% 50%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.94) 55%, rgba(0, 0, 0, 1) 82%);
 }
 
 html[data-ruruka-particles="0"] .ruruka-particles-canvas,
