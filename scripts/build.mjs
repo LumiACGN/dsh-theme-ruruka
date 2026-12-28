@@ -33,7 +33,10 @@ const PANEL_ART_KEYS = [
   'sunset', 'nap', 'swing', 'butterfly',
 ]
 
-const ASSET_MAP = { avatar: 'assets/images/ruruka-avatar.webp' }
+const ASSET_MAP = {
+  avatar: 'assets/images/ruruka-avatar.webp',
+  bubbleChibi: 'assets/images/ruruka-bubble-chibi.webp',
+}
 for (const ed of ['duotone', 'manuscript', 'gothic']) {
   for (const art of PANEL_ART_KEYS) {
     ASSET_MAP[`${ed}_${art}`] = `assets/panels/${ed}-${art}.webp`

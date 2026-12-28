@@ -312,3 +312,45 @@ export const SVG_MINI_SPELL_ERR_URI = (stroke = '#765D94', accent = '#C83E80', g
     + `</svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
+
+/* Delicate 88x56 low-opacity interior watermark for user speech bubbles (tiara + teardrop gem + mini butterfly) */
+export const SVG_BUBBLE_WATERMARK_URI = (stroke = '#8B76AE', accent = '#DF5A94', gold = '#D4A456', shaft = '#8E63D4') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="56" viewBox="0 0 88 56" fill="none" opacity="0.24">`
+    /* Signature bat-star tiara arc */
+    + `<path d="M8 38C22 28 38 25 48 27C58 25 70 28 80 37" stroke="${shaft}" stroke-width="1.6" stroke-linecap="round"/>`
+    + `<path d="M22 31l4-8 4 6 6-4 2 5M68 31l-3-7-5 5-5-3-2 4" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>`
+    /* Forehead amethyst teardrop gem */
+    + `<path d="M48 31c3.5 4.8 4.2 8.2 0 11.4-4.2-3.2-3.5-6.6 0-11.4Z" fill="${shaft}" stroke="${gold}" stroke-width="1.1"/>`
+    /* Tiny fluttering butterfly silhouette */
+    + `<path d="M70 14c-4.5-4.5-9.5-1-6 4.2 2.4 3.4 5.2 1.8 6 0 .8 1.8 3.6 3.4 6 0 3.5-5.2-1.5-8.7-6-4.2Z" fill="${accent}"/>`
+    + `<path d="M70 19c-2 2.2-3.5 5-1.4 6 1.2.5 1.4-1.2 1.4-2.2 0 1 .2 2.7 1.4 2.2 2.1-1 .6-3.8-1.4-6Z" fill="${shaft}" opacity="0.85"/>`
+    /* Twin delicate sparkle stars */
+    + `<path d="M18 18l1.2 3.2L22.4 22l-3.2 1.2L18 26.4l-1.2-3.2L13.6 22l3.2-1.2Z" fill="${gold}"/>`
+    + `<path d="M56 12l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" fill="${accent}"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/* Crisp 40x34 Amethyst & Sakura Butterfly Ribbon Tail Charm (bottom-right of user speech bubble) */
+export const SVG_BUBBLE_TAIL_CHARM_URI = (stroke = '#765D94', accent = '#DF5A94', gold = '#D4A456', shaft = '#8E63D4') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="34" viewBox="0 0 40 34" fill="none">`
+    /* Flowing sakura ribbon tails */
+    + `<path d="M18 17c-4 6-8 10-12 14l4.5-1 1.2 3c3.5-4.5 6.2-9 8.3-14Z" fill="${accent}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<path d="M22 17c4 6 8 10 12 14l-4.5-1-1.2 3c-3.5-4.5-6.2-9-8.3-14Z" fill="${shaft}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`
+    /* Upper butterfly wings */
+    + `<path d="M19 15C13 4 4 7 6 15c1.5 5 8 4 13 2Z" fill="${shaft}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>`
+    + `<path d="M21 15C27 4 36 7 34 15c-1.5 5-8 4-13 2Z" fill="${accent}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>`
+    /* Translucent inner shimmer dots */
+    + `<circle cx="11.5" cy="12" r="2" fill="rgba(255,255,255,0.6)"/>`
+    + `<circle cx="28.5" cy="12" r="2" fill="rgba(255,255,255,0.6)"/>`
+    /* Lower mini wings */
+    + `<path d="M18 17c-5 2-8 6-5 8.5 2.5 2 5.5-.5 6.5-5Z" fill="${accent}" stroke="${stroke}" stroke-width="1.1" stroke-linejoin="round"/>`
+    + `<path d="M22 17c5 2 8 6 5 8.5-2.5 2-5.5-.5-6.5-5Z" fill="${shaft}" stroke="${stroke}" stroke-width="1.1" stroke-linejoin="round"/>`
+    /* Center golden heart-diamond jewel clasp */
+    + `<path d="M20 11.4l4 4.6-4 5-4-5Z" fill="${gold}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<circle cx="20" cy="15.8" r="1.5" fill="#FFFFFF"/>`
+    /* Tiny sparkle */
+    + `<path d="M35 5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" fill="${gold}"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}

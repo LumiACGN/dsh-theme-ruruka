@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import math
+from collections import deque
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -361,6 +362,89 @@ def build_preview_spread(edition: str, panel_imgs: Dict[str, Image.Image]) -> No
     save_webp(canvas, PREVIEWS_DIR / f"{edition}.webp", quality=82)
 
 
+def build_bubble_peeker(bun_img: Image.Image) -> int:
+    """Create transparent die-cut peeking Ruruka sticker resting flush on chat bubbles."""
+    w, h = bun_img.size
+    crop_h = int(h * 0.538)
+    crop = bun_img.crop((0, 0, w, crop_h)).convert("RGB")
+    arr = np.array(crop, dtype=np.float32)
+    ch, cw = arr.shape[:2]
+    gray = 0.299 * arr[..., 0] + 0.587 * arr[..., 1] + 0.114 * arr[..., 2]
+
+    gx = np.abs(np.diff(gray, axis=1, prepend=gray[:, :1]))
+    gy = np.abs(np.diff(gray, axis=0, prepend=gray[:1, :]))
+    edge = np.hypot(gx, gy)
+    barrier = (gray < 138) | (edge > 28)
+
+    bg_mask = np.zeros((ch, cw), dtype=bool)
+    for y in range(ch):
+        for x in range(cw):
+            r, g, b = arr[y, x]
+            gr = gray[y, x]
+            mx = max(r, g, b)
+            mn = min(r, g, b)
+            sat = (mx - mn) / max(mx, 1.0)
+            if x > 640 and 140 <= y <= 192 and sat < 0.42:
+                bg_mask[y, x] = True
+                continue
+            if not barrier[y, x]:
+                if gr > 205 and sat < 0.20 and b < r + 8:
+                    bg_mask[y, x] = True
+                elif y < 235 and gr > 125 and sat < 0.38 and r >= g - 4 and g >= b - 10 and (r - b) < 72:
+                    bg_mask[y, x] = True
+
+    visited = np.zeros((ch, cw), dtype=bool)
+    q: deque[Tuple[int, int]] = deque()
+    seeds = [(0, x) for x in range(cw)]
+    for y in range(min(ch, 540)):
+        seeds.append((y, 0))
+        seeds.append((y, cw - 1))
+    for sx, sy in [
+        (cw - 12, 210), (cw - 12, 40), (12, 40),
+        (int(cw * 0.22), 20), (int(cw * 0.10), 20), (int(cw * 0.85), 30),
+        (110, 45), (175, 40), (260, 20), (80, 15),
+    ]:
+        if 0 <= sy < ch and 0 <= sx < cw and bg_mask[sy, sx]:
+            seeds.append((sy, sx))
+
+    for sy, sx in seeds:
+        if 0 <= sy < ch and 0 <= sx < cw and bg_mask[sy, sx] and not visited[sy, sx]:
+            visited[sy, sx] = True
+            q.append((sy, sx))
+
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < ch and 0 <= nx < cw and not visited[ny, nx] and bg_mask[ny, nx]:
+                visited[ny, nx] = True
+                q.append((ny, nx))
+
+    visited[145:188, 650:cw] = np.where(gray[145:188, 650:cw] > 85, True, visited[145:188, 650:cw])
+
+    alpha = (~visited).astype(np.float32) * 255.0
+    a_arr = np.array(Image.fromarray(alpha.astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(radius=0.8)), dtype=np.float32)
+    a_arr = np.clip((a_arr - 95.0) * 2.2, 0, 255)
+    dilated = np.array(Image.fromarray(a_arr.astype(np.uint8), "L").filter(ImageFilter.MaxFilter(15)), dtype=np.float32)
+    dilated = np.array(Image.fromarray(dilated.astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(radius=1.0)), dtype=np.float32)
+    dilated = np.clip((dilated - 85.0) * 2.1, 0, 255)
+
+    border_col = np.array([255.0, 250.0, 255.0], dtype=np.float32)
+    af = a_arr[..., None] / 255.0
+    comp_rgb = arr * af + border_col * (1.0 - af)
+    comp_a = np.maximum(a_arr, dilated)
+
+    rgba = np.dstack([np.clip(comp_rgb, 0, 255).astype(np.uint8), np.clip(comp_a, 0, 255).astype(np.uint8)])
+    out_full = Image.fromarray(rgba, "RGBA")
+    ys, xs = np.where(rgba[..., 3] > 24)
+    x0, x1 = max(0, int(xs.min())), min(cw, int(xs.max()) + 1)
+    y0 = max(0, int(ys.min()))
+    out_trim = out_full.crop((x0, y0, x1, ch))
+    tw = 220
+    th = max(1, round(out_trim.height * (tw / out_trim.width)))
+    final = out_trim.resize((tw, th), Image.Resampling.LANCZOS)
+    return save_webp(final, IMAGES_DIR / "ruruka-bubble-chibi.webp", quality=88)
+
+
 def resolve_source(src_dir: Path, name: str) -> Path:
     for ext in VALID_EXTS:
         cand = src_dir / f"{name}{ext}"
@@ -394,6 +478,7 @@ def main() -> None:
         .filter(ImageFilter.UnsharpMask(radius=1.0, percent=110, threshold=2))
     )
     total_bytes = save_webp(avatar, IMAGES_DIR / "ruruka-avatar.webp", quality=84)
+    total_bytes += build_bubble_peeker(loaded["bun"])
 
     for edition, render_fn in EDITIONS.items():
         print(f"\n--- Edition: {edition} ---")

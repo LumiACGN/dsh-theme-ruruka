@@ -912,9 +912,16 @@ html[data-ruruka-narrow="1"] .ruruka-composer-icecream {
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* User sent message capsule (matches composer style, targets real DSH bubble nodes while protecting tooltips!) */
+/* User sent message: "Peeking Chibi Ruruka" Magical-Girl Speech Bubble!
+ *   - ::before -> transparent Q-version Ruruka peeking & resting hands on top border
+ *   - inner background -> bat-star tiara + teardrop gem + butterfly watermark
+ *   - ::after  -> bottom-right amethyst/sakura butterfly ribbon tail charm */
 body[data-dsh-ruruka] :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="command-input"], [data-chat-flow-kind="question-reply"]) {
   --dsw-specific-bubble: var(--rk-card-bg);
+}
+
+body[data-dsh-ruruka] :is([class*="userRow"], [data-chat-flow-kind="user"], [data-command-input], [data-question-reply]) {
+  padding-top: 38px;
 }
 
 body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]),
@@ -924,17 +931,29 @@ body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]:not([role="
 body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"] {
   position: relative;
   overflow: visible !important;
-  border-radius: 24px !important;
-  padding: 10px 20px 12px 22px !important;
+  min-width: 104px;
+  border-radius: 20px 20px 6px 20px !important;
+  padding: 11px 22px 11px 18px !important;
   border: 1.8px solid var(--rk-border) !important;
   background:
-    radial-gradient(circle at 0% 100%, rgba(176, 25, 87, 0.08), transparent 46%),
-    radial-gradient(circle at 100% 0%, rgba(110, 212, 182, 0.10), transparent 46%),
+    var(--rk-bubble-watermark) right 10px bottom 3px / 76px 48px no-repeat,
+    linear-gradient(135deg, rgba(252, 236, 246, 0.92) 0%, rgba(255, 255, 255, 0.96) 52%, rgba(242, 233, 253, 0.94) 100%),
     var(--rk-card-bg) !important;
   box-shadow:
-    3.5px 3.5px 0 var(--rk-shadow-alt, var(--rk-shadow-hard)),
+    4px 4px 0 var(--rk-shadow-alt, var(--rk-shadow-hard)),
     inset 0 0 0 2px var(--rk-paper),
     inset 0 0 0 3px var(--rk-border-soft) !important;
+}
+
+html[data-ruruka-edition="gothic"] body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]),
+html[data-ruruka-edition="gothic"] body[data-dsh-ruruka] [data-command-input] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]),
+html[data-ruruka-edition="gothic"] body[data-dsh-ruruka] [data-question-reply] :is([class$="_bubble"], [class*="_bubble "]):not([role="tooltip"]),
+html[data-ruruka-edition="gothic"] body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]),
+html[data-ruruka-edition="gothic"] body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"] {
+  background:
+    var(--rk-bubble-watermark) right 10px bottom 3px / 76px 48px no-repeat,
+    linear-gradient(135deg, rgba(44, 28, 62, 0.95) 0%, rgba(30, 23, 46, 0.96) 55%, rgba(48, 24, 52, 0.95) 100%),
+    var(--rk-card-bg) !important;
 }
 
 body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"])::before,
@@ -944,16 +963,25 @@ body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]:not([role="
 body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::before {
   content: "";
   position: absolute;
-  left: -10px;
-  top: -9px;
-  width: 22px;
-  height: 22px;
-  background-image: var(--rk-icon-wand);
+  left: 8px;
+  top: -48px;
+  width: 66px;
+  height: 52px;
+  background-image: var(--rk-bubble-chibi);
   background-size: contain;
   background-repeat: no-repeat;
-  background-position: center;
-  filter: drop-shadow(0 1px 2px rgba(139, 92, 212, 0.36));
+  background-position: center bottom;
+  filter: drop-shadow(0 2px 2px rgba(43, 33, 59, 0.22));
   pointer-events: none;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]):hover::before,
+body[data-dsh-ruruka] [data-command-input] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]):hover::before,
+body[data-dsh-ruruka] [data-question-reply] :is([class$="_bubble"], [class*="_bubble "]):not([role="tooltip"]):hover::before,
+body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]):hover::before,
+body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]:hover::before {
+  transform: translateY(-2.5px) rotate(-2deg);
 }
 
 body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"])::after,
@@ -963,16 +991,23 @@ body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]:not([role="
 body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::after {
   content: "";
   position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 0;
-  height: 5px;
-  background-image: var(--rk-row-lace);
-  background-repeat: repeat-x;
-  background-position: center bottom;
-  background-size: 24px 6px;
-  opacity: 0.88;
+  right: -14px;
+  bottom: -10px;
+  width: 38px;
+  height: 32px;
+  background-image: var(--rk-bubble-tail);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(1px 2px 1.5px rgba(43, 33, 59, 0.20));
   pointer-events: none;
+}
+
+html[data-ruruka-focus="1"] body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]::before,
+html[data-ruruka-focus="1"] body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]::after,
+html[data-ruruka-focus="1"] body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]::before,
+html[data-ruruka-focus="1"] body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]::after {
+  display: none !important;
 }
 
 /* Assistant editorial manuscript card (strictly excludes file-icon _markdown nodes!) */
@@ -1060,8 +1095,122 @@ body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::af
     var(--dsw-alias-markdown-code-block-banner, rgba(128, 128, 128, 0.12));
 }
 
+/* =========================================================================
+ * PANEL PAGES CHROME (Plugins & Automations — header ribbon, pill tabs,
+ * search inputs, cards & tables matching Ruruka pastel manga aesthetic!)
+ * ========================================================================= */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(> * > header, > * > div > header, [data-plugin-panel] > header, [data-plugin-panel] > div > header, [class*="pageHeader"], [class*="topNav"], [class*="navBar"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  position: relative;
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.1px, transparent 1.3px) 0 0 / 12px 12px,
+    var(--rk-header-bg) !important;
+  border-bottom: 1.5px solid var(--rk-border) !important;
+  box-shadow: 0 2px 0 var(--rk-border-soft);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(> * > header, > * > div > header, [data-plugin-panel] > header, [data-plugin-panel] > div > header):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *))::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 6px;
+  background-image: var(--rk-row-lace);
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: 24px 6px;
+  opacity: 0.84;
+  pointer-events: none;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [role="tablist"] > button[role="tab"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  position: relative;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  height: auto !important;
+  min-height: 28px;
+  line-height: 1.35 !important;
+  border-radius: 999px !important;
+  padding: 4px 13px !important;
+  border: 1.2px solid transparent !important;
+  color: var(--rk-ink-soft);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [role="tablist"] > button[role="tab"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *)):hover {
+  background: rgba(155, 114, 223, 0.14) !important;
+  border-color: var(--rk-border-soft) !important;
+  color: var(--rk-ink) !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [role="tablist"] > button[role="tab"][aria-selected="true"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  background: var(--rk-card-bg) !important;
+  border: 1.5px solid var(--rk-border) !important;
+  color: var(--rk-accent) !important;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--rk-shadow-alt, var(--rk-shadow-hard)), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [role="tablist"] > button[role="tab"][aria-selected="true"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *))::before {
+  content: "✦";
+  font-size: 9px;
+  color: var(--rk-gold);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [role="tablist"] > button[role="tab"][aria-selected="true"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *))::after {
+  opacity: 0 !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(input[type="search"], input[type="text"], input:not([type])):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  background: var(--rk-card-bg) !important;
+  border: 1.2px solid var(--rk-border-soft) !important;
+  border-radius: 10px !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(input[type="search"], input[type="text"], input:not([type])):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)):focus {
+  border-color: var(--rk-accent) !important;
+  box-shadow: 0 0 0 2.5px rgba(155, 114, 223, 0.18), 2px 2px 0 var(--rk-shadow-alt, var(--rk-shadow-hard)) !important;
+  outline: none;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(article, [data-plugin-card], [class*="pluginCard"], [class*="PluginCard"], [class*="taskCard"], [class*="TaskCard"], [class*="automationCard"], [class*="AutomationCard"], [class*="itemCard"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  background: var(--rk-panel-bg);
+  border: 1.5px solid var(--rk-border-soft);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--rk-border-soft);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(article, [data-plugin-card], [class*="pluginCard"], [class*="PluginCard"], [class*="taskCard"], [class*="TaskCard"], [class*="automationCard"], [class*="AutomationCard"], [class*="itemCard"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)):hover {
+  transform: translate(-1px, -1px);
+  border-color: var(--rk-border);
+  box-shadow: 4px 4px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] table > thead th {
+  background: var(--rk-subtab-toolbar) !important;
+  border-bottom: 1.5px solid var(--rk-border-soft) !important;
+  color: var(--rk-ink) !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] table > tbody tr {
+  border-bottom: 1px dashed var(--rk-border-soft);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] table > tbody tr:hover {
+  background: rgba(155, 114, 223, 0.08);
+}
+
 @media (prefers-reduced-transparency: reduce) {
   body[data-dsh-ruruka] header:has([data-conversation-tabs]),
+  body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(> * > header, > * > div > header, [data-plugin-panel] > header, [data-plugin-panel] > div > header, [class*="pageHeader"], [class*="topNav"], [class*="navBar"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
   [data-conversation-content] [data-chat-flow-kind="assistant-step"] > * > * > * > div[class*="markdown"],
   body[data-dsh-ruruka][data-ruruka-panel-page] [class*="centerCol"]::before {
     -webkit-backdrop-filter: none !important;
@@ -1076,6 +1225,9 @@ body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::af
   [data-conversation-content] [data-chat-flow-kind],
   [data-conversation-content] details[open] > :not(summary),
   [data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state]::before,
+  body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]::before,
+  body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]::before,
+  body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(article, [data-plugin-card], [class*="pluginCard"], [class*="PluginCard"], [class*="taskCard"], [class*="TaskCard"], [class*="automationCard"], [class*="AutomationCard"], [class*="itemCard"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)),
   html[data-ruruka-busy="1"] [data-slot="conversation.header"] > header::after {
     animation: none !important;
     transition: none !important;

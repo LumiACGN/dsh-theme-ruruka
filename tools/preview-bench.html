@@ -123,9 +123,19 @@
           </div>
         </section>
 
-        <section id="view-plugins" class="plugin-page" hidden>
-          <div class="plugin-card"><b>插件管理页</b><p style="font-size:12.5px;color:var(--rk-ink-soft);">通过 ctx.layout.panelInfo 自动切换磨砂阅读纸，文字 100% 清晰可见。</p></div>
-          <div class="plugin-card"><b>自动化任务</b><p style="font-size:12.5px;color:var(--rk-ink-soft);">顶部/底部蕾丝花边与漫画分镜在非对话页自动收起。</p></div>
+        <section id="view-plugins" style="max-width:820px;margin:8px auto;width:100%;display:flex;flex-direction:column;gap:14px;" hidden>
+          <header style="padding:10px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div role="tablist" style="display:flex;align-items:center;gap:6px;">
+              <button type="button" role="tab" aria-selected="true" style="font-size:12.5px;background:transparent;cursor:pointer;">已安装</button>
+              <button type="button" role="tab" aria-selected="false" style="font-size:12.5px;background:transparent;cursor:pointer;">插件市场</button>
+              <button type="button" role="tab" aria-selected="false" style="font-size:12.5px;background:transparent;cursor:pointer;">自动化任务</button>
+            </div>
+            <input type="search" placeholder="搜索插件或任务…" style="padding:5px 10px;font-size:12px;width:200px;color:var(--rk-ink);"/>
+          </header>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+            <article class="pluginCard_demo" style="padding:14px;color:var(--rk-ink);"><b>插件管理页</b><p style="font-size:12.5px;color:var(--rk-ink-soft);margin:6px 0 0;">统一彩漫柔光网点纸 + 导航微蕾丝与胶囊标签，文字清晰柔和。</p></article>
+            <article class="pluginCard_demo" style="padding:14px;color:var(--rk-ink);"><b>自动化任务</b><p style="font-size:12.5px;color:var(--rk-ink-soft);margin:6px 0 0;">悬停卡片轻盈抬升，表格/搜索框/标签与整体主题完全统一。</p></article>
+          </div>
         </section>
       </div>
     </main>

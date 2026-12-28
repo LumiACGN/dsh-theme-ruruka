@@ -20,6 +20,8 @@ import {
   SVG_MINI_SPELL_DONE_URI,
   SVG_MINI_SPELL_WAIT_URI,
   SVG_MINI_SPELL_ERR_URI,
+  SVG_BUBBLE_WATERMARK_URI,
+  SVG_BUBBLE_TAIL_CHARM_URI,
 } from './svg-assets.js'
 
 const LACE_PALETTE = {
@@ -47,7 +49,7 @@ const ROOT_ATTRS = [
   'data-ruruka-subtab',
 ]
 
-export function createThemeEngine(ctx, { palettes, prefs }) {
+export function createThemeEngine(ctx, { palettes, prefs, assets }) {
   const BASE_SOURCE = 'dsh-theme-ruruka:base'
   const noop = () => {}
 
@@ -113,6 +115,11 @@ export function createThemeEngine(ctx, { palettes, prefs }) {
         root.style.setProperty('--rk-icon-spell-done', SVG_MINI_SPELL_DONE_URI(lp.color, lp.accent, lp.gold, lp.mint))
         root.style.setProperty('--rk-icon-spell-wait', SVG_MINI_SPELL_WAIT_URI(lp.color, lp.accent, lp.gold))
         root.style.setProperty('--rk-icon-spell-err', SVG_MINI_SPELL_ERR_URI(lp.color, lp.accent, lp.gold))
+        root.style.setProperty('--rk-bubble-watermark', SVG_BUBBLE_WATERMARK_URI(lp.color, lp.accent, lp.gold, lp.shaft))
+        root.style.setProperty('--rk-bubble-tail', SVG_BUBBLE_TAIL_CHARM_URI(lp.color, lp.accent, lp.gold, lp.shaft))
+        if (assets?.bubbleChibi) {
+          root.style.setProperty('--rk-bubble-chibi', `url("${assets.bubbleChibi}")`)
+        }
       }
     }
     if (document.body) {
@@ -193,6 +200,9 @@ export function createThemeEngine(ctx, { palettes, prefs }) {
       root.style.removeProperty('--rk-icon-spell-done')
       root.style.removeProperty('--rk-icon-spell-wait')
       root.style.removeProperty('--rk-icon-spell-err')
+      root.style.removeProperty('--rk-bubble-chibi')
+      root.style.removeProperty('--rk-bubble-watermark')
+      root.style.removeProperty('--rk-bubble-tail')
     }
     if (document.body) {
       document.body.removeAttribute('data-dsh-ruruka')

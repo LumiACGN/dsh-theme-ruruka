@@ -43,7 +43,7 @@ export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, 
       skinStyle.textContent = skinCssText
       document.head.append(skinStyle)
 
-      const themeEngine = createThemeEngine(ctx, { palettes, prefs })
+      const themeEngine = createThemeEngine(ctx, { palettes, prefs, assets })
       themeEngine.sync(ctx.theme?.getTheme?.())
       const backdrop = createBackdrop({ assets, prefs })
       const particles = createParticles({ prefs })

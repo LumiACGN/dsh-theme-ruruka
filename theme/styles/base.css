@@ -11,6 +11,10 @@ html[data-ruruka-edition="duotone"] {
   --rk-card-bg: #FFFFFF;
   --rk-header-bg: linear-gradient(96deg, rgba(239, 232, 249, 0.94) 0%, rgba(250, 244, 253, 0.92) 48%, rgba(252, 238, 247, 0.94) 100%);
   --rk-header-pill-bg: rgba(255, 255, 255, 0.86);
+  --rk-subtab-surface: #F4EEFB;
+  --rk-subtab-surface-2: #ECE3F8;
+  --rk-subtab-toolbar: rgba(235, 224, 249, 0.90);
+  --rk-subtab-bg: linear-gradient(155deg, rgba(240, 232, 250, 0.95) 0%, rgba(246, 240, 253, 0.95) 52%, rgba(250, 238, 247, 0.95) 100%);
   --rk-panel-sheet: rgba(250, 247, 253, 0.96);
   --rk-ink: #2B213B;
   --rk-ink-soft: #5A4972;
@@ -42,6 +46,10 @@ html[data-ruruka-edition="manuscript"] {
   --rk-card-bg: #FFFFFF;
   --rk-header-bg: linear-gradient(96deg, rgba(241, 233, 226, 0.94) 0%, rgba(250, 245, 242, 0.92) 50%, rgba(251, 236, 243, 0.94) 100%);
   --rk-header-pill-bg: rgba(255, 255, 255, 0.86);
+  --rk-subtab-surface: #F6EFE8;
+  --rk-subtab-surface-2: #EFE5DC;
+  --rk-subtab-toolbar: rgba(240, 230, 221, 0.90);
+  --rk-subtab-bg: linear-gradient(155deg, rgba(243, 235, 227, 0.95) 0%, rgba(249, 243, 238, 0.95) 55%, rgba(250, 238, 244, 0.95) 100%);
   --rk-panel-sheet: rgba(250, 246, 242, 0.96);
   --rk-ink: #2B2032;
   --rk-ink-soft: #54425E;
@@ -69,6 +77,10 @@ html[data-ruruka-edition="gothic"] {
   --rk-card-bg: #1E192C;
   --rk-header-bg: linear-gradient(96deg, rgba(27, 23, 40, 0.94) 0%, rgba(34, 26, 52, 0.92) 50%, rgba(44, 24, 50, 0.94) 100%);
   --rk-header-pill-bg: rgba(34, 28, 52, 0.88);
+  --rk-subtab-surface: #1A1528;
+  --rk-subtab-surface-2: #221B34;
+  --rk-subtab-toolbar: rgba(33, 26, 50, 0.92);
+  --rk-subtab-bg: linear-gradient(155deg, rgba(22, 18, 34, 0.96) 0%, rgba(28, 22, 44, 0.96) 55%, rgba(36, 21, 44, 0.96) 100%);
   --rk-panel-sheet: rgba(20, 17, 30, 0.96);
   --rk-ink: #F2EFF7;
   --rk-ink-soft: #C8BFD8;
@@ -132,7 +144,7 @@ body[data-dsh-ruruka] kbd {
 
 /* =========================================================================
  * PANEL PAGE READING SHEET (Plugins, Automations, Settings, etc.)
- * Guarantees 100% crisp, opaque, zero-bleed text readability!
+ * Cohesive pastel halftone sheet + subtle corner magic rings + crisp text!
  * ========================================================================= */
 body[data-dsh-ruruka][data-ruruka-panel-page] [class*="centerCol"]::before,
 body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-pane]::before {
@@ -142,32 +154,64 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-pane]::before {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(circle, var(--rk-dot-col) 1px, transparent 1.2px) 0 0 / 16px 16px,
-    var(--rk-panel-sheet);
-  -webkit-backdrop-filter: blur(16px) saturate(0.95);
-  backdrop-filter: blur(16px) saturate(0.95);
+    radial-gradient(circle, var(--rk-dot-col) 1.2px, transparent 1.4px) 0 0 / 14px 14px,
+    var(--rk-subtab-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(0.95);
+  backdrop-filter: blur(14px) saturate(0.95);
 }
 
 body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] > *,
 body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [data-slot] > * {
   position: relative;
   z-index: 5;
-  --dsw-alias-bg-base: var(--rk-paper);
+  --dsw-alias-bg-base: var(--rk-subtab-surface);
+  --dsw-alias-bg-layer-1: var(--rk-subtab-surface);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] > * :where(button, [role="button"]):disabled {
+  opacity: 0.58;
+}
+
+/* dshmarket sticky row theming hooks — blend seamlessly into pastel sheet */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-dsh-market-plugins-tab="true"]:not([data-dsh-market-fullscreen="true"]) {
+  --dshm-sticky-bg: transparent;
+  --dshm-stuck-bg: var(--rk-subtab-surface);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-dsh-market-plugins-tab="true"]:not([data-dsh-market-fullscreen="true"]) [data-dshm-stuck="true"] {
+  box-shadow: 0 0 0 100vmax var(--dshm-stuck-bg);
+  clip-path: inset(0 -100vmax);
 }
 
 body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-panels,
 body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-speedlines,
-body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-magic-rings,
 body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-particles-canvas {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
 }
 
+body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-ring {
+  opacity: 0.14;
+}
+
 /* =========================================================================
  * SUBTAB READING SHEET (轨迹 Trajectory / 统计 Stats tabs)
- * Softens background to cohesive pastel halftone paper + readable tables!
+ * Mounted directly on centerCol::before (since [data-slot] uses display:contents)
+ * and rebinds ALL DSH surface tokens so white layers never bleed through!
  * ========================================================================= */
+body[data-dsh-ruruka][data-ruruka-subtab] [class*="centerCol"]::before,
+body[data-dsh-ruruka][data-ruruka-subtab] [data-ruruka-pane]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.2px, transparent 1.4px) 0 0 / 14px 14px,
+    var(--rk-subtab-bg);
+}
+
 body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-stage-panels,
 body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-stage-speedlines,
 body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-particles-canvas {
@@ -180,24 +224,35 @@ body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-ring {
   opacity: 0.14;
 }
 
-body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"],
-body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item] {
-  --dsw-alias-bg-base: var(--rk-paper) !important;
-  --dsw-alias-bg-layer-1: var(--rk-paper) !important;
-  background:
-    radial-gradient(circle, var(--rk-dot-col) 1px, transparent 1.2px) 0 0 / 16px 16px,
-    var(--rk-panel-sheet) !important;
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item] > *,
+body[data-dsh-ruruka][data-ruruka-subtab] [data-conversation-scroll] {
+  --dsw-alias-bg-base: transparent !important;
+  --dsw-alias-bg-layer-1: var(--rk-subtab-surface) !important;
+  --dsw-alias-bg-layer-2: var(--rk-subtab-surface) !important;
+  --dsw-alias-bg-layer-3: var(--rk-subtab-surface-2) !important;
+  --dsw-alias-bg-overlay: var(--rk-subtab-toolbar) !important;
+  --dsw-static-neutral-bluish-00: var(--rk-subtab-surface) !important;
+  background: transparent !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item]:not([data-plugin*="stats"]) > div > div:not([style*="background"]),
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item]:not([data-plugin*="stats"]) :is([class*="scroll"], [class*="list"], [class*="body"], [class*="content"], [class*="container"], [class*="panel"], [class*="toolbar"], [class*="header"], [class*="rows"], [class*="timeline"], [class*="trace"], [class*="trajectory"]):not([style*="background"]):not(button):not(input) {
+  background-color: transparent !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] input {
+  background: var(--rk-card-bg) !important;
+  border-color: var(--rk-border-soft) !important;
+  border-radius: 999px !important;
 }
 
 body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] {
-  background:
-    radial-gradient(circle, var(--rk-dot-col) 1px, transparent 1.2px) 0 0 / 16px 16px,
-    var(--rk-panel-sheet) !important;
+  background: transparent !important;
   border-top: 1px solid var(--rk-border-soft);
 }
 
 body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] > table > thead th {
-  background: var(--rk-header-bg) !important;
+  background: var(--rk-subtab-toolbar) !important;
   border-bottom: 1.5px solid var(--rk-border-soft) !important;
   color: var(--rk-ink) !important;
 }
@@ -211,7 +266,7 @@ body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [dat
 }
 
 body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] + div {
-  background: var(--rk-paper) !important;
+  background: var(--rk-subtab-toolbar) !important;
   border-top: 1px solid var(--rk-border-soft);
 }
 
