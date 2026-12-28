@@ -1,6 +1,6 @@
 {
   "name": "@lumiacgn/dsh-theme-ruruka",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "icon": "assets/plugin-icon.webp",
   "description": "Moria Ruruka (森亚露露卡) 4K-crisp colorful/pastel magical-girl manga theme plugin for DeepSeek Harness (DSH 0.2.2–0.4.x) with full DSH layout adaptation, ornate bow/wand/ice-cream chrome, and interactive composer/scene switchers.",
   "engines": {

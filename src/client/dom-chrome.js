@@ -507,6 +507,22 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     pendingTimer = window.setTimeout(reconcile, 40)
   }
 
+  const MAGIC_KW_RE = /变身|奇迹|魔法|露露卡|星愿|许愿|ruruka|magic|miracle|transform/i
+
+  function checkMagicKeywordAndCast(sourceEl) {
+    if (disposed) return
+    const p = prefs.getSnapshot()
+    if (p.focusMode || prefs.runtime.panelPage) return
+    const card = sourceEl?.closest?.('[data-composer-card]') || document.querySelector?.('[data-composer-card]')
+    if (!card) return
+    const field = card.querySelector?.('textarea, [contenteditable="true"], input[type="text"]')
+    const text = field ? (typeof field.value === 'string' ? field.value : (field.textContent || '')) : ''
+    if (text && MAGIC_KW_RE.test(text)) {
+      particles?.triggerMagicCast?.()
+      backdrop?.triggerAurora?.()
+    }
+  }
+
   const onPointerDown = (e) => {
     if (disposed) return
     const p = prefs.getSnapshot()
@@ -523,10 +539,19 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
         particles?.burst(e.clientX, e.clientY)
       }
     }
-    if (e.target?.closest?.('button[data-action="send"], [data-composer-card] button[type="submit"], [data-composer-card] button[class*="primary"]')) {
+    const sendBtn = e.target?.closest?.('button[data-action="send"], [data-composer-card] button[type="submit"], [data-composer-card] button[class*="primary"]')
+    if (sendBtn) {
+      checkMagicKeywordAndCast(sendBtn)
       sfx?.play('send')
     } else if (e.target?.closest?.('summary')) {
       sfx?.play('panel-toggle')
+    }
+  }
+
+  const onKeyDown = (e) => {
+    if (disposed || e.key !== 'Enter' || e.shiftKey || e.isComposing) return
+    if (e.target?.closest?.('[data-composer-card]')) {
+      checkMagicKeywordAndCast(e.target)
     }
   }
 
@@ -564,6 +589,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
 
   window.addEventListener('resize', schedule, { passive: true })
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
+  document.addEventListener('keydown', onKeyDown, { capture: true, passive: true })
   reconcile()
 
   function dispose() {
@@ -575,6 +601,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     if (pendingTimer) window.clearTimeout(pendingTimer)
     window.removeEventListener('resize', schedule)
     document.removeEventListener('pointerdown', onPointerDown)
+    document.removeEventListener('keydown', onKeyDown, { capture: true })
     for (const node of ownedNodes) node.remove()
     ownedNodes.clear()
     composerRails.clear()

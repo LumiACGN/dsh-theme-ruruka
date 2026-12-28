@@ -13,7 +13,6 @@
 
 import {
   SVG_SPEEDLINES,
-  SVG_CENTER_CONSTELLATION,
   SVG_MAGIC_CIRCLE,
   SVG_MAGIC_WAND,
   SVG_ICE_CREAM,
@@ -44,6 +43,7 @@ const EDITION_META = {
 export function createBackdrop({ assets, prefs }) {
   let disposed = false
   let lastKey = ''
+  let auroraTimer = 0
 
   const stage = document.createElement('div')
   stage.className = 'ruruka-stage'
@@ -57,9 +57,8 @@ export function createBackdrop({ assets, prefs }) {
   speedlines.className = 'ruruka-stage-speedlines'
   speedlines.innerHTML = SVG_SPEEDLINES
 
-  const constellation = document.createElement('div')
-  constellation.className = 'ruruka-stage-constellation'
-  constellation.innerHTML = SVG_CENTER_CONSTELLATION
+  const aura = document.createElement('div')
+  aura.className = 'ruruka-stage-aura'
 
   const rings = document.createElement('div')
   rings.className = 'ruruka-stage-magic-rings'
@@ -78,6 +77,9 @@ export function createBackdrop({ assets, prefs }) {
   centerImg.draggable = false
   centerImg.src = assets.centerStandee || ''
   centerFigure.append(centerImg)
+
+  const magicAurora = document.createElement('div')
+  magicAurora.className = 'ruruka-magic-aurora'
 
   const panelsWrap = document.createElement('div')
   panelsWrap.className = 'ruruka-stage-panels'
@@ -140,7 +142,7 @@ export function createBackdrop({ assets, prefs }) {
   rightFlank.append(pRT.card, pRB.card)
 
   panelsWrap.append(leftFlank, rightFlank, pHero.card, propEmblem)
-  stage.append(tone, speedlines, constellation, rings, centerFigure, panelsWrap)
+  stage.append(tone, speedlines, aura, rings, centerFigure, panelsWrap, magicAurora)
 
   function mountInto(container) {
     if (disposed || !container) return
@@ -181,13 +183,30 @@ export function createBackdrop({ assets, prefs }) {
     return (SCENE_LAYOUTS[scene] || SCENE_LAYOUTS.mix).sb || 'bun'
   }
 
+  function triggerAurora() {
+    if (disposed || prefs.getSnapshot().focusMode || prefs.runtime.panelPage) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    magicAurora.classList.remove('is-active')
+    void magicAurora.offsetWidth
+    magicAurora.classList.add('is-active')
+    if (auroraTimer) window.clearTimeout(auroraTimer)
+    auroraTimer = window.setTimeout(() => {
+      auroraTimer = 0
+      magicAurora.classList.remove('is-active')
+    }, 2450)
+  }
+
   function dispose() {
     if (disposed) return
     disposed = true
+    if (auroraTimer) {
+      window.clearTimeout(auroraTimer)
+      auroraTimer = 0
+    }
     stage.remove()
   }
 
   if (document.body) mountInto(document.body)
   sync()
-  return { element: stage, mountInto, sync, getSidebarArt, dispose }
+  return { element: stage, mountInto, sync, getSidebarArt, triggerAurora, dispose }
 }
