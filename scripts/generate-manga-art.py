@@ -478,7 +478,13 @@ def main() -> None:
         .filter(ImageFilter.UnsharpMask(radius=1.0, percent=110, threshold=2))
     )
     total_bytes = save_webp(avatar, IMAGES_DIR / "ruruka-avatar.webp", quality=84)
-    total_bytes += build_bubble_peeker(loaded["bun"])
+    chibi_dest = IMAGES_DIR / "ruruka-bubble-chibi.webp"
+    if chibi_dest.exists():
+        chibi_sz = chibi_dest.stat().st_size
+        total_bytes += chibi_sz
+        print(f"kept bespoke {chibi_dest.relative_to(REPO_ROOT)}  ({chibi_sz / 1024:.1f} KB)")
+    else:
+        total_bytes += build_bubble_peeker(loaded["bun"])
 
     for edition, render_fn in EDITIONS.items():
         print(f"\n--- Edition: {edition} ---")

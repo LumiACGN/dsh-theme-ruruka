@@ -921,7 +921,7 @@ body[data-dsh-ruruka] :is([data-chat-flow-kind="user"], [data-chat-flow-kind="st
 }
 
 body[data-dsh-ruruka] :is([class*="userRow"], [data-chat-flow-kind="user"], [data-command-input], [data-question-reply]) {
-  padding-top: 38px;
+  padding-top: 58px;
 }
 
 body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]:not([role="tooltip"]):not([class*="bubbleWidth"]),
@@ -963,10 +963,10 @@ body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]:not([role="
 body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::before {
   content: "";
   position: absolute;
-  left: 8px;
-  top: -48px;
-  width: 66px;
-  height: 52px;
+  left: 10px;
+  top: -65px;
+  width: 68px;
+  height: 69px;
   background-image: var(--rk-bubble-chibi);
   background-size: contain;
   background-repeat: no-repeat;
