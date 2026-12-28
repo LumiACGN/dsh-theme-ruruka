@@ -114,7 +114,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.5.3')
+  assert.equal(pkg.version, '0.5.4')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -289,13 +289,15 @@ async function run() {
   assert.ok(!bundleCode.includes('bottom-trim'), 'Redundant bottom-trim must be removed')
   const chibiSample = fs.readFileSync(path.join(ROOT, 'assets/images/ruruka-bubble-chibi.webp')).toString('base64').slice(0, 64)
   assert.equal(bundleCode.split(chibiSample).length - 1, 1, 'ruruka-bubble-chibi.webp must be embedded once')
-  for (const token of ['"bubbleChibi"', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait']) {
+  const standeeSample = fs.readFileSync(path.join(ROOT, 'assets/images/ruruka-center-standee.webp')).toString('base64').slice(0, 64)
+  assert.equal(bundleCode.split(standeeSample).length - 1, 1, 'ruruka-center-standee.webp must be embedded once')
+  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-center-figure', 'ruruka-stage-constellation', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait']) {
     assert.ok(bundleCode.includes(token), `Bundle must include ${token}`)
   }
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.5.3 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v0.5.4 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

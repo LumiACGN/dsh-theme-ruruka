@@ -13,6 +13,7 @@
 
 import {
   SVG_SPEEDLINES,
+  SVG_CENTER_CONSTELLATION,
   SVG_MAGIC_CIRCLE,
   SVG_MAGIC_WAND,
   SVG_ICE_CREAM,
@@ -56,13 +57,27 @@ export function createBackdrop({ assets, prefs }) {
   speedlines.className = 'ruruka-stage-speedlines'
   speedlines.innerHTML = SVG_SPEEDLINES
 
+  const constellation = document.createElement('div')
+  constellation.className = 'ruruka-stage-constellation'
+  constellation.innerHTML = SVG_CENTER_CONSTELLATION
+
   const rings = document.createElement('div')
   rings.className = 'ruruka-stage-magic-rings'
   rings.innerHTML = `
     <div class="ruruka-ring is-center">${SVG_MAGIC_CIRCLE}</div>
+    <div class="ruruka-ring is-center-inner">${SVG_MAGIC_CIRCLE}</div>
     <div class="ruruka-ring is-left">${SVG_MAGIC_CIRCLE}</div>
     <div class="ruruka-ring is-right">${SVG_MAGIC_CIRCLE}</div>
   `
+
+  const centerFigure = document.createElement('div')
+  centerFigure.className = 'ruruka-center-figure'
+  const centerImg = document.createElement('img')
+  centerImg.alt = ''
+  centerImg.decoding = 'async'
+  centerImg.draggable = false
+  centerImg.src = assets.centerStandee || ''
+  centerFigure.append(centerImg)
 
   const panelsWrap = document.createElement('div')
   panelsWrap.className = 'ruruka-stage-panels'
@@ -125,7 +140,7 @@ export function createBackdrop({ assets, prefs }) {
   rightFlank.append(pRT.card, pRB.card)
 
   panelsWrap.append(leftFlank, rightFlank, pHero.card, propEmblem)
-  stage.append(tone, speedlines, rings, panelsWrap)
+  stage.append(tone, speedlines, constellation, rings, centerFigure, panelsWrap)
 
   function mountInto(container) {
     if (disposed || !container) return

@@ -460,11 +460,13 @@ def main() -> None:
 
     sources = {name: resolve_source(args.source_dir, name) for name in SOURCE_BASES}
 
-    # Clean old panel & wallpaper files
+    # Clean old panel & wallpaper files (preserve bespoke generated stickers/standees)
     PANELS_DIR.mkdir(parents=True, exist_ok=True)
     for d in (PANELS_DIR, WALLS_DIR, IMAGES_DIR, PREVIEWS_DIR):
         if d.exists():
             for f in d.glob("*.webp"):
+                if d == IMAGES_DIR and f.name in ("ruruka-bubble-chibi.webp", "ruruka-center-standee.webp"):
+                    continue
                 f.unlink()
 
     loaded = {name: Image.open(path).convert("RGB") for name, path in sources.items()}

@@ -36,6 +36,7 @@ const PANEL_ART_KEYS = [
 const ASSET_MAP = {
   avatar: 'assets/images/ruruka-avatar.webp',
   bubbleChibi: 'assets/images/ruruka-bubble-chibi.webp',
+  centerStandee: 'assets/images/ruruka-center-standee.webp',
 }
 for (const ed of ['duotone', 'manuscript', 'gothic']) {
   for (const art of PANEL_ART_KEYS) {

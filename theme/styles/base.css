@@ -183,8 +183,21 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-dsh-market-plugins-tab="true
   clip-path: inset(0 -100vmax);
 }
 
+/* Hide native hero ambient ASCII whale / code-rain animations */
+body[data-dsh-ruruka] [data-ruruka-hide-ambient],
+body[data-dsh-ruruka] [data-phase="hero"] canvas:not(.ruruka-particles-canvas),
+body[data-dsh-ruruka] [data-phase="hero"] :is([class*="ascii"], [class*="whale"], [class*="Whale"], [class*="codeRain"]):not([data-ruruka-owned]):not([data-composer-card] *):not([class*="headline"] *),
+body[data-dsh-ruruka] [data-slot="conversation.hero.background"],
+body[data-dsh-ruruka] [data-slot="conversation.hero.backdrop"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-panels,
 body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-speedlines,
+body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-stage-constellation,
+body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-center-figure,
 body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-particles-canvas {
   opacity: 0 !important;
   pointer-events: none !important;
@@ -214,6 +227,8 @@ body[data-dsh-ruruka][data-ruruka-subtab] [data-ruruka-pane]::before {
 
 body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-stage-panels,
 body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-stage-speedlines,
+body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-stage-constellation,
+body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-center-figure,
 body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-particles-canvas {
   opacity: 0 !important;
   pointer-events: none !important;
@@ -331,7 +346,28 @@ html[data-ruruka-phase="active"] .ruruka-stage-speedlines {
   opacity: 0.24;
 }
 
-/* Subtle rotating magical circles */
+/* Center constellation, shooting stars & soft nebula glow */
+.ruruka-stage-constellation {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 48% at 50% 54%, rgba(168, 128, 232, 0.11) 0%, rgba(232, 122, 174, 0.06) 44%, transparent 76%);
+  transition: opacity 260ms ease;
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-stage-constellation {
+  background:
+    radial-gradient(ellipse 48% 50% at 50% 52%, rgba(155, 100, 230, 0.18) 0%, rgba(224, 48, 116, 0.10) 44%, transparent 78%);
+}
+
+.ruruka-stage-constellation svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Dual counter-rotating magical circles */
 .ruruka-stage-magic-rings {
   position: absolute;
   inset: 0;
@@ -341,17 +377,17 @@ html[data-ruruka-phase="active"] .ruruka-stage-speedlines {
 .ruruka-ring {
   position: absolute;
   color: var(--rk-gold);
-  opacity: 0.16;
+  opacity: 0.22;
   pointer-events: none;
 }
 
 html[data-ruruka-edition="gothic"] .ruruka-ring {
-  opacity: 0.36;
+  opacity: 0.42;
 }
 
 html[data-ruruka-edition="duotone"] .ruruka-ring {
   color: var(--rk-accent-2);
-  opacity: 0.22;
+  opacity: 0.28;
 }
 
 .ruruka-ring svg {
@@ -361,13 +397,31 @@ html[data-ruruka-edition="duotone"] .ruruka-ring {
 }
 
 .ruruka-ring.is-center {
-  width: min(460px, 44vw);
-  height: min(460px, 44vw);
+  width: min(540px, 46vw);
+  height: min(540px, 46vw);
   left: 50%;
-  top: 24%;
-  margin-left: calc(min(460px, 44vw) / -2);
-  margin-top: calc(min(460px, 44vw) / -2);
-  animation: ruruka-spin-slow 48s linear infinite;
+  top: 50%;
+  margin-left: calc(min(540px, 46vw) / -2);
+  margin-top: calc(min(540px, 46vw) / -2);
+  animation: ruruka-spin-slow 56s linear infinite;
+  transition: top 320ms ease;
+}
+
+.ruruka-ring.is-center-inner {
+  width: min(380px, 32vw);
+  height: min(380px, 32vw);
+  left: 50%;
+  top: 50%;
+  margin-left: calc(min(380px, 32vw) / -2);
+  margin-top: calc(min(380px, 32vw) / -2);
+  color: var(--rk-accent);
+  animation: ruruka-spin-slow-rev 38s linear infinite;
+  transition: top 320ms ease;
+}
+
+html[data-ruruka-phase="hero"] .ruruka-ring.is-center,
+html[data-ruruka-phase="hero"] .ruruka-ring.is-center-inner {
+  top: 56%;
 }
 
 .ruruka-ring.is-left {
@@ -389,6 +443,60 @@ html[data-ruruka-edition="duotone"] .ruruka-ring {
 @keyframes ruruka-spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes ruruka-spin-slow-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
+/* Floating center-stage Moria Ruruka standee in front of dual magic circles */
+.ruruka-center-figure {
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  transform: translate(-50%, -50%);
+  height: min(82vh, 740px);
+  max-width: min(560px, 44vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0.28;
+  transition: opacity 320ms ease, top 320ms ease;
+}
+
+html[data-ruruka-phase="hero"] .ruruka-center-figure {
+  top: 59%;
+  height: min(62vh, 540px);
+  opacity: 0.26;
+}
+
+html[data-ruruka-phase="active"] .ruruka-center-figure {
+  top: 51%;
+  height: min(82vh, 740px);
+  opacity: 0.28;
+}
+
+html[data-ruruka-edition="gothic"][data-ruruka-phase="hero"] .ruruka-center-figure {
+  opacity: 0.34;
+}
+
+html[data-ruruka-edition="gothic"][data-ruruka-phase="active"] .ruruka-center-figure {
+  opacity: 0.38;
+}
+
+.ruruka-center-figure img {
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  animation: ruruka-center-float 7.5s ease-in-out infinite;
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-center-figure img {
+  filter: saturate(1.08) brightness(0.96);
+}
+
+@keyframes ruruka-center-float {
+  0%, 100% { transform: translateY(-5px); }
+  50% { transform: translateY(5px); }
+}
+
 /* ---- Responsive High-DPI 4-Art Manga Panel Cards ---- */
 .ruruka-stage-panels {
   position: absolute;
@@ -397,7 +505,10 @@ html[data-ruruka-edition="duotone"] .ruruka-ring {
 }
 
 html[data-ruruka-panels="0"] .ruruka-stage-panels,
+html[data-ruruka-panels="0"] .ruruka-center-figure,
 html[data-ruruka-focus="1"] .ruruka-stage-panels,
+html[data-ruruka-focus="1"] .ruruka-center-figure,
+html[data-ruruka-focus="1"] .ruruka-stage-constellation,
 html[data-ruruka-focus="1"] .ruruka-stage-speedlines,
 html[data-ruruka-focus="1"] .ruruka-stage-magic-rings {
   opacity: 0 !important;
@@ -683,6 +794,7 @@ body[data-dsh-ruruka] ::-webkit-scrollbar-thumb:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .ruruka-ring,
+  .ruruka-center-figure img,
   .ruruka-click-ripple,
   .ruruka-panel {
     animation: none !important;

@@ -29,6 +29,7 @@ const WORKSPACE_FLAGS = [
   'data-ruruka-row-state',
   'data-ruruka-tooltip-carrier',
   'data-ruruka-dialog-carrier',
+  'data-ruruka-hide-ambient',
 ]
 
 export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, sfx }) {
@@ -42,6 +43,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   const marks = new Map()
   const ownedNodes = new Set()
   const taggedEls = new Set()
+  const ambientHiddenEls = new Set()
   const composerRails = new Map()
   const headerRails = new Map()
   const observed = new Set()
@@ -382,6 +384,38 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
   }
 
+  function syncHideNativeAmbient(centerCol, isHero) {
+    const nextHidden = new Set()
+    if (isHero && centerCol && typeof centerCol.querySelectorAll === 'function') {
+      const candidates = centerCol.querySelectorAll(
+        'canvas:not(.ruruka-particles-canvas), [aria-hidden="true"], [class*="ascii"], [class*="whale"], [class*="Whale"], [class*="codeRain"], pre',
+      )
+      for (const el of candidates) {
+        if (!el || el.nodeType !== 1) continue
+        if (el.closest?.('[data-ruruka-owned], [data-composer-card], header, button, [class*="titleGroup"], [class*="headline"]')) continue
+        if (el.querySelector?.('[data-composer-card], textarea, input, button, [role="textbox"]')) continue
+        const isCanvas = el.tagName === 'CANVAS'
+        if (!isCanvas) {
+          const rect = el.getBoundingClientRect?.()
+          if (!rect) continue
+          const isNamed = /ascii|whale|codeRain/i.test(String(el.className || ''))
+          const matchesLarge = rect.width > 180 && rect.height > 90
+          const matchesNamed = isNamed && rect.width > 60 && rect.height > 40
+          if (!matchesLarge && !matchesNamed) continue
+        }
+        nextHidden.add(el)
+        toggleFlag(el, 'data-ruruka-hide-ambient', true)
+        ambientHiddenEls.add(el)
+      }
+    }
+    for (const prev of [...ambientHiddenEls]) {
+      if (!nextHidden.has(prev) || !prev.isConnected) {
+        toggleFlag(prev, 'data-ruruka-hide-ambient', false)
+        ambientHiddenEls.delete(prev)
+      }
+    }
+  }
+
   function reconcile() {
     pendingTimer = 0
     if (disposed || !document.body) return
@@ -451,6 +485,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     if (document.documentElement) document.documentElement.dataset.rurukaBusy = busy ? '1' : '0'
 
     syncSidebarDecoration(sidebarBox)
+    syncHideNativeAmbient(centerCol, isHero)
     syncComposerOrnaments()
     syncHeaderOrnaments()
     composerModes?.sync?.()
@@ -548,6 +583,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       for (const f of WORKSPACE_FLAGS) el.removeAttribute?.(f)
     }
     taggedEls.clear()
+    ambientHiddenEls.clear()
     for (const [attr, { el, owned }] of marks) {
       if (owned && el) el.removeAttribute(attr)
     }
