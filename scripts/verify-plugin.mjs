@@ -114,7 +114,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.5.0')
+  assert.equal(pkg.version, '0.5.1')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -285,10 +285,15 @@ async function run() {
   for (const key of ['duotone_butterfly', 'duotone_daily', 'duotone_pink', 'duotone_swing', 'duotone_sunset', 'duotone_nap', 'duotone_bun', 'duotone_glance', 'duotone_pop']) {
     assert.ok(bundleCode.includes(`"${key}"`), `Bundle must include asset key ${key}`)
   }
+  assert.ok(!bundleCode.includes('[data-conversation-content] [class*="_markdown"]'), 'Must NOT match generic _markdown file icon nodes')
+  assert.ok(!bundleCode.includes('bottom-trim'), 'Redundant bottom-trim must be removed')
+  for (const token of ['data-ruruka-subtab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait']) {
+    assert.ok(bundleCode.includes(token), `Bundle must include ${token}`)
+  }
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
-  console.log('[PASS] Single-instance 13-art embedding & header ornament verified')
-  console.log('\nALL v0.5.0 VERIFICATION CHECKS PASSED!')
+  console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
+  console.log('\nALL v0.5.1 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

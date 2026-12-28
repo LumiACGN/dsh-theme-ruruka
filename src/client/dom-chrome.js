@@ -2,7 +2,7 @@
  * Deep DSH 0.4.x DOM Chrome Orchestrator.
  *   - Official ctx.layout.panelInfo panel-page tracking -> data-ruruka-panel-page
  *     (makes Plugins, Automations, and all non-chat pages 100% opaque & readable!)
- *   - Seats stage, particles, top-trim & bottom-trim INSIDE [class*='centerCol']
+ *   - Seats stage, particles & top-trim INSIDE [class*='centerCol']
  *   - Column-fit flank guard (ResizeObserver with hysteresis) -> data-ruruka-flanks-crowded
  *   - Sidebar 4-corner baroque-manga filigree frame + bottom sticker vignette
  *     (safe z-index stacking + tooltip/dialog carrier guards)
@@ -14,7 +14,6 @@
 import {
   SVG_DIAMOND_STAR,
   SVG_CENTER_BOW_CREST,
-  SVG_BOTTOM_WAND_CREST,
   SVG_SIDEBAR_CORNER,
   SVG_MAGIC_WAND,
   SVG_ICE_CREAM,
@@ -27,6 +26,7 @@ const WORKSPACE_FLAGS = [
   'data-ruruka-workspace-row',
   'data-ruruka-session-row',
   'data-ruruka-session-active',
+  'data-ruruka-row-state',
   'data-ruruka-tooltip-carrier',
   'data-ruruka-dialog-carrier',
 ]
@@ -57,16 +57,6 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     <div class="ruruka-top-crest">${SVG_CENTER_BOW_CREST}</div>
   `
   ownedNodes.add(topTrim)
-
-  const bottomTrim = document.createElement('div')
-  bottomTrim.dataset.rurukaChrome = 'bottom-trim'
-  bottomTrim.dataset.rurukaOwned = 'true'
-  bottomTrim.setAttribute('aria-hidden', 'true')
-  bottomTrim.innerHTML = `
-    <div class="ruruka-bottom-lace"></div>
-    <div class="ruruka-bottom-crest">${SVG_BOTTOM_WAND_CREST}</div>
-  `
-  ownedNodes.add(bottomTrim)
 
   let sidebarCorners = null
   let sidebarVignette = null
@@ -217,10 +207,71 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   }
 
   function detectIsHero() {
+    if (document.querySelector('[data-conversation-tabs]')) return false
     if (document.querySelector('[data-phase="hero"], [data-slot="conversation.hero.agentPreset"]')) return true
     const composer = document.querySelector('[data-composer-card]')
-    const hasMessages = Boolean(document.querySelector('[data-conversation-content] [data-message-role], [data-chat-flow-kind="assistant-step"], [data-chat-flow-kind="user"], [data-conversation-content] [class*="_markdown"]'))
+    const hasMessages = Boolean(document.querySelector('[data-conversation-content] [data-message-role], [data-chat-flow-kind="assistant-step"], [data-chat-flow-kind="user"], [data-markdown-variant], [data-chat-flow-kind="assistant-step"] > * > * > * > div[class*="markdown"]'))
     return Boolean(composer && !hasMessages)
+  }
+
+  function detectSubTab() {
+    const tablist = document.querySelector('[data-conversation-tabs]')
+    if (!tablist) return false
+    const tabs = Array.from(tablist.querySelectorAll?.('button[role="tab"]') || [])
+    const active = tablist.querySelector?.('button[role="tab"][aria-selected="true"]')
+    if (active && tabs.length > 0 && tabs.indexOf(active) > 0) return true
+    if (!document.querySelector('[data-conversation-content]')) {
+      const view = document.querySelector('[data-slot="conversation.view"]')
+      if (view && view.children && view.children.length > 0) return true
+    }
+    return false
+  }
+
+  function applySubTab() {
+    const isSub = detectSubTab()
+    if (prefs.runtime.subTab !== isSub) prefs.runtime.subTab = isSub
+    if (document.body && document.body.hasAttribute('data-ruruka-subtab') !== isSub) {
+      document.body.toggleAttribute('data-ruruka-subtab', isSub)
+    }
+    if (document.documentElement && document.documentElement.hasAttribute('data-ruruka-subtab') !== isSub) {
+      document.documentElement.toggleAttribute('data-ruruka-subtab', isSub)
+    }
+  }
+
+  function detectSessionRowState(row) {
+    const stateEl = row.querySelector?.('[data-state]')
+    if (stateEl) {
+      const st = (stateEl.getAttribute?.('data-state') || '').toLowerCase()
+      if (/^(ongoing|running|loading|pending|streaming|thinking)$/.test(st)) return 'casting'
+      if (/^(warn|warning|waiting|awaiting|attention|question|approval|ask)$/.test(st)) return 'awaiting'
+      if (/^(error|failed|danger|fail)$/.test(st)) return 'error'
+      if (/^(ok|completed|complete|done|success|unread|ready)$/.test(st)) return 'done'
+    }
+    if (row.querySelector?.('[role="progressbar"], [class*="spinner"], [class*="Spinner"]')) return 'casting'
+    const slot = row.querySelector?.(':scope > [class*="slot"]')
+    if (slot && slot.children && slot.children.length > 0) {
+      for (const ch of slot.children) {
+        const meta = `${ch.className || ''} ${ch.getAttribute?.('aria-label') || ''} ${ch.getAttribute?.('title') || ''}`.toLowerCase()
+        if (/spin|load|run|ongoing|pending|stream|think/.test(meta)) return 'casting'
+        if (/wait|await|warn|amber|yellow|question|approv|ask|attention/.test(meta)) return 'awaiting'
+        if (/error|fail|danger|red/.test(meta)) return 'error'
+        if (/done|complete|ok|success|green|unread|finish/.test(meta)) return 'done'
+        try {
+          const cs = window.getComputedStyle?.(ch)
+          if (cs) {
+            if (cs.animationName && cs.animationName !== 'none') return 'casting'
+            const bg = (cs.backgroundColor || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+            if (bg) {
+              const r = Number(bg[1]); const g = Number(bg[2]); const b = Number(bg[3])
+              if (g > r + 24 && g > b + 16) return 'done'
+              if (r > 180 && g > 130 && b < 110) return 'awaiting'
+              if (r > 180 && g < 110 && b < 110) return 'error'
+            }
+          }
+        } catch { /* ignore style probe errors */ }
+      }
+    }
+    return ''
   }
 
   function syncSidebarDecoration(sidebarBox) {
@@ -270,6 +321,19 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       toggleFlag(row, 'data-ruruka-workspace-row', isGroup)
       toggleFlag(row, 'data-ruruka-session-row', isSession)
       toggleFlag(row, 'data-ruruka-session-active', isSession && isSelected)
+      if (isSession) {
+        const rowState = detectSessionRowState(row)
+        if (rowState) {
+          if (row.getAttribute?.('data-ruruka-row-state') !== rowState) {
+            row.setAttribute('data-ruruka-row-state', rowState)
+            taggedEls.add(row)
+          }
+        } else if (row.hasAttribute?.('data-ruruka-row-state')) {
+          row.removeAttribute('data-ruruka-row-state')
+        }
+      } else if (row.hasAttribute?.('data-ruruka-row-state')) {
+        row.removeAttribute('data-ruruka-row-state')
+      }
     }
   }
 
@@ -332,17 +396,16 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     setMark('data-ruruka-sidebar', sidebarBox)
     ensureTitlebarBadge()
     applyPanelPage()
+    applySubTab()
 
-    // Seat stage, particles, and ornamental top/bottom trims INSIDE centerCol!
+    // Seat stage, particles, and ornamental top trim INSIDE centerCol!
     const stageHost = centerCol || document.body
     backdrop.mountInto(stageHost)
     particles?.mountInto?.(stageHost)
     if (centerCol) {
       if (topTrim.parentElement !== centerCol) centerCol.append(topTrim)
-      if (bottomTrim.parentElement !== centerCol) centerCol.append(bottomTrim)
     } else if (document.body) {
       if (topTrim.parentElement !== document.body) document.body.append(topTrim)
-      if (bottomTrim.parentElement !== document.body) document.body.append(bottomTrim)
     }
 
     // Sidebar width & size tier
@@ -460,7 +523,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-phase', 'data-streaming', 'data-agent-state', 'aria-busy', 'data-slot', 'data-sidebar-collapsed', 'aria-expanded', 'aria-selected'],
+      attributeFilter: ['data-phase', 'data-streaming', 'data-agent-state', 'aria-busy', 'data-slot', 'data-sidebar-collapsed', 'aria-expanded', 'aria-selected', 'data-state'],
     })
   }
 
@@ -492,6 +555,8 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     observed.clear()
     document.body?.removeAttribute('data-ruruka-panel-page')
     document.documentElement?.removeAttribute('data-ruruka-panel-page')
+    document.body?.removeAttribute('data-ruruka-subtab')
+    document.documentElement?.removeAttribute('data-ruruka-subtab')
   }
 
   return { refresh: reconcile, dispose }

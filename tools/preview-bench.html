@@ -56,9 +56,10 @@
         <div data-slot="sidebar.workspaces" class="treeBody_demo">
           <div class="list_demo" role="tree">
             <div role="treeitem" aria-expanded="true">📁 默认工作区</div>
-            <div role="treeitem" aria-selected="true">紫晶樱粉 4K 彩漫适配</div>
-            <div role="treeitem" aria-selected="false">魔法杖与雪糕装饰检查</div>
-            <div role="treeitem" aria-selected="false">插件页阅读纸对比度</div>
+            <div role="treeitem" aria-selected="true" style="padding-left:30px;">紫晶樱粉 4K 彩漫适配</div>
+            <div role="treeitem" aria-selected="false" style="padding-left:30px;"><span class="slot_demo"><span data-state="ongoing">●</span></span>魔法阵旋转中…</div>
+            <div role="treeitem" aria-selected="false" style="padding-left:30px;"><span class="slot_demo"><span data-state="ok">●</span></span>施法完成星晶</div>
+            <div role="treeitem" aria-selected="false" style="padding-left:30px;"><span class="slot_demo"><span data-state="warn">●</span></span>等待回答星铃</div>
           </div>
         </div>
         <div style="font-size:11.5px;color:var(--rk-ink-soft);padding:6px 4px;border-top:1px dashed var(--rk-border-soft);">● 墨染樱</div>
@@ -105,9 +106,12 @@
           </div>
           <div data-chat-flow-kind="user"><div class="userRow_demo" style="display:flex;justify-content:flex-end;"><div class="bubble_demo msg-user">帮我看看紫晶樱粉 4K 彩漫风格和胶囊气泡效果！</div></div></div>
           <div data-chat-flow-kind="assistant-step"><div><div><div><div class="_markdown msg-ai">
-            <strong>Moria Ruruka v0.4.0</strong> 已完成 4K 清透粉紫双色漫 + 全彩绘本刊 + 暗夜星晶哥特漫三套管线适配！
-            顶部/底部蕾丝花边、侧栏四角花纹与贴纸小景、输入框蝴蝶结/魔法杖/双球雪糕均已就位。
+            <strong>Moria Ruruka v0.5.1</strong> 已完成全部细节精修：修复 `.md` 文件图标误套卡片边框、移除多余底部页脚防滚动溢出、统一轨迹与统计页柔光网点纸、精简刊号框，并升级侧边栏魔法阵/星晶/星铃状态图标！
           </div></div></div></div></div>
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--rk-border-soft);border-radius:8px;background:var(--rk-card-bg);font-size:12px;color:var(--rk-ink);">
+            <span class="fileIcon_markdown" style="width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;background:#C83E80;color:#fff;border-radius:4px;font-size:9px;font-weight:700;">MD</span>
+            <span>文件图标测试（不应套上回复卡片边框）</span>
+          </div>
           <div data-composer-seat style="margin-top:auto;">
             <div data-composer-card>
               <div data-composer-input contenteditable="true"></div>

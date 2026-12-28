@@ -92,9 +92,13 @@
   display: block;
 }
 
-html[data-ruruka-phase="active"] [data-ruruka-chrome="top-trim"] {
-  transform: translateY(-100%);
-  opacity: 0;
+html[data-ruruka-phase="active"] [data-ruruka-chrome="top-trim"],
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-chrome="top-trim"],
+body[data-dsh-ruruka][data-ruruka-subtab] [data-ruruka-chrome="top-trim"],
+html[data-ruruka-focus="1"] [data-ruruka-chrome="top-trim"] {
+  display: none !important;
+  transform: translateY(-100%) !important;
+  opacity: 0 !important;
 }
 
 html[data-ruruka-phase="active"] .ruruka-top-crest {
@@ -104,60 +108,6 @@ html[data-ruruka-phase="active"] .ruruka-top-crest {
 
 .ruruka-top-crest {
   transition: opacity 220ms ease, transform 320ms cubic-bezier(0.22, 0.78, 0.2, 1);
-}
-
-body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-chrome="top-trim"],
-html[data-ruruka-focus="1"] [data-ruruka-chrome="top-trim"] {
-  transform: translateY(-100%) !important;
-  opacity: 0 !important;
-}
-
-[data-ruruka-chrome="bottom-trim"] {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 44px;
-  z-index: 6;
-  pointer-events: none;
-  transition: transform 420ms cubic-bezier(0.22, 0.78, 0.2, 1), opacity 220ms ease;
-}
-
-.ruruka-bottom-lace {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 26px;
-  background-image: var(--rk-lace-tile);
-  background-repeat: repeat-x;
-  background-position: left top;
-  background-size: 56px 26px;
-  transform: scaleY(-1);
-  filter: drop-shadow(0 -2px 2px rgba(22, 20, 26, 0.14));
-}
-
-.ruruka-bottom-crest {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 150px;
-  height: 48px;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 -2px 3px rgba(22, 20, 26, 0.18));
-}
-
-.ruruka-bottom-crest svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-html[data-ruruka-phase="active"] [data-ruruka-chrome="bottom-trim"],
-body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-chrome="bottom-trim"],
-html[data-ruruka-focus="1"] [data-ruruka-chrome="bottom-trim"] {
-  transform: translateY(100%) !important;
-  opacity: 0 !important;
 }
 
 /* =========================================================================
@@ -399,6 +349,128 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] [role="treeitem"]::a
   display: none !important;
 }
 
+/* ---- Magical-Girl Session Status Glyphs (replaces plain dots & hides overlap!) ---- */
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state] > [class*="slot"],
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state] span[data-state] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Loading / Casting: spinning amethyst-gold hexagram circle replaces wand & ice cream! */
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="casting"]::before,
+[data-ruruka-sidebar] [role="treeitem"][data-ruruka-row-state="casting"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  opacity: 1 !important;
+  background-image: var(--rk-icon-magic-circle);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 4px rgba(155, 100, 230, 0.58));
+  animation: ruruka-slot-spin 2.6s linear infinite !important;
+  pointer-events: none;
+}
+
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="casting"]:not([aria-selected="true"]) {
+  background: linear-gradient(90deg, rgba(142, 99, 212, 0.14) 0%, rgba(230, 118, 168, 0.10) 60%, transparent 100%) !important;
+  box-shadow: inset 2.5px 0 0 var(--rk-accent-2);
+}
+
+/* Thinking Complete / Spell Cast Success: radiant mint-gold star crystal burst (no green dot!) */
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="done"]::before,
+[data-ruruka-sidebar] [role="treeitem"][data-ruruka-row-state="done"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  opacity: 1 !important;
+  transform: translateY(-50%);
+  background-image: var(--rk-icon-spell-done);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 4px rgba(110, 212, 182, 0.60));
+  animation: ruruka-spell-twinkle 2.2s ease-in-out infinite !important;
+  pointer-events: none;
+}
+
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="done"]:not([aria-selected="true"]) {
+  background: linear-gradient(90deg, rgba(110, 212, 182, 0.16) 0%, rgba(230, 118, 168, 0.12) 60%, transparent 100%) !important;
+  box-shadow: inset 2.5px 0 0 var(--rk-mint);
+}
+
+/* Awaiting Answer / Approval: swaying enchanted golden star-bell charm (no yellow dot!) */
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="awaiting"]::before,
+[data-ruruka-sidebar] [role="treeitem"][data-ruruka-row-state="awaiting"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  opacity: 1 !important;
+  transform-origin: center 22%;
+  background-image: var(--rk-icon-spell-wait);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 4px rgba(212, 164, 86, 0.62));
+  animation: ruruka-bell-sway 1.8s ease-in-out infinite !important;
+  pointer-events: none;
+}
+
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="awaiting"]:not([aria-selected="true"]) {
+  background: linear-gradient(90deg, rgba(212, 164, 86, 0.20) 0%, rgba(230, 118, 168, 0.14) 65%, transparent 100%) !important;
+  box-shadow: inset 2.5px 0 0 var(--rk-gold);
+}
+
+/* Error / Interrupted Spell: ruby crystal emblem */
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="error"]::before,
+[data-ruruka-sidebar] [role="treeitem"][data-ruruka-row-state="error"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 19px;
+  height: 19px;
+  opacity: 1 !important;
+  transform: translateY(-50%);
+  background-image: var(--rk-icon-spell-err);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 4px rgba(200, 62, 128, 0.52));
+  pointer-events: none;
+}
+
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state="error"]:not([aria-selected="true"]) {
+  background: linear-gradient(90deg, rgba(200, 62, 128, 0.16) 0%, transparent 65%) !important;
+  box-shadow: inset 2.5px 0 0 var(--rk-accent);
+}
+
+@keyframes ruruka-slot-spin {
+  from { transform: translateY(-50%) rotate(0deg); }
+  to { transform: translateY(-50%) rotate(360deg); }
+}
+
+@keyframes ruruka-spell-twinkle {
+  0%, 100% { transform: translateY(-50%) scale(1); filter: drop-shadow(0 0 3px rgba(110, 212, 182, 0.45)); }
+  50% { transform: translateY(-50%) scale(1.16); filter: drop-shadow(0 0 6px rgba(212, 164, 86, 0.8)); }
+}
+
+@keyframes ruruka-bell-sway {
+  0%, 100% { transform: translateY(-50%) rotate(0deg); }
+  20% { transform: translateY(-50%) rotate(12deg); }
+  45% { transform: translateY(-50%) rotate(-10deg); }
+  70% { transform: translateY(-50%) rotate(6deg); }
+}
+
 /* =========================================================================
  * CONVERSATION HEADER (pastel halftone ribbon + hanging lace + bow crest + pill tabs)
  * Strictly scoped to headers with [data-conversation-tabs] so the empty Hero header
@@ -526,9 +598,18 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-ruruka-chrome="header-orname
   display: none !important;
 }
 
-/* Conversation pill tabs (对话 / 轨迹 / 统计) */
+/* Conversation pill tabs (对话 / 轨迹 / 统计) — inline-flex prevents ✦ wrap! */
 body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-tabs][role="tablist"] > button[role="tab"] {
   position: relative;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  height: auto !important;
+  min-height: 26px;
+  line-height: 1.35 !important;
   border-radius: 999px !important;
   padding: 3px 12px !important;
   margin-right: 4px;
@@ -553,7 +634,6 @@ body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-ta
 
 body[data-dsh-ruruka] header:has([data-conversation-tabs]) [data-conversation-tabs][role="tablist"] > button[role="tab"][aria-selected="true"]::before {
   content: "✦";
-  margin-right: 4px;
   font-size: 9px;
   color: var(--rk-gold);
 }
@@ -895,10 +975,10 @@ body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::af
   pointer-events: none;
 }
 
-/* Assistant editorial manuscript card */
+/* Assistant editorial manuscript card (strictly excludes file-icon _markdown nodes!) */
 [data-conversation-content] [data-message-role="assistant"],
 [data-conversation-content] [data-chat-flow-kind="assistant-step"] > * > * > * > div[class*="markdown"],
-[data-conversation-content] [class*="_markdown"] {
+[data-conversation-content] [data-chat-flow-kind="assistant-step"] [data-markdown-variant] {
   position: relative;
   background: var(--rk-panel-bg);
   border: 1.2px solid var(--rk-border-soft);
@@ -995,6 +1075,7 @@ body[data-dsh-ruruka] [data-conversation-content] [data-message-role="user"]::af
   .ruruka-composer-icecream,
   [data-conversation-content] [data-chat-flow-kind],
   [data-conversation-content] details[open] > :not(summary),
+  [data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state]::before,
   html[data-ruruka-busy="1"] [data-slot="conversation.header"] > header::after {
     animation: none !important;
     transition: none !important;

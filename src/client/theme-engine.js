@@ -16,6 +16,10 @@ import {
   SVG_MINI_WAND_URI,
   SVG_MINI_ICECREAM_URI,
   SVG_MINI_LACE_TRIM_URI,
+  SVG_MINI_MAGIC_CIRCLE_URI,
+  SVG_MINI_SPELL_DONE_URI,
+  SVG_MINI_SPELL_WAIT_URI,
+  SVG_MINI_SPELL_ERR_URI,
 } from './svg-assets.js'
 
 const LACE_PALETTE = {
@@ -40,6 +44,7 @@ const ROOT_ATTRS = [
   'data-ruruka-flanks-crowded',
   'data-ruruka-busy',
   'data-ruruka-panel-page',
+  'data-ruruka-subtab',
 ]
 
 export function createThemeEngine(ctx, { palettes, prefs }) {
@@ -104,6 +109,10 @@ export function createThemeEngine(ctx, { palettes, prefs }) {
         root.style.setProperty('--rk-icon-wand', SVG_MINI_WAND_URI(lp.color, lp.accent, lp.gold, lp.shaft))
         root.style.setProperty('--rk-icon-icecream', SVG_MINI_ICECREAM_URI(lp.color, lp.mint, lp.berry))
         root.style.setProperty('--rk-row-lace', SVG_MINI_LACE_TRIM_URI(lp.color, lp.accent))
+        root.style.setProperty('--rk-icon-magic-circle', SVG_MINI_MAGIC_CIRCLE_URI(lp.color, lp.accent, lp.gold, lp.shaft))
+        root.style.setProperty('--rk-icon-spell-done', SVG_MINI_SPELL_DONE_URI(lp.color, lp.accent, lp.gold, lp.mint))
+        root.style.setProperty('--rk-icon-spell-wait', SVG_MINI_SPELL_WAIT_URI(lp.color, lp.accent, lp.gold))
+        root.style.setProperty('--rk-icon-spell-err', SVG_MINI_SPELL_ERR_URI(lp.color, lp.accent, lp.gold))
       }
     }
     if (document.body) {
@@ -180,10 +189,15 @@ export function createThemeEngine(ctx, { palettes, prefs }) {
       root.style.removeProperty('--rk-icon-wand')
       root.style.removeProperty('--rk-icon-icecream')
       root.style.removeProperty('--rk-row-lace')
+      root.style.removeProperty('--rk-icon-magic-circle')
+      root.style.removeProperty('--rk-icon-spell-done')
+      root.style.removeProperty('--rk-icon-spell-wait')
+      root.style.removeProperty('--rk-icon-spell-err')
     }
     if (document.body) {
       document.body.removeAttribute('data-dsh-ruruka')
       document.body.removeAttribute('data-ruruka-panel-page')
+      document.body.removeAttribute('data-ruruka-subtab')
     }
   }
 

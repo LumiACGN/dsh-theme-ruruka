@@ -106,7 +106,7 @@ body[data-dsh-ruruka][data-ds-dark-theme] {
 body[data-dsh-ruruka] [class*="centerCol"],
 body[data-dsh-ruruka] [data-ruruka-pane] {
   position: relative;
-  overflow: clip;
+  overflow: clip !important;
   background: var(--rk-paper) !important;
 }
 
@@ -162,6 +162,57 @@ body[data-dsh-ruruka][data-ruruka-panel-page] .ruruka-particles-canvas {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
+}
+
+/* =========================================================================
+ * SUBTAB READING SHEET (轨迹 Trajectory / 统计 Stats tabs)
+ * Softens background to cohesive pastel halftone paper + readable tables!
+ * ========================================================================= */
+body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-stage-panels,
+body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-stage-speedlines,
+body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-particles-canvas {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] .ruruka-ring {
+  opacity: 0.14;
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"],
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item] {
+  --dsw-alias-bg-base: var(--rk-paper) !important;
+  --dsw-alias-bg-layer-1: var(--rk-paper) !important;
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1px, transparent 1.2px) 0 0 / 16px 16px,
+    var(--rk-panel-sheet) !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] {
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1px, transparent 1.2px) 0 0 / 16px 16px,
+    var(--rk-panel-sheet) !important;
+  border-top: 1px solid var(--rk-border-soft);
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] > table > thead th {
+  background: var(--rk-header-bg) !important;
+  border-bottom: 1.5px solid var(--rk-border-soft) !important;
+  color: var(--rk-ink) !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] > table > tbody tr {
+  border-bottom: 1px dashed var(--rk-border-soft);
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] > table > tbody tr:hover {
+  background: rgba(155, 114, 223, 0.08);
+}
+
+body[data-dsh-ruruka][data-ruruka-subtab] [data-slot="conversation.view"] > [data-slot-item][data-plugin*="stats"] > div > [role="region"] + div {
+  background: var(--rk-paper) !important;
+  border-top: 1px solid var(--rk-border-soft);
 }
 
 /* =========================================================================
@@ -417,13 +468,16 @@ html[data-ruruka-focus="1"] .ruruka-stage-magic-rings {
   z-index: 2;
 }
 
-/* Integrated chapter plaque anchored cleanly at bottom of left flank */
+/* Integrated compact chapter plaque anchored cleanly at bottom of left flank */
 .ruruka-chapter-card {
   position: relative;
   flex: 0 0 auto;
-  width: 100%;
-  padding: 9px 14px;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+  padding: 7px 16px 7px 13px;
   border: 2px solid var(--rk-border);
+  border-left: 4px solid var(--rk-accent);
   background: var(--rk-card-bg);
   box-shadow: 5px 5px 0 var(--rk-shadow-hard);
   transition: opacity 260ms ease, transform 260ms ease;

@@ -258,3 +258,57 @@ export const SVG_MINI_LACE_TRIM_URI = (stroke = '#8B76AE', accent = '#DF5A94') =
     + `</svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
+
+/* Spinning 24x24 Magical-Girl Hexagram Circle (sidebar loading / casting state) */
+export const SVG_MINI_MAGIC_CIRCLE_URI = (stroke = '#8B76AE', accent = '#C83E80', gold = '#D4A456', shaft = '#8E63D4') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">`
+    + `<circle cx="12" cy="12" r="10.2" stroke="${shaft}" stroke-width="1.3" stroke-dasharray="2.4 1.8"/>`
+    + `<circle cx="12" cy="12" r="7.8" stroke="${gold}" stroke-width="1"/>`
+    + `<polygon points="12,3.8 19.1,16.1 4.9,16.1" stroke="${accent}" stroke-width="1" fill="none"/>`
+    + `<polygon points="12,20.2 4.9,7.9 19.1,7.9" stroke="${shaft}" stroke-width="1" fill="none"/>`
+    + `<circle cx="12" cy="12" r="2.2" fill="${accent}" stroke="${stroke}" stroke-width="0.7"/>`
+    + `<circle cx="12" cy="12" r="0.9" fill="#FFFFFF"/>`
+    + `<circle cx="12" cy="1.8" r="1" fill="${gold}"/>`
+    + `<circle cx="12" cy="22.2" r="1" fill="${accent}"/>`
+    + `<circle cx="1.8" cy="12" r="0.9" fill="${accent}"/>`
+    + `<circle cx="22.2" cy="12" r="0.9" fill="${gold}"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/* Radiant 24x24 Magic Cast Complete Crystal Star Burst (replaces plain green dot) */
+export const SVG_MINI_SPELL_DONE_URI = (stroke = '#765D94', accent = '#DF5A94', gold = '#D4A456', mint = '#6ED4B6') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">`
+    + `<circle cx="12" cy="12" r="8.8" fill="${mint}" fill-opacity="0.22" stroke="${mint}" stroke-width="0.9" stroke-dasharray="2 2"/>`
+    + `<path d="M12 2.8l2.2 6.4 6.4 2.2-6.4 2.2L12 20l-2.2-6.4L3.4 11.4l6.4-2.2Z" fill="${mint}" stroke="${stroke}" stroke-width="1" stroke-linejoin="round"/>`
+    + `<path d="M12 6.4l1.3 3.7 3.7 1.3-3.7 1.3L12 16.4l-1.3-3.7L7 11.4l3.7-1.3Z" fill="${gold}"/>`
+    + `<circle cx="12" cy="11.4" r="1.6" fill="#FFFFFF"/>`
+    + `<path d="M19.2 4.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" fill="${accent}"/>`
+    + `<circle cx="4.8" cy="18.6" r="1.1" fill="${gold}"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/* Enchanted 24x24 Star-Bell Charm (waiting for answer / confirmation — replaces plain yellow dot) */
+export const SVG_MINI_SPELL_WAIT_URI = (stroke = '#765D94', accent = '#DF5A94', gold = '#D4A456') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">`
+    + `<path d="M12 3.2c-3.4 0-5.6 2.8-5.6 6.4 0 2.9-.8 4.9-2.2 6.4h15.6c-1.4-1.5-2.2-3.5-2.2-6.4 0-3.6-2.2-6.4-5.6-6.4Z" fill="${gold}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<path d="M8.8 7.4c.5-1.6 1.7-2.6 3.2-2.6" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-linecap="round"/>`
+    + `<circle cx="12" cy="18" r="2.2" fill="${accent}" stroke="${stroke}" stroke-width="1"/>`
+    + `<path d="M12 3.2L9.4 1.6l.6 2.8ZM12 3.2l2.6-1.6-.6 2.8Z" fill="${accent}" stroke="${stroke}" stroke-width="0.7" stroke-linejoin="round"/>`
+    + `<path d="M19.5 4.8l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6Z" fill="${accent}"/>`
+    + `<circle cx="4.4" cy="6.6" r="1" fill="${gold}"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/* Ruby 24x24 Warning Crystal Star (error / interrupted spell — replaces plain red dot) */
+export const SVG_MINI_SPELL_ERR_URI = (stroke = '#765D94', accent = '#C83E80', gold = '#D4A456') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">`
+    + `<path d="M12 2.4l8.4 9.6L12 21.6 3.6 12Z" fill="${accent}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<path d="M12 5.4l5.4 6.6-5.4 6.6-5.4-6.6Z" fill="rgba(255,255,255,0.2)"/>`
+    + `<rect x="11" y="7.4" width="2" height="6.2" rx="1" fill="#FFFFFF"/>`
+    + `<circle cx="12" cy="16.1" r="1.2" fill="${gold}"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
