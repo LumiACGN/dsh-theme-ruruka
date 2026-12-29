@@ -1,6 +1,6 @@
 # 森亚露露卡（Moria Ruruka）DSH 主题设计规范
 
-> 包名：`@lumiacgn/dsh-theme-ruruka` · 版本：`0.5.8`
+> 包名：`@lumiacgn/dsh-theme-ruruka` · 版本：`0.5.9`
 
 ## 1. 架构与安全设计原则
 
@@ -25,10 +25,10 @@
 | `src/client/prefs.js` | 版本化 `localStorage` 配置存储（`v4`）与旧配置平滑迁移（含 `subTab` 运行态） |
 | `src/client/theme-engine.js` | `overrideTokens` 双值叠层与版式/蕾丝/气泡挂件/状态徽章 CSS 变量投影 |
 | `src/client/backdrop.js` | `centerCol` 内全高自适应分镜列、网点、集中线、柔光光晕、双层反向旋转大魔法阵、全身天使立绘与彩虹极光 |
-| `src/client/dom-chrome.js` | `panelInfo` 非对话页/子标签识别、隐藏新会话原生背景动画、侧栏花纹与递归状态探测、输入框与顶栏装饰及点击/关键词施法反馈 |
+| `src/client/dom-chrome.js` | `panelInfo` 非对话页/子标签识别、隐藏新会话原生背景动画、侧栏魔导书背景/花纹/翻页动画与递归状态探测、输入框与顶栏装饰及点击/关键词施法反馈 |
 | `src/client/composer-modes.js` | 输入框「常驻 / 胶囊 / 滚隐」交互模式控制器 |
 | `src/client/particles.js` | 52 枚三层景深 Canvas2D 粒子引擎（上升光斑 / 樱花瓣 / 天使白羽 / 爱心 / 宝石菱晶 / 丝带 / 虚化近景 + 点击爆发池与施法加速） |
 | `src/client/boot-intro.js` | 4 幕 WAAPI 可跳过开机动画 |
 | `src/client/audio-sfx.js` | 轻量 Web Audio API 交互音效合成器 |
-| `src/client/svg-assets.js` | 原创矢量魔杖、双球雪糕、蝴蝶结徽章、蕾丝花边、巴洛克角标、状态徽章与漫画音效字 |
+| `src/client/svg-assets.js` | 原创矢量魔杖、双球雪糕、蝴蝶结徽章、蕾丝花边、巴洛克角标、三态魔导书与星尘光晕、侧栏新月压纹水印、状态徽章与漫画音效字 |
 | `src/client/settings-panel.js` | 右下角胶囊入口与 presets / scenes / composerModes / switches 控制抽屉（版本号随 `package.json` 自动注入） |

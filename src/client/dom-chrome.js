@@ -15,6 +15,8 @@ import {
   SVG_DIAMOND_STAR,
   SVG_CENTER_BOW_CREST,
   SVG_SIDEBAR_CORNER,
+  SVG_SIDEBAR_WATERMARK,
+  SVG_STICKER_RIBBON_BOW,
   SVG_MAGIC_WAND,
   SVG_ICE_CREAM,
 } from './svg-assets.js'
@@ -30,6 +32,7 @@ const WORKSPACE_FLAGS = [
   'data-ruruka-tooltip-carrier',
   'data-ruruka-dialog-carrier',
   'data-ruruka-hide-ambient',
+  'data-ruruka-book-flip',
 ]
 
 export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, sfx }) {
@@ -46,6 +49,8 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   const ambientHiddenEls = new Set()
   const composerRails = new Map()
   const headerRails = new Map()
+  const workspaceExpandState = new WeakMap()
+  const bookFlipTimers = new Map()
   const observed = new Set()
   let resizeObserver = null
 
@@ -60,9 +65,22 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   `
   ownedNodes.add(topTrim)
 
+  let sidebarBackdrop = null
   let sidebarCorners = null
   let sidebarVignette = null
   let sidebarStickerImg = null
+
+  function createSidebarBackdrop() {
+    const wrap = document.createElement('div')
+    wrap.dataset.rurukaChrome = 'sidebar-backdrop'
+    wrap.dataset.rurukaOwned = 'true'
+    wrap.setAttribute('aria-hidden', 'true')
+    wrap.innerHTML = `
+      <div class="ruruka-sb-glow"></div>
+      <div class="ruruka-sb-watermark">${SVG_SIDEBAR_WATERMARK}</div>
+    `
+    return wrap
+  }
 
   function createSidebarCorners() {
     const wrap = document.createElement('div')
@@ -84,6 +102,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     wrap.dataset.rurukaOwned = 'true'
     wrap.setAttribute('aria-hidden', 'true')
     wrap.innerHTML = `
+      <span class="ruruka-sb-bow">${SVG_STICKER_RIBBON_BOW}</span>
       <span class="ruruka-sb-wand">${SVG_MAGIC_WAND}</span>
       <img class="ruruka-sb-sticker" alt="" decoding="async" draggable="false"/>
       <span class="ruruka-sb-icecream">${SVG_ICE_CREAM}</span>
@@ -280,6 +299,15 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   function syncSidebarDecoration(sidebarBox) {
     if (!sidebarBox) return
     // Mount directly onto the real box-owning sidebarBox (NEVER a display:contents child!)
+    if (!sidebarBackdrop) {
+      sidebarBackdrop = createSidebarBackdrop()
+      ownedNodes.add(sidebarBackdrop)
+    }
+    if (sidebarBackdrop.parentElement !== sidebarBox) {
+      if (typeof sidebarBox.prepend === 'function') sidebarBox.prepend(sidebarBackdrop)
+      else sidebarBox.append(sidebarBackdrop)
+    }
+
     if (!sidebarCorners) {
       sidebarCorners = createSidebarCorners()
       ownedNodes.add(sidebarCorners)
@@ -324,6 +352,26 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       toggleFlag(row, 'data-ruruka-workspace-row', isGroup)
       toggleFlag(row, 'data-ruruka-session-row', isSession)
       toggleFlag(row, 'data-ruruka-session-active', isSession && isSelected)
+      if (isGroup) {
+        const expanded = row.getAttribute('aria-expanded')
+        const prevExpanded = workspaceExpandState.get(row)
+        workspaceExpandState.set(row, expanded)
+        if (prevExpanded !== undefined && prevExpanded !== expanded) {
+          const prevTimer = bookFlipTimers.get(row)
+          if (prevTimer) window.clearTimeout(prevTimer)
+          const dir = expanded === 'true' ? 'open' : 'close'
+          row.setAttribute('data-ruruka-book-flip', dir)
+          taggedEls.add(row)
+          sfx?.play('panel-toggle')
+          const tid = window.setTimeout(() => {
+            bookFlipTimers.delete(row)
+            if (row.getAttribute?.('data-ruruka-book-flip') === dir) {
+              row.removeAttribute('data-ruruka-book-flip')
+            }
+          }, dir === 'open' ? 480 : 360)
+          bookFlipTimers.set(row, tid)
+        }
+      }
       if (isSession) {
         const rowState = detectSessionRowState(row)
         if (rowState) {
@@ -600,6 +648,8 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     observer?.disconnect()
     resizeObserver?.disconnect()
     if (pendingTimer) window.clearTimeout(pendingTimer)
+    for (const tid of bookFlipTimers.values()) window.clearTimeout(tid)
+    bookFlipTimers.clear()
     window.removeEventListener('resize', schedule)
     document.removeEventListener('pointerdown', onPointerDown)
     document.removeEventListener('keydown', onKeyDown, { capture: true })

@@ -117,7 +117,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.5.8')
+  assert.equal(pkg.version, '0.5.9')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -298,13 +298,14 @@ async function run() {
   assert.equal(bundleCode.split(standeeSample).length - 1, 1, 'ruruka-center-standee.webp must be embedded once')
   assert.ok(!bundleCode.includes('ruruka-stage-constellation'), 'Static ruruka-stage-constellation must be removed')
   assert.ok(!bundleCode.includes('SVG_CENTER_CONSTELLATION'), 'Static SVG_CENTER_CONSTELLATION must be removed')
-  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait']) {
+  assert.ok(!/(^|[,\s}])\[class\$=["']_root["']\]/.test(bundleCode), 'Must NOT introduce a global [class$="_root"] selector')
+  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait', '--rk-icon-grimoire-closed', '--rk-icon-grimoire-open', '--rk-icon-grimoire-burst', 'data-ruruka-book-flip', 'ruruka-grimoire-open', 'sidebar-backdrop', 'ruruka-sb-watermark', 'ruruka-sb-bow']) {
     assert.ok(bundleCode.includes(token), `Bundle must include ${token}`)
   }
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.5.8 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v0.5.9 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

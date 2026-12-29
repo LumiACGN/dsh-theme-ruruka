@@ -111,16 +111,98 @@ html[data-ruruka-phase="active"] .ruruka-top-crest {
 }
 
 /* =========================================================================
- * RICH ORNATE SIDEBAR (zero overlap/clipping)
+ * RICH ORNATE SIDEBAR — Magical-Girl Grimoire Edition (zero overlap/clipping)
  * ========================================================================= */
 [data-ruruka-sidebar] {
   position: relative !important;
   overflow: hidden;
   background:
-    radial-gradient(circle, var(--rk-dot-col) 1.1px, transparent 1.3px) 0 0 / 14px 14px,
-    linear-gradient(180deg, var(--rk-sidebar-bg) 0%, var(--rk-sidebar-bg) 74%, var(--rk-paper) 100%) !important;
+    radial-gradient(circle, var(--rk-dot-col) 1.15px, transparent 1.35px) 0 0 / 13px 13px,
+    linear-gradient(178deg, rgba(242, 232, 252, 0.98) 0%, rgba(250, 238, 248, 0.96) 46%, rgba(252, 246, 254, 0.98) 100%) !important;
   border-right: 1.5px solid var(--rk-border) !important;
   box-shadow: inset -4px 0 0 0 var(--rk-paper), inset -5.5px 0 0 0 var(--rk-seam);
+}
+
+html[data-ruruka-edition="manuscript"] [data-ruruka-sidebar] {
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.15px, transparent 1.35px) 0 0 / 13px 13px,
+    linear-gradient(178deg, rgba(242, 233, 226, 0.98) 0%, rgba(250, 240, 242, 0.96) 50%, rgba(250, 246, 242, 0.98) 100%) !important;
+}
+
+html[data-ruruka-edition="gothic"] [data-ruruka-sidebar] {
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.1px, transparent 1.3px) 0 0 / 14px 14px,
+    linear-gradient(178deg, rgba(24, 19, 38, 0.98) 0%, rgba(34, 22, 48, 0.96) 52%, rgba(20, 17, 30, 0.98) 100%) !important;
+}
+
+/* Reveal layered grimoire backdrop & bottom vignette through native inner sidebar wrapper
+ * (strictly scoped inside [data-ruruka-sidebar]; never targets global [class$="_root"]) */
+[data-ruruka-sidebar] > [data-slot="sidebar"]:not([role="dialog"]),
+[data-ruruka-sidebar] > [data-slot="sidebar"] > div:not([role="dialog"]),
+[data-ruruka-sidebar] > div:not([data-ruruka-owned]):not([role="dialog"]),
+[data-ruruka-sidebar] [class*="scrollFade"] {
+  background: transparent !important;
+}
+
+/* Ambient grimoire glow & embossed crescent-moon watermark */
+[data-ruruka-chrome="sidebar-backdrop"] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 220ms ease;
+}
+
+.ruruka-sb-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 88% 36% at 86% 12%, rgba(230, 118, 168, 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 40% at 14% 58%, rgba(142, 99, 212, 0.13) 0%, rgba(212, 164, 86, 0.08) 46%, transparent 78%),
+    radial-gradient(ellipse 95% 30% at 50% 94%, rgba(110, 212, 182, 0.10) 0%, transparent 75%);
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-sb-glow {
+  background:
+    radial-gradient(ellipse 88% 36% at 86% 12%, rgba(224, 48, 116, 0.18) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 42% at 18% 58%, rgba(155, 100, 230, 0.20) 0%, rgba(217, 167, 74, 0.10) 48%, transparent 78%),
+    radial-gradient(ellipse 95% 28% at 50% 94%, rgba(94, 203, 166, 0.09) 0%, transparent 74%);
+}
+
+.ruruka-sb-watermark {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(210px, 84%);
+  transform: translate(-50%, -50%);
+  color: var(--rk-accent-2);
+  opacity: 0.14;
+  animation: ruruka-sb-breathe 9s ease-in-out infinite;
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-sb-watermark {
+  opacity: 0.22;
+}
+
+.ruruka-sb-watermark svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes ruruka-sb-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.14; }
+  50% { transform: translate(-50%, -51.2%) scale(1.035); opacity: 0.20; }
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-sb-watermark {
+  animation-name: ruruka-sb-breathe-dark;
+}
+
+@keyframes ruruka-sb-breathe-dark {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.20; }
+  50% { transform: translate(-50%, -51.2%) scale(1.035); opacity: 0.29; }
 }
 
 /* Lift native sidebar content cleanly above the bottom sticker vignette */
@@ -171,16 +253,32 @@ html[data-ruruka-phase="active"] .ruruka-top-crest {
   position: absolute;
   left: 10px;
   right: 10px;
-  bottom: 54px;
-  height: 168px;
+  bottom: 58px;
+  height: 178px;
   z-index: 1;
   pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  opacity: 0.88;
+  opacity: 0.9;
   transition: opacity 220ms ease;
+}
+
+.ruruka-sb-bow {
+  position: relative;
+  z-index: 2;
+  width: 54px;
+  height: 20px;
+  margin-bottom: -11px;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(43, 33, 59, 0.24));
+}
+
+.ruruka-sb-bow svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .ruruka-sb-sticker {
@@ -192,8 +290,8 @@ html[data-ruruka-phase="active"] .ruruka-top-crest {
   border: 2px solid var(--rk-border);
   border-radius: 6px;
   box-shadow: 4px 4px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, #000 18%, #000 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, #000 18%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, #000 18%, #000 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, #000 18%, #000 100%);
 }
 
 .ruruka-sb-wand,
@@ -228,46 +326,380 @@ html[data-ruruka-phase="active"] .ruruka-top-crest {
 /* Softly fade workspace tree rows above the sidebar sticker vignette */
 html[data-ruruka-sidebar-ornament="1"]:not([data-ruruka-sidebar-size="rail"])
   [data-slot="sidebar.workspaces"] [class*="treeBody"] > [class*="list"] {
-  padding-bottom: 176px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 160px), transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 160px), transparent 100%);
+  padding-bottom: 186px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 168px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 168px), transparent 100%);
 }
 
-/* Hide sidebar ornaments cleanly in compact/rail mode or when disabled */
+/* Hide sidebar ornaments cleanly in compact/rail mode, focus mode, or when disabled */
+html[data-ruruka-sidebar-size="rail"] [data-ruruka-chrome="sidebar-backdrop"],
 html[data-ruruka-sidebar-size="rail"] [data-ruruka-chrome="sidebar-corners"],
 html[data-ruruka-sidebar-size="rail"] [data-ruruka-chrome="sidebar-vignette"],
 html[data-ruruka-sidebar-size="narrow"] [data-ruruka-chrome="sidebar-vignette"],
+html[data-ruruka-sidebar-ornament="0"] [data-ruruka-chrome="sidebar-backdrop"],
 html[data-ruruka-sidebar-ornament="0"] [data-ruruka-chrome="sidebar-corners"],
-html[data-ruruka-sidebar-ornament="0"] [data-ruruka-chrome="sidebar-vignette"] {
+html[data-ruruka-sidebar-ornament="0"] [data-ruruka-chrome="sidebar-vignette"],
+html[data-ruruka-focus="1"] [data-ruruka-chrome="sidebar-backdrop"] {
   opacity: 0 !important;
   pointer-events: none !important;
   display: none !important;
 }
 
-/* Ornate manga "+ 新会话" button */
-[data-ruruka-sidebar] button[class*="newSession"] {
-  background: var(--rk-card-bg) !important;
-  border: 1.5px solid var(--rk-border) !important;
-  border-radius: 8px !important;
-  box-shadow: 2.5px 2.5px 0 var(--rk-shadow-hard), inset 0 0 0 2px var(--rk-paper), inset 0 0 0 3px var(--rk-border-soft);
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+/* Top brand row hairline & soft emblem glow */
+[data-ruruka-sidebar] [class*="logoRow"] {
+  position: relative;
 }
+
+[data-ruruka-sidebar] [class*="logoRow"]::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rk-gold) 28%, var(--rk-accent) 72%, transparent);
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+[data-ruruka-sidebar] [class*="brandMark"] {
+  transition: filter 180ms ease, transform 180ms ease;
+}
+
+[data-ruruka-sidebar] [class*="brand"]:hover [class*="brandMark"] {
+  filter: drop-shadow(0 0 6px rgba(200, 62, 128, 0.38));
+  transform: scale(1.06);
+}
+
+/* Starlight Spell-Card "+ 新会话" button */
+[data-ruruka-sidebar] button[class*="newSession"] {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 236, 252, 0.94) 55%, rgba(253, 236, 245, 0.96) 100%) !important;
+  border: 1.5px solid var(--rk-border) !important;
+  border-radius: 10px !important;
+  color: var(--rk-ink) !important;
+  box-shadow:
+    2.5px 2.5px 0 var(--rk-shadow-hard),
+    inset 0 0 0 2px var(--rk-paper),
+    inset 0 0 0 3px var(--rk-border-soft);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease, filter 160ms ease;
+}
+
+html[data-ruruka-edition="gothic"] [data-ruruka-sidebar] button[class*="newSession"] {
+  background:
+    linear-gradient(125deg, rgba(44, 30, 64, 0.96) 0%, rgba(30, 22, 46, 0.96) 55%, rgba(52, 24, 52, 0.96) 100%) !important;
+}
+
+[data-ruruka-sidebar] button[class*="newSession"] svg {
+  color: var(--rk-accent);
+}
+
+[data-ruruka-sidebar] button[class*="newSession"]::before,
+[data-ruruka-sidebar] button[class*="newSession"]::after {
+  content: "✦";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 9px;
+  color: var(--rk-gold);
+  opacity: 0.78;
+  pointer-events: none;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+[data-ruruka-sidebar] button[class*="newSession"]::before { left: 10px; }
+[data-ruruka-sidebar] button[class*="newSession"]::after { right: 10px; }
 
 [data-ruruka-sidebar] button[class*="newSession"]:hover {
   transform: translate(-1px, -1px);
   border-color: var(--rk-accent) !important;
-  box-shadow: 3.5px 3.5px 0 var(--rk-accent);
+  box-shadow:
+    3.5px 3.5px 0 var(--rk-accent),
+    0 0 12px rgba(212, 164, 86, 0.24),
+    inset 0 0 0 2px var(--rk-paper),
+    inset 0 0 0 3px var(--rk-gold);
 }
 
-/* Editorial workspace & session rows: Wand (selected) / Ice Cream (unselected) + micro lace! */
+[data-ruruka-sidebar] button[class*="newSession"]:hover::before {
+  transform: translateY(-50%) rotate(45deg) scale(1.2);
+  opacity: 1;
+}
+
+[data-ruruka-sidebar] button[class*="newSession"]:hover::after {
+  transform: translateY(-50%) rotate(-45deg) scale(1.2);
+  opacity: 1;
+}
+
+html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] button[class*="newSession"]::before,
+html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] button[class*="newSession"]::after,
+[data-ruruka-sidebar] [class*="collapsed"] button[class*="newSession"]::before,
+[data-ruruka-sidebar] [class*="collapsed"] button[class*="newSession"]::after {
+  display: none !important;
+}
+
+/* Global navigation panel card (插件 / 自动化任务 / 更多) */
+html:not([data-ruruka-sidebar-size="rail"]) [data-ruruka-sidebar] nav[class*="panelList"] {
+  padding: 5px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--rk-border-soft);
+  background: rgba(255, 255, 255, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 8px rgba(139, 92, 212, 0.05);
+}
+
+html[data-ruruka-edition="gothic"]:not([data-ruruka-sidebar-size="rail"]) [data-ruruka-sidebar] nav[class*="panelList"] {
+  background: rgba(34, 27, 52, 0.48);
+  box-shadow: inset 0 1px 0 rgba(217, 167, 74, 0.14), 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
+[data-ruruka-sidebar] nav[class*="panelList"] [class*="panelGlyph"] {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(142, 99, 212, 0.12);
+  color: var(--rk-accent-2);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 140ms ease, color 140ms ease;
+}
+
+[data-ruruka-sidebar] nav[class*="panelList"] > [class*="panelEntry"]:nth-of-type(1) [class*="panelGlyph"] {
+  background: rgba(230, 118, 168, 0.16);
+  color: var(--rk-accent);
+}
+
+[data-ruruka-sidebar] nav[class*="panelList"] > [class*="panelEntry"]:nth-of-type(2) [class*="panelGlyph"] {
+  background: rgba(110, 212, 182, 0.18);
+  color: #2A8C72;
+}
+
+html[data-ruruka-edition="gothic"] [data-ruruka-sidebar] nav[class*="panelList"] > [class*="panelEntry"]:nth-of-type(2) [class*="panelGlyph"] {
+  color: var(--rk-mint);
+}
+
+[data-ruruka-sidebar] nav[class*="panelList"] [class*="moreAnchor"] [class*="panelGlyph"] {
+  background: rgba(212, 164, 86, 0.18);
+  color: var(--rk-gold);
+}
+
+[data-ruruka-sidebar] nav[class*="panelList"] [class*="panelEntry"]:hover,
+[data-ruruka-sidebar] nav[class*="panelList"] [class*="panelRow"]:hover,
+[data-ruruka-sidebar] nav[class*="panelList"] [class*="panelEntryActive"] {
+  background: linear-gradient(90deg, rgba(155, 114, 223, 0.14), rgba(230, 118, 168, 0.10)) !important;
+  border-radius: 8px;
+}
+
+[data-ruruka-sidebar] nav[class*="panelList"] [class*="panelEntry"]:hover [class*="panelGlyph"],
+[data-ruruka-sidebar] nav[class*="panelList"] [class*="panelRow"]:hover [class*="panelGlyph"] {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] nav[class*="panelList"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Workspace section header ("✦ 工作区" + search / filter / add pills) */
+[data-ruruka-sidebar] [class*="sectionHeader"] {
+  border-bottom: 1px dashed var(--rk-border-soft);
+  margin-bottom: 4px;
+}
+
+[data-ruruka-sidebar] [class*="sectionLabel"] {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--rk-ink-soft);
+}
+
+[data-ruruka-sidebar] [class*="sectionLabel"]::before {
+  content: "✦ ";
+  color: var(--rk-gold);
+  font-size: 10px;
+}
+
+[data-ruruka-sidebar] [class*="sectionHeader"] button {
+  border-radius: 999px !important;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+[data-ruruka-sidebar] [class*="sectionHeader"] button:hover {
+  background: rgba(155, 114, 223, 0.16) !important;
+  color: var(--rk-accent) !important;
+  transform: translateY(-0.5px);
+}
+
+[data-ruruka-sidebar] [class*="sectionHeader"] input {
+  border-radius: 999px !important;
+  border: 1px solid var(--rk-border-soft) !important;
+  background: var(--rk-card-bg) !important;
+}
+
+/* Editorial workspace & session rows:
+ *   - Workspace folder -> 3-state Animated Magical Grimoire (closed / hover peek / open flip!)
+ *   - Selected session -> Wand (left) + micro lace (bottom)
+ *   - Unselected session -> Mint & Berry Ice Cream Cone (left) */
 [data-ruruka-sidebar] [role="treeitem"] {
   position: relative;
   border-radius: 8px;
-  transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, color 140ms ease;
 }
 
 [data-ruruka-sidebar] [data-ruruka-workspace-row] {
+  font-weight: 600;
   border-bottom: 1px dashed var(--rk-border-soft);
+}
+
+/* Hide native folder & hover grey triangle SVGs while preserving slot geometry */
+[data-ruruka-sidebar] [data-ruruka-workspace-row] :is([class*="folder"], [class*="chevron"]) svg {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row]:has([class*="folderActive"]) {
+  color: var(--rk-accent);
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row]:hover {
+  background: linear-gradient(90deg, rgba(155, 114, 223, 0.14), rgba(230, 118, 168, 0.10), transparent) !important;
+  box-shadow: inset 2.5px 0 0 var(--rk-gold);
+}
+
+/* Closed / Open Grimoire icon centered directly over the leading slot */
+[data-ruruka-sidebar] [data-ruruka-workspace-row]::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translateY(-50%);
+  background-image: var(--rk-icon-grimoire-closed);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 1px 2px rgba(139, 92, 212, 0.28));
+  pointer-events: none;
+  transform-origin: center center;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"]::before {
+  background-image: var(--rk-icon-grimoire-closed);
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"]:hover::before {
+  transform: translateY(-50%) perspective(120px) rotateY(-18deg) scale(1.13);
+  filter: drop-shadow(0 0 6px rgba(212, 164, 86, 0.72));
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="true"]::before {
+  background-image: var(--rk-icon-grimoire-open);
+  filter: drop-shadow(0 1px 3px rgba(200, 62, 128, 0.30));
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="true"]:hover::before {
+  transform: translateY(-52%) scale(1.14) rotate(-5deg);
+  filter: drop-shadow(0 0 7px rgba(212, 164, 86, 0.76));
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row]:has([class*="folderActive"])::before {
+  filter: drop-shadow(0 0 5px rgba(200, 62, 128, 0.48)) drop-shadow(0 0 2px rgba(212, 164, 86, 0.42));
+}
+
+/* 3D Page-Flip + Radial Starlight Burst on expand/collapse */
+[data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip="open"]::before {
+  animation: ruruka-grimoire-open 460ms cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip="close"]::before {
+  animation: ruruka-grimoire-close 340ms cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip]::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  background-image: var(--rk-icon-grimoire-burst);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip="open"]::after {
+  animation: ruruka-grimoire-burst-open 460ms ease-out forwards;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip="close"]::after {
+  animation: ruruka-grimoire-burst-close 300ms ease-out forwards;
+}
+
+@keyframes ruruka-grimoire-open {
+  0% { transform: translateY(-50%) perspective(140px) rotateY(-68deg) scale(0.84); filter: drop-shadow(0 0 2px rgba(212, 164, 86, 0.4)); }
+  45% { transform: translateY(-56%) perspective(140px) rotateY(18deg) scale(1.22); filter: drop-shadow(0 0 10px rgba(212, 164, 86, 0.92)) drop-shadow(0 0 6px rgba(200, 62, 128, 0.56)); }
+  75% { transform: translateY(-50%) perspective(140px) rotateY(-6deg) scale(1.06); filter: drop-shadow(0 0 6px rgba(212, 164, 86, 0.58)); }
+  100% { transform: translateY(-50%) perspective(140px) rotateY(0deg) scale(1); filter: drop-shadow(0 1px 3px rgba(200, 62, 128, 0.30)); }
+}
+
+@keyframes ruruka-grimoire-close {
+  0% { transform: translateY(-50%) perspective(140px) rotateY(0deg) scale(1.06); }
+  45% { transform: translateY(-48%) perspective(140px) rotateY(54deg) scale(0.86); filter: drop-shadow(0 0 6px rgba(142, 99, 212, 0.65)); }
+  100% { transform: translateY(-50%) perspective(140px) rotateY(0deg) scale(1); filter: drop-shadow(0 1px 2px rgba(139, 92, 212, 0.28)); }
+}
+
+@keyframes ruruka-grimoire-burst-open {
+  0% { transform: translateY(-50%) scale(0.35) rotate(-18deg); opacity: 0.95; }
+  55% { transform: translateY(-50%) scale(1.18) rotate(12deg); opacity: 0.85; }
+  100% { transform: translateY(-50%) scale(1.48) rotate(28deg); opacity: 0; }
+}
+
+@keyframes ruruka-grimoire-burst-close {
+  0% { transform: translateY(-50%) scale(1.05) rotate(10deg); opacity: 0.68; }
+  100% { transform: translateY(-50%) scale(0.45) rotate(-16deg); opacity: 0; }
+}
+
+/* Bottom user footer bar — cohesive pastel pill card & rose-gold avatar halo */
+[data-ruruka-sidebar] [class*="footArea"] {
+  border-top: 1px dashed var(--rk-border-soft);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+[data-ruruka-sidebar] [class*="settingsArea"] button {
+  border: 1px solid var(--rk-border-soft) !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.56) !important;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+html[data-ruruka-edition="gothic"] [data-ruruka-sidebar] [class*="settingsArea"] button {
+  background: rgba(34, 27, 52, 0.62) !important;
+}
+
+[data-ruruka-sidebar] [class*="settingsArea"] button:hover {
+  transform: translateY(-1px);
+  border-color: var(--rk-accent) !important;
+  box-shadow: 2px 2px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+}
+
+[data-ruruka-sidebar] [class*="settingsArea"] img {
+  box-shadow: 0 0 0 1.5px var(--rk-card-bg), 0 0 0 3px var(--rk-gold);
+}
+
+html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] [class*="footArea"] {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] [class*="settingsArea"] button {
+  border-color: transparent !important;
+  background: transparent !important;
 }
 
 /* Selected session card: pastel bookmark + Magic Wand (left) + micro lace edge (bottom), ZERO right-side overlap! */
@@ -1222,6 +1654,9 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] table > tbody t
 @media (prefers-reduced-motion: reduce) {
   .ruruka-composer-wand,
   .ruruka-composer-icecream,
+  .ruruka-sb-watermark,
+  [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip]::before,
+  [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip]::after,
   [data-conversation-content] [data-chat-flow-kind],
   [data-conversation-content] details[open] > :not(summary),
   [data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state]::before,

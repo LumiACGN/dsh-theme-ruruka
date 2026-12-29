@@ -13,11 +13,27 @@
       font-size: 12px; color: var(--rk-ink, #2B213B); z-index: 50;
     }
     .bench-shell { display: grid; grid-template-columns: 260px 1fr; height: 100%; min-height: 0; }
-    .sidebarCol_demo > div { height: 100%; display: flex; flex-direction: column; padding: 14px 12px; gap: 10px; overflow: hidden; }
-    .newSession_demo { height: 36px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--rk-ink, #2B213B); }
+    .sidebarCol_demo > div { height: 100%; display: flex; flex-direction: column; padding: 10px 10px; gap: 8px; overflow: hidden; background: var(--dsw-specific-sidebar-fill, #ECE4F7); }
+    .logoRow_demo { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--rk-ink, #2B213B); }
+    .brandMark_demo { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 6px; background: var(--rk-accent, #C83E80); color: #fff; font-size: 12px; }
+    .newSession_demo { height: 36px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--rk-ink, #2B213B); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .panelList_demo { display: flex; flex-direction: column; gap: 2px; }
+    .panelEntry_demo { display: flex; align-items: center; border-radius: 8px; }
+    .panelRow_demo { width: 100%; display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 0; background: transparent; color: var(--rk-ink, #2B213B); font-size: 12.5px; cursor: pointer; text-align: left; }
+    .panelGlyph_demo { display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+    .sectionHeader_demo { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 4px 0 8px; }
+    .sectionLabel_demo { font-size: 12px; color: var(--rk-ink-soft, #5A4972); }
+    .sectionHeader_demo button { width: 24px; height: 24px; border: 0; background: transparent; color: var(--rk-ink-soft, #5A4972); cursor: pointer; }
     .treeBody_demo { flex: 1; overflow-y: auto; }
-    .list_demo { display: flex; flex-direction: column; gap: 4px; }
-    [role="treeitem"] { padding: 7px 10px; font-size: 12.5px; cursor: pointer; color: var(--rk-ink, #2B213B); }
+    .list_demo { display: flex; flex-direction: column; gap: 3px; }
+    [role="treeitem"] { padding: 7px 10px 7px 12px; font-size: 12.5px; cursor: pointer; color: var(--rk-ink, #2B213B); display: flex; align-items: center; gap: 6px; }
+    .projectRow_demo .chevron_demo { display: none; }
+    .projectRow_demo:hover .chevron_demo { display: inline-flex; }
+    .projectRow_demo:hover .folder_demo { display: none; }
+    .slot_demo { width: 16px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .footArea_demo { margin-top: auto; }
+    .settingsArea_demo button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 12px; color: var(--rk-ink, #2B213B); cursor: pointer; text-align: left; }
+    .settingsArea_demo img { width: 24px; height: 24px; border-radius: 999px; object-fit: cover; }
     .centerCol_demo { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
     [data-slot="main"] { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 18px 24px; }
     .bench-tools { margin-left: auto; display: flex; gap: 6px; }
@@ -52,17 +68,49 @@
   <div class="bench-shell">
     <aside class="sidebarCol_demo" data-slot="sidebar">
       <div>
+        <div class="logoRow_demo">
+          <span class="brand_demo" style="display:flex;align-items:center;gap:8px;">
+            <span class="brandMark_demo">✦</span>
+            <span>deepseek <small style="opacity:0.7;">HARNESS</small></span>
+          </span>
+        </div>
         <button class="newSession_demo">⊕ 新会话</button>
-        <div data-slot="sidebar.workspaces" class="treeBody_demo">
-          <div class="list_demo" role="tree">
-            <div role="treeitem" aria-expanded="true">📁 默认工作区</div>
-            <div role="treeitem" aria-selected="true" style="padding-left:30px;">紫晶樱粉 4K 彩漫适配</div>
-            <div role="treeitem" aria-selected="false" style="padding-left:30px;"><span class="slot_demo"><span data-state="ongoing">●</span></span>魔法阵旋转中…</div>
-            <div role="treeitem" aria-selected="false" style="padding-left:30px;"><span class="slot_demo"><span data-state="ok">●</span></span>施法完成星晶</div>
-            <div role="treeitem" aria-selected="false" style="padding-left:30px;"><span class="slot_demo"><span data-state="warn">●</span></span>等待回答星铃</div>
+        <nav class="panelList_demo" aria-label="全局面板">
+          <div class="panelEntry_demo"><button class="panelRow_demo"><span class="panelGlyph_demo">◈</span><span>插件</span></button></div>
+          <div class="panelEntry_demo"><button class="panelRow_demo"><span class="panelGlyph_demo">◷</span><span>自动化任务</span></button></div>
+          <div class="moreAnchor_demo"><button class="panelRow_demo"><span class="panelGlyph_demo">⊞</span><span>更多</span></button></div>
+        </nav>
+        <div class="sectionHeader_demo">
+          <span class="sectionLabel_demo">工作区</span>
+          <div>
+            <button type="button" title="搜索">⌕</button>
+            <button type="button" title="筛选">⊶</button>
+            <button type="button" title="新建">+</button>
           </div>
         </div>
-        <div style="font-size:11.5px;color:var(--rk-ink-soft);padding:6px 4px;border-top:1px dashed var(--rk-border-soft);">● 墨染樱</div>
+        <div data-slot="sidebar.workspaces" class="treeBody_demo">
+          <div class="list_demo" role="tree">
+            <div class="projectRow_demo" role="treeitem" aria-expanded="false" data-demo-group="site">
+              <span class="slot_demo folder_demo"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M2 4h5l1 1.5H14V13H2Z" fill="currentColor"/></svg></span>
+              <span class="slot_demo chevron_demo"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4Z" fill="currentColor"/></svg></span>
+              <span>lumiacgn.github.io</span>
+            </div>
+            <div class="projectRow_demo" role="treeitem" aria-expanded="true" data-demo-group="default">
+              <span class="slot_demo folder_demo folderActive_demo"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M2 4h5l1 1.5H14V13H2Z" fill="currentColor"/></svg></span>
+              <span class="slot_demo chevron_demo"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4Z" fill="currentColor"/></svg></span>
+              <span>默认工作区</span>
+            </div>
+            <div role="treeitem" aria-selected="true" data-group-child="default" style="padding-left:34px;">紫晶樱粉 4K 彩漫适配</div>
+            <div role="treeitem" aria-selected="false" data-group-child="default" style="padding-left:34px;"><span class="slot_demo"><span data-state="ongoing">●</span></span>魔法阵旋转中…</div>
+            <div role="treeitem" aria-selected="false" data-group-child="default" style="padding-left:34px;"><span class="slot_demo"><span data-state="ok">●</span></span>施法完成星晶</div>
+            <div role="treeitem" aria-selected="false" data-group-child="default" style="padding-left:34px;"><span class="slot_demo"><span data-state="warn">●</span></span>等待回答星铃</div>
+          </div>
+        </div>
+        <div class="footArea_demo">
+          <div class="settingsArea_demo">
+            <button type="button"><img src="../assets/images/ruruka-avatar.webp" alt=""/><span>✿ 墨染樱</span></button>
+          </div>
+        </div>
       </div>
     </aside>
     <main class="centerCol_demo">
@@ -106,7 +154,7 @@
           </div>
           <div data-chat-flow-kind="user"><div class="userRow_demo" style="display:flex;justify-content:flex-end;"><div class="bubble_demo msg-user">帮我看看紫晶樱粉 4K 彩漫风格和胶囊气泡效果！</div></div></div>
           <div data-chat-flow-kind="assistant-step"><div><div><div><div class="_markdown msg-ai">
-            <strong>Moria Ruruka v0.5.7</strong> 已完成全部细节精修：完整全身透明底天使露露卡立绘、放大双层反向旋转大魔法阵、52 枚三层景深樱羽飘浮特效与彩虹极光反馈、外层防溢出裁剪、轨迹/统计/插件/自动化页柔光网点纸、Q 版双爪扒框露露卡气泡，以及侧栏魔法少女状态徽章！
+            <strong>Moria Ruruka v0.5.9</strong> 已完成全部细节精修：完整全身透明底天使露露卡立绘、放大双层反向旋转大魔法阵、52 枚三层景深樱羽飘浮特效与彩虹极光反馈、外层防溢出裁剪、轨迹/统计/插件/自动化页柔光网点纸、Q 版双爪扒框露露卡气泡，以及魔法少女魔导书侧栏与状态徽章！
           </div></div></div></div></div>
           <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--rk-border-soft);border-radius:8px;background:var(--rk-card-bg);font-size:12px;color:var(--rk-ink);">
             <span class="fileIcon_markdown" style="width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;background:#C83E80;color:#fff;border-radius:4px;font-size:9px;font-weight:700;">MD</span>
@@ -161,6 +209,14 @@
     document.getElementById('btn-chat').onclick = () => setView('chat');
     document.getElementById('btn-plugins').onclick = () => setView('plugins');
     document.getElementById('btn-dark').onclick = () => { scheme = scheme === 'light' ? 'dark' : 'light'; applyTheme(); };
+    document.querySelectorAll('[data-demo-group]').forEach((row) => {
+      row.addEventListener('click', () => {
+        const next = row.getAttribute('aria-expanded') !== 'true';
+        row.setAttribute('aria-expanded', String(next));
+        const key = row.dataset.demoGroup;
+        document.querySelectorAll(`[data-group-child="${key}"]`).forEach((ch) => { ch.hidden = !next; });
+      });
+    });
 
     window.__ModuleLoader__ = {
       load({ factory }) {

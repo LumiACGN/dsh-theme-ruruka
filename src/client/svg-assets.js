@@ -336,3 +336,123 @@ export const SVG_BUBBLE_TAIL_CHARM_URI = (stroke = '#765D94', accent = '#DF5A94'
     + `</svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
+
+/* Closed 24x24 Amethyst & Gold Magical Grimoire (collapsed workspace folder icon) */
+export const SVG_GRIMOIRE_CLOSED_URI = (stroke = '#6A4E94', accent = '#C83E80', gold = '#D4A456', shaft = '#8E63D4', fill = '#FFF8FC') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">`
+    /* Soft sakura ribbon bookmark peeking from bottom */
+    + `<path d="M13.5 18.8v3.6l1.4-1.2 1.4 1.2v-3.6Z" fill="${accent}" stroke="${stroke}" stroke-width="0.7" stroke-linejoin="round"/>`
+    /* Back cover & cream page edge block */
+    + `<rect x="4.5" y="3.2" width="15" height="16.4" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.15"/>`
+    + `<path d="M6 17.5h12.2v1.6H6c-.8 0-1.2-.3-1.2-.8s.4-.8 1.2-.8Z" fill="${fill}" stroke="${stroke}" stroke-width="0.8"/>`
+    + `<path d="M8.5 18.2h8.8" stroke="${gold}" stroke-width="0.7" stroke-dasharray="1.5 1.2"/>`
+    /* Hardcover front board */
+    + `<rect x="4.2" y="2.6" width="14.2" height="15.2" rx="1.8" fill="${shaft}" stroke="${stroke}" stroke-width="1.2"/>`
+    /* Amethyst spine & golden ribs */
+    + `<path d="M6.8 2.6v15.2" stroke="${stroke}" stroke-width="1"/>`
+    + `<path d="M4.2 6h2.6M4.2 10.2h2.6M4.2 14.4h2.6" stroke="${gold}" stroke-width="1.2" stroke-linecap="round"/>`
+    /* Golden corner clasps */
+    + `<path d="M15.6 2.6h2.2c.4 0 .6.2.6.6v2.2M18.4 15v2.2c0 .4-.2.6-.6.6h-2.2" stroke="${gold}" stroke-width="1.35" stroke-linecap="round"/>`
+    /* Inner gold border hairline */
+    + `<rect x="8.2" y="4.5" width="8.5" height="11.4" rx="1" stroke="${gold}" stroke-width="0.8" stroke-opacity="0.82"/>`
+    /* Center ruby-pink heart/star jewel seal */
+    + `<path d="M12.45 6.4l1.15 2.75 2.75 1.15-2.75 1.15-1.15 2.75-1.15-2.75-2.75-1.15 2.75-1.15Z" fill="${gold}" stroke="${stroke}" stroke-width="0.65" stroke-linejoin="round"/>`
+    + `<path d="M12.45 12.1c-1.5-1.1-1.7-2.2-.8-2.6.4-.2.7.1.8.3.1-.2.4-.5.8-.3.9.4.7 1.5-.8 2.6Z" fill="${accent}"/>`
+    + `<circle cx="12.1" cy="9.9" r="0.55" fill="#FFFFFF" opacity="0.9"/>`
+    /* Tiny sparkle above book */
+    + `<path d="M19.8 1.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5Z" fill="${accent}"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/* Opened 24x24 Glowing Magical Grimoire (expanded workspace folder icon) */
+export const SVG_GRIMOIRE_OPEN_URI = (stroke = '#6A4E94', accent = '#C83E80', gold = '#D4A456', shaft = '#8E63D4', fill = '#FFF8FC') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">`
+    /* Soft magical aura glow behind floating star */
+    + `<circle cx="12" cy="6.2" r="4.8" fill="${gold}" fill-opacity="0.22"/>`
+    /* Open hardcover outer boards */
+    + `<path d="M1.8 8.8c0-.8.5-1.3 1.3-1.4 3.1-.3 6.2.4 8.9 2.1 2.7-1.7 5.8-2.4 8.9-2.1.8.1 1.3.6 1.3 1.4v9.4c0 .7-.5 1.2-1.2 1.3-3.2.2-6.3.7-9 2.3-2.7-1.6-5.8-2.1-9-2.3-.7-.1-1.2-.6-1.2-1.3Z" fill="${shaft}" stroke="${stroke}" stroke-width="1.15" stroke-linejoin="round"/>`
+    /* Golden outer clasp corners */
+    + `<path d="M1.8 16.5v1.6c0 .7.5 1.2 1.2 1.3h1.8M22.2 16.5v1.6c0 .7-.5 1.2-1.2 1.3h-1.8" stroke="${gold}" stroke-width="1.2" stroke-linecap="round"/>`
+    /* Arched twin cream parchment pages */
+    + `<path d="M3.2 8.9c2.8-.7 6.1-.1 8.8 1.9v9.1c-2.6-1.6-5.9-2.2-8.8-1.6Z" fill="${fill}" stroke="${stroke}" stroke-width="0.95" stroke-linejoin="round"/>`
+    + `<path d="M20.8 8.9c-2.8-.7-6.1-.1-8.8 1.9v9.1c2.6-1.6 5.9-2.2 8.8-1.6Z" fill="${fill}" stroke="${stroke}" stroke-width="0.95" stroke-linejoin="round"/>`
+    /* Tiny golden & lilac rune lines on pages */
+    + `<path d="M4.8 11.4c1.6-.2 3.3.1 4.9.8M4.8 13.5c1.7-.2 3.5.1 5.1.8M4.8 15.6c1.5-.2 2.9 0 4.3.6" stroke="${shaft}" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.78"/>`
+    + `<path d="M19.2 11.4c-1.6-.2-3.3.1-4.9.8M19.2 13.5c-1.7-.2-3.5.1-5.1.8M19.2 15.6c-1.5-.2-2.9 0-4.3.6" stroke="${gold}" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.9"/>`
+    /* Center pink ribbon bookmark draping down crease */
+    + `<path d="M11.3 10.8h1.4v10.2l-.7-.8-.7.8Z" fill="${accent}"/>`
+    /* Floating glowing 4-point star crystal spark above spine */
+    + `<path d="M12 1.8l1.25 3.15 3.15 1.25-3.15 1.25L12 10.6l-1.25-3.15L7.6 6.2l3.15-1.25Z" fill="${gold}" stroke="${stroke}" stroke-width="0.65" stroke-linejoin="round"/>`
+    + `<circle cx="12" cy="6.2" r="1.25" fill="${accent}"/>`
+    + `<circle cx="11.7" cy="5.85" r="0.5" fill="#FFFFFF"/>`
+    /* Flanking micro sparkles */
+    + `<circle cx="6.2" cy="5.4" r="0.9" fill="${accent}" opacity="0.85"/>`
+    + `<circle cx="17.8" cy="5.0" r="0.85" fill="${gold}" opacity="0.9"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/* Radial 36x36 Starlight & Sakura Burst for grimoire page-flip animation */
+export const SVG_GRIMOIRE_BURST_URI = (accent = '#C83E80', gold = '#D4A456', shaft = '#8E63D4') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">`
+    + `<circle cx="18" cy="18" r="11" stroke="${gold}" stroke-width="1" stroke-dasharray="3 2.5" stroke-opacity="0.85"/>`
+    + `<circle cx="18" cy="18" r="15.2" stroke="${shaft}" stroke-width="0.7" stroke-opacity="0.45"/>`
+    + `<path d="M18 1.6l1.1 2.9 2.9 1.1-2.9 1.1L18 9.6l-1.1-2.9L14 5.6l2.9-1.1Z" fill="${gold}"/>`
+    + `<path d="M30.2 7.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" fill="${accent}"/>`
+    + `<path d="M5.8 7.8l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7Z" fill="${shaft}"/>`
+    + `<path d="M29.4 25.4l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7Z" fill="${gold}"/>`
+    + `<path d="M6.4 25.8l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6Z" fill="${accent}"/>`
+    + `<circle cx="18" cy="31.5" r="1.2" fill="${accent}" opacity="0.8"/>`
+    + `<circle cx="32.4" cy="18" r="1.1" fill="${gold}" opacity="0.85"/>`
+    + `<circle cx="3.6" cy="18" r="1.1" fill="${shaft}" opacity="0.8"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/* Embossed Grimoire Watermark (crescent moon + magic circle + constellation + sakura petals) */
+export const SVG_SIDEBAR_WATERMARK = `<svg viewBox="0 0 220 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Thin celestial orbit rings -->
+  <circle cx="110" cy="168" r="92" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" stroke-opacity="0.72"/>
+  <circle cx="110" cy="168" r="76" stroke="var(--rk-gold)" stroke-width="0.9" stroke-opacity="0.65"/>
+  <circle cx="110" cy="168" r="56" stroke="var(--rk-accent)" stroke-width="0.7" stroke-dasharray="2 5" stroke-opacity="0.55"/>
+  <!-- Upper & lower compass spires -->
+  <path d="M110 24v46M110 266v46M20 168h22M178 168h22" stroke="currentColor" stroke-width="0.85" stroke-linecap="round" stroke-opacity="0.5"/>
+  <path d="M110 14l4 10-4 4-4-4Z" fill="var(--rk-gold)" fill-opacity="0.75"/>
+  <path d="M110 324l4-10-4-4-4 4Z" fill="var(--rk-accent)" fill-opacity="0.7"/>
+  <!-- Delicate crescent moon cradled inside the circle -->
+  <path d="M126 116a52 52 0 1 0 30 88 42 42 0 1 1-30-88Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.75"/>
+  <!-- Fine constellation arc connecting diamond stars -->
+  <path d="M46 106L74 88L108 102L144 74L176 96" stroke="var(--rk-gold)" stroke-width="0.8" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <path d="M52 246L88 262L134 250L170 228" stroke="var(--rk-accent)" stroke-width="0.8" stroke-dasharray="2 3" stroke-opacity="0.65"/>
+  <!-- Star gems -->
+  <path d="M74 80l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="var(--rk-gold)" fill-opacity="0.85"/>
+  <path d="M144 68l1.6 4.4 4.4 1.6-4.4 1.6L144 80l-1.6-4.4L138 74l4.4-1.6Z" fill="var(--rk-accent)" fill-opacity="0.8"/>
+  <path d="M106 164l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor" fill-opacity="0.55"/>
+  <path d="M88 256l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="var(--rk-gold)" fill-opacity="0.8"/>
+  <circle cx="46" cy="106" r="2.2" fill="var(--rk-accent)" fill-opacity="0.7"/>
+  <circle cx="176" cy="96" r="2" fill="var(--rk-gold)" fill-opacity="0.75"/>
+  <circle cx="170" cy="228" r="2.2" fill="currentColor" fill-opacity="0.65"/>
+  <!-- Floating sakura petal silhouettes -->
+  <path d="M62 146c-5-7-12-4-10 3 2 5 7 7 11 4 4-3 3-8-1-7Z" fill="var(--rk-accent)" fill-opacity="0.34" transform="rotate(-18 58 148)"/>
+  <path d="M164 140c-4-6-10-4-9 2 1 5 6 6 10 4 3-2 2-7-1-6Z" fill="var(--rk-accent)" fill-opacity="0.30" transform="rotate(24 162 142)"/>
+  <path d="M148 214c-4-5-9-3-8 2 1 4 5 5 8 3 3-2 2-6 0-5Z" fill="var(--rk-accent-2)" fill-opacity="0.32" transform="rotate(-32 146 216)"/>
+  <path d="M66 226c-4-5-9-3-8 2 1 4 5 5 8 3 3-2 2-6 0-5Z" fill="var(--rk-gold)" fill-opacity="0.32" transform="rotate(16 64 228)"/>
+</svg>`
+
+/* Compact 64x24 Pastel-Gothic Ribbon Bow pinned atop the bottom sidebar sticker frame */
+export const SVG_STICKER_RIBBON_BOW = `<svg viewBox="0 0 64 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Ribbon tails -->
+  <path d="M27 13c-5 4-9 7-13 9l4-1 1 2.2c3.5-3 6.5-6 9-9.2Z" fill="var(--rk-accent)" stroke="var(--rk-border)" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M37 13c5 4 9 7 13 9l-4-1-1 2.2c-3.5-3-6.5-6-9-9.2Z" fill="var(--rk-accent)" stroke="var(--rk-border)" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Outer satin loops -->
+  <path d="M29 11C21 2 9 4 11 12c1.2 4.8 11 3.6 18 1Z" fill="var(--rk-bow-dark, #4A3070)" stroke="var(--rk-gold)" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M35 11C43 2 55 4 53 12c-1.2 4.8-11 3.6-18 1Z" fill="var(--rk-bow-dark, #4A3070)" stroke="var(--rk-gold)" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Inner berry highlights -->
+  <path d="M27 11c-5-4-12-3-11 1.4.8 2.2 6.2 1.8 11 .4Z" fill="var(--rk-accent)" opacity="0.86"/>
+  <path d="M37 11c5-4 12-3 11 1.4-.8 2.2-6.2 1.8-11 .4Z" fill="var(--rk-accent)" opacity="0.86"/>
+  <!-- Golden diamond clasp & heart center -->
+  <path d="M32 6l4.6 5.4L32 17l-4.6-5.6Z" fill="var(--rk-gold)" stroke="var(--rk-border)" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M32 14.2c-3-2-3.3-4.2-1.5-4.8.7-.2 1.2.3 1.5.7.3-.4.8-.9 1.5-.7 1.8.6 1.5 2.8-1.5 4.8Z" fill="var(--rk-accent)"/>
+  <circle cx="31.1" cy="10.8" r="0.7" fill="#FFFFFF" opacity="0.9"/>
+</svg>`
