@@ -2,7 +2,7 @@
  * Ornate manga bookplate launcher + compact switcher drawer for v0.4.
  * Supports:
  *   1. 4 Colorway Presets (dual / manuscript / gothic / duotone)
- *   2. 5 Manga Scene Layouts (mix / blush / carousel / loreve / icecream)
+ *   2. 6 Manga Scene Layouts (mix / nap / starlight / daily / pink / icecream)
  *   3. 3 Composer Modes (persistent / capsule / scroll)
  *   4. 6 Clean Visual Toggles (panels / sidebar ornament / particles / boot+replay / sfx / focus)
  */
@@ -131,7 +131,7 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ge
     const items = [
       { key: 'panelsEnabled', label: '漫画分镜立绘' },
       { key: 'sidebarOrnament', label: '侧栏花纹与贴纸' },
-      { key: 'particlesEnabled', label: '魔法星心粒子' },
+      { key: 'particlesEnabled', label: '樱羽魔力飘浮特效' },
       { key: 'bootEnabled', label: '启动漫画开机动画', replay: true },
       { key: 'sfxEnabled', label: '魔法交互音效' },
       { key: 'focusMode', label: '专注阅读 (Ctrl+Alt+F)' },

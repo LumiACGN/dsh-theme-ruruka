@@ -251,8 +251,9 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
     if (row.querySelector?.('[role="progressbar"], [class*="spinner"], [class*="Spinner"]')) return 'casting'
     const slot = row.querySelector?.(':scope > [class*="slot"]')
-    if (slot && slot.children && slot.children.length > 0) {
-      for (const ch of slot.children) {
+    if (slot) {
+      const descendants = slot.querySelectorAll?.('*') || slot.children || []
+      for (const ch of descendants) {
         const meta = `${ch.className || ''} ${ch.getAttribute?.('aria-label') || ''} ${ch.getAttribute?.('title') || ''}`.toLowerCase()
         if (/spin|load|run|ongoing|pending|stream|think/.test(meta)) return 'casting'
         if (/wait|await|warn|amber|yellow|question|approv|ask|attention/.test(meta)) return 'awaiting'

@@ -117,7 +117,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.5.6')
+  assert.equal(pkg.version, '0.5.7')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -290,6 +290,7 @@ async function run() {
   }
   assert.ok(!bundleCode.includes('[data-conversation-content] [class*="_markdown"]'), 'Must NOT match generic _markdown file icon nodes')
   assert.ok(!bundleCode.includes('bottom-trim'), 'Redundant bottom-trim must be removed')
+  assert.ok(!bundleCode.includes('SVG_BOTTOM_WAND_CREST'), 'Unused SVG_BOTTOM_WAND_CREST must be removed')
   const chibiSample = fs.readFileSync(path.join(ROOT, 'assets/images/ruruka-bubble-chibi.webp')).toString('base64').slice(0, 64)
   assert.equal(bundleCode.split(chibiSample).length - 1, 1, 'ruruka-bubble-chibi.webp must be embedded once')
   const standeeSample = fs.readFileSync(path.join(ROOT, 'assets/images/ruruka-center-standee.webp')).toString('base64').slice(0, 64)
@@ -302,7 +303,7 @@ async function run() {
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.5.6 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v0.5.7 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

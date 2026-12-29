@@ -1,7 +1,7 @@
 /* =========================================================================
  * @lumiacgn/dsh-theme-ruruka v0.4 — Ornate Magical-Girl Manga DSH Chrome
  * Adapted directly to DSH desktop & web layout:
- *   - Top & bottom centerCol lace trims + bow & crossed-wand crests
+ *   - Top centerCol lace trim + bow crest (retracts cleanly on chat & panel pages)
  *   - Rich sidebar: 4-corner baroque filigree, screentone wash, bookmark rows,
  *     bottom manga sticker vignette (with wand & ice cream) + fade mask
  *   - Rich composer: top lace rail, Gothic bow crest, Magic Wand (left) &
@@ -50,7 +50,7 @@
 }
 
 /* =========================================================================
- * TOP & BOTTOM CENTERCOL LACE TRIMS (retract cleanly on chat & panel pages)
+ * TOP CENTERCOL LACE TRIM (retracts cleanly on chat & panel pages)
  * ========================================================================= */
 [data-ruruka-chrome="top-trim"] {
   position: absolute;
@@ -115,6 +115,7 @@ html[data-ruruka-phase="active"] .ruruka-top-crest {
  * ========================================================================= */
 [data-ruruka-sidebar] {
   position: relative !important;
+  overflow: hidden;
   background:
     radial-gradient(circle, var(--rk-dot-col) 1.1px, transparent 1.3px) 0 0 / 14px 14px,
     linear-gradient(180deg, var(--rk-sidebar-bg) 0%, var(--rk-sidebar-bg) 74%, var(--rk-paper) 100%) !important;
@@ -350,8 +351,7 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] [role="treeitem"]::a
 }
 
 /* ---- Magical-Girl Session Status Glyphs (replaces plain dots & hides overlap!) ---- */
-[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state] > [class*="slot"],
-[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state] span[data-state] {
+[data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state] :is(> [class*="slot"], [data-state], [role="progressbar"], [class*="spinner"], [class*="Spinner"]) {
   opacity: 0 !important;
   pointer-events: none !important;
 }

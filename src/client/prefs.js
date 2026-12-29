@@ -20,6 +20,7 @@ export function createPrefsStore(presetsConfig) {
     resolvedScheme: 'light',
     phase: 'hero',               // 'hero' | 'active'
     panelPage: false,            // true on Plugins / Automations / non-chat panel pages
+    subTab: false,               // true on Trajectory / Stats conversation subtabs
     busy: false,
     narrow: false,
     flanksCrowded: false,

@@ -103,6 +103,11 @@ html[data-ruruka-edition="gothic"] {
 }
 
 /* Base typography & paper floor. NEVER target [class$="_root"] (protects dsh-better-sidebar). */
+html:has(body[data-dsh-ruruka]),
+body[data-dsh-ruruka] {
+  overflow: hidden !important;
+}
+
 body[data-dsh-ruruka] {
   font-family: var(--ruruka-font-sans);
   caret-color: var(--rk-accent);
@@ -247,7 +252,9 @@ body[data-dsh-ruruka][data-ruruka-subtab] [data-conversation-scroll] {
   --dsw-alias-bg-layer-1: var(--rk-subtab-surface) !important;
   --dsw-alias-bg-layer-2: var(--rk-subtab-surface) !important;
   --dsw-alias-bg-layer-3: var(--rk-subtab-surface-2) !important;
+  --dsw-alias-bg-elevated: var(--rk-subtab-surface) !important;
   --dsw-alias-bg-overlay: var(--rk-subtab-toolbar) !important;
+  --dsw-static-neutral-00: var(--rk-subtab-surface) !important;
   --dsw-static-neutral-bluish-00: var(--rk-subtab-surface) !important;
   background: transparent !important;
 }
@@ -510,10 +517,11 @@ html[data-ruruka-edition="gothic"][data-ruruka-phase="active"] .ruruka-center-fi
   height: 100%;
   object-fit: contain;
   animation: ruruka-center-float 7.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px rgba(154, 108, 220, 0.22));
 }
 
 html[data-ruruka-edition="gothic"] .ruruka-center-figure img {
-  filter: saturate(1.08) brightness(0.96);
+  filter: saturate(1.06) drop-shadow(0 0 22px rgba(196, 152, 248, 0.34)) drop-shadow(0 0 8px rgba(255, 148, 198, 0.22));
 }
 
 @keyframes ruruka-center-float {

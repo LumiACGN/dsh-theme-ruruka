@@ -111,24 +111,6 @@ export const SVG_CENTER_BOW_CREST = `<svg viewBox="0 0 180 56" fill="none" xmlns
   <circle cx="87.2" cy="22.6" r="1.4" fill="#FFFFFF" opacity="0.9"/>
 </svg>`
 
-/* Bottom Trim Symmetrical Crossed Wand & Star Crest */
-export const SVG_BOTTOM_WAND_CREST = `<svg viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M22 36Q60 22 90 28Q120 22 158 36" stroke="var(--rk-gold)" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <!-- Crossed slender wands -->
-  <path d="M62 48L118 14" stroke="var(--rk-border)" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M118 48L62 14" stroke="var(--rk-border)" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M62 48L118 14" stroke="var(--rk-gold)" stroke-width="1.2" stroke-linecap="round"/>
-  <path d="M118 48L62 14" stroke="var(--rk-gold)" stroke-width="1.2" stroke-linecap="round"/>
-  <!-- Center faceted star badge -->
-  <circle cx="90" cy="30" r="13" fill="var(--rk-card-bg)" stroke="var(--rk-border)" stroke-width="1.8"/>
-  <circle cx="90" cy="30" r="9.5" stroke="var(--rk-gold)" stroke-width="1.2" stroke-dasharray="2.5 2"/>
-  <path d="M90 19L92.9 27.1L101 30L92.9 32.9L90 41L87.1 32.9L79 30L87.1 27.1Z" fill="var(--rk-accent)" stroke="var(--rk-border)" stroke-width="1"/>
-  <circle cx="90" cy="30" r="2.2" fill="#FFFFFF"/>
-  <!-- Side tiny hearts -->
-  <path d="M36 33c-3.2-2.4-3.6-5.2-1.7-5.8 1-.3 1.5.4 1.7.9.2-.5.7-1.2 1.7-.9 1.9.6 1.5 3.4-1.7 5.8Z" fill="var(--rk-accent)" opacity="0.86"/>
-  <path d="M144 33c-3.2-2.4-3.6-5.2-1.7-5.8 1-.3 1.5.4 1.7.9.2-.5.7-1.2 1.7-.9 1.9.6 1.5 3.4-1.7 5.8Z" fill="var(--rk-accent)" opacity="0.86"/>
-</svg>`
-
 /* Intricate Baroque-Manga Sidebar Corner Filigree */
 export const SVG_SIDEBAR_CORNER = `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <!-- Crisp manga crop-mark double angle -->
