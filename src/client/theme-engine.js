@@ -25,6 +25,7 @@ import {
   SVG_GRIMOIRE_CLOSED_URI,
   SVG_GRIMOIRE_OPEN_URI,
   SVG_GRIMOIRE_BURST_URI,
+  SVG_SHEET_WATERMARK_URI,
 } from './svg-assets.js'
 
 const LACE_PALETTE = {
@@ -123,6 +124,7 @@ export function createThemeEngine(ctx, { palettes, prefs, assets }) {
         root.style.setProperty('--rk-icon-grimoire-closed', SVG_GRIMOIRE_CLOSED_URI(lp.color, lp.accent, lp.gold, lp.shaft, lp.fill))
         root.style.setProperty('--rk-icon-grimoire-open', SVG_GRIMOIRE_OPEN_URI(lp.color, lp.accent, lp.gold, lp.shaft, lp.fill))
         root.style.setProperty('--rk-icon-grimoire-burst', SVG_GRIMOIRE_BURST_URI(lp.accent, lp.gold, lp.shaft))
+        root.style.setProperty('--rk-sheet-watermark', SVG_SHEET_WATERMARK_URI(lp.color, lp.accent, lp.gold, lp.shaft))
         if (assets?.bubbleChibi) {
           root.style.setProperty('--rk-bubble-chibi', `url("${assets.bubbleChibi}")`)
         }
@@ -212,6 +214,7 @@ export function createThemeEngine(ctx, { palettes, prefs, assets }) {
       root.style.removeProperty('--rk-icon-grimoire-closed')
       root.style.removeProperty('--rk-icon-grimoire-open')
       root.style.removeProperty('--rk-icon-grimoire-burst')
+      root.style.removeProperty('--rk-sheet-watermark')
     }
     if (document.body) {
       document.body.removeAttribute('data-dsh-ruruka')

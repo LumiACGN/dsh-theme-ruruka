@@ -181,7 +181,7 @@
 
   "--dsw-specific-bubble": "#FFFFFF",
   "--dsw-specific-bubble-highlight": "#FCECF3",
-  "--dsw-specific-guide-hero": "rgba(255, 255, 255, 0.92)",
+  "--dsw-specific-guide-hero": "rgba(116, 50, 204, 0.34)",
   "--dsw-specific-input-major": "#FFFFFF",
   "--dsw-specific-login-input": "#FFFFFF",
   "--dsw-menu-surface-fill": "#FFFFFF",

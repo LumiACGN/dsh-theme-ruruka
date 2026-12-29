@@ -566,14 +566,19 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] nav[class*="panelLis
   box-shadow: inset 2.5px 0 0 var(--rk-gold);
 }
 
-/* Closed / Open Grimoire icon centered directly over the leading slot */
+/* Closed / Open Grimoire icon centered directly over the leading slot with generous text clearance */
+[data-ruruka-sidebar] [data-ruruka-workspace-row] [class*="projectText"],
+[data-ruruka-sidebar] [data-ruruka-workspace-row][data-demo-group] > span:last-of-type {
+  padding-left: 6px;
+}
+
 [data-ruruka-sidebar] [data-ruruka-workspace-row]::before {
   content: "";
   position: absolute;
-  left: 9px;
+  left: 7px;
   top: 50%;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   transform: translateY(-50%);
   background-image: var(--rk-icon-grimoire-closed);
   background-size: contain;
@@ -620,10 +625,10 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] nav[class*="panelLis
 [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip]::after {
   content: "";
   position: absolute;
-  left: 2px;
+  left: 0px;
   top: 50%;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   background-image: var(--rk-icon-grimoire-burst);
   background-size: contain;
   background-repeat: no-repeat;
@@ -668,6 +673,8 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] nav[class*="panelLis
   border-top: 1px dashed var(--rk-border-soft);
   padding-top: 6px;
   margin-top: 4px;
+  margin-bottom: 6px;
+  padding-inline: 3px;
 }
 
 [data-ruruka-sidebar] [class*="settingsArea"] button {
@@ -960,20 +967,20 @@ body[data-dsh-ruruka] header:has([data-conversation-tabs]) > :not([data-ruruka-o
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -13px;
-  height: 14px;
+  bottom: -9px;
+  height: 10px;
   background-image: var(--rk-lace-tile);
   background-repeat: repeat-x;
   background-position: left top;
-  background-size: 36px 18px;
-  opacity: 0.9;
+  background-size: 30px 15px;
+  opacity: 0.86;
   filter: drop-shadow(0 1.5px 1.5px rgba(22, 20, 26, 0.12));
 }
 
 .ruruka-header-crest-group {
   position: absolute;
   left: 50%;
-  bottom: -16px;
+  bottom: -11px;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
@@ -981,25 +988,25 @@ body[data-dsh-ruruka] header:has([data-conversation-tabs]) > :not([data-ruruka-o
 }
 
 .ruruka-header-bow {
-  width: 96px;
-  height: 30px;
+  width: 82px;
+  height: 26px;
   display: block;
 }
 
 .ruruka-header-wand-mini {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: block;
   transform: rotate(-10deg);
-  margin-right: -8px;
+  margin-right: -7px;
 }
 
 .ruruka-header-ice-mini {
-  width: 24px;
-  height: 30px;
+  width: 20px;
+  height: 26px;
   display: block;
   transform: rotate(8deg);
-  margin-left: -8px;
+  margin-left: -7px;
 }
 
 .ruruka-header-crest-group svg {
@@ -1640,6 +1647,201 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] table > tbody t
   background: rgba(155, 114, 223, 0.08);
 }
 
+/* =========================================================================
+ * HERO PRE-COMPOSER MICRO-PILLS (默认工作区 ▾ / PTC 模式 ▾)
+ * ========================================================================= */
+html[data-ruruka-phase="hero"] body[data-dsh-ruruka] :is([data-phase="hero"] button, [data-slot="conversation.hero.agentPreset"] button):not([data-composer-card] *):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid var(--rk-border-soft) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+html[data-ruruka-edition="gothic"][data-ruruka-phase="hero"] body[data-dsh-ruruka] :is([data-phase="hero"] button, [data-slot="conversation.hero.agentPreset"] button):not([data-composer-card] *):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  background: rgba(34, 27, 52, 0.72) !important;
+}
+
+html[data-ruruka-phase="hero"] body[data-dsh-ruruka] :is([data-phase="hero"] button, [data-slot="conversation.hero.agentPreset"] button):not([data-composer-card] *):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):hover {
+  border-color: var(--rk-accent) !important;
+  background: var(--rk-card-bg) !important;
+  box-shadow: 2px 2px 0 var(--rk-border-soft);
+}
+
+/* =========================================================================
+ * RIGHT SIDEBAR WORKBENCH (SidebarRight + Dockkit + Start Guide)
+ * Harmonizes the split-screen right pane into calm pastel halftone silk
+ * with embossed watermark & frosted guide pills (zero panels/particles).
+ * ========================================================================= */
+body[data-dsh-ruruka] [data-sidebar-right-open] :is([class*="tabHost"]:not([class*="float"]), [class*="emptyTabHost"]),
+body[data-dsh-ruruka] [data-dockkit-host="dock"] > [class*="tabHost"] {
+  --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-layer-1: var(--rk-panel-bg);
+  --dsw-alias-bg-layer-2: var(--rk-subtab-surface);
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.1px, transparent 1.3px) 0 0 / 14px 14px,
+    var(--rk-subtab-bg) !important;
+  border-left: 1.5px solid var(--rk-border-soft) !important;
+}
+
+body[data-dsh-ruruka] [data-dockkit-host="dock"] [class*="tabStrip"] {
+  background: var(--rk-header-bg) !important;
+  border-bottom: 1px dashed var(--rk-border-soft);
+}
+
+body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) {
+  position: relative;
+  overflow-x: hidden;
+}
+
+body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "])::before {
+  content: "";
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  width: 220px;
+  height: 220px;
+  pointer-events: none;
+  background-image: var(--rk-sheet-watermark);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: bottom right;
+  opacity: 0.10;
+}
+
+html[data-ruruka-edition="gothic"] body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "])::before {
+  opacity: 0.15;
+}
+
+body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) > * {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) [class*="entry"] {
+  background: var(--rk-panel-bg) !important;
+  border: 1.2px solid var(--rk-border-soft) !important;
+  box-shadow: 3px 3px 0 var(--rk-border-soft);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) [class*="entry"]:hover {
+  transform: translate(-1px, -1px);
+  border-color: var(--rk-border) !important;
+  box-shadow: 4px 4px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+}
+
+/* =========================================================================
+ * AUTOMATIONS (TaskManagerPage) & PLUGINS (MyPlugins / Discover) REFINEMENTS
+ * Strictly scoped to main panel page with overlay/dialog exclusion guards.
+ * ========================================================================= */
+/* Automations filter pills (已开启 / 已暂停 / 已结束 / 全部) */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="filterTabs"] > button[class*="filterTab"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  border-radius: 999px !important;
+  border: 1.2px solid transparent !important;
+  padding: 0 13px !important;
+  gap: 4px;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="filterTabs"] > button[class*="filterTab"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):hover {
+  background: rgba(155, 114, 223, 0.14) !important;
+  border-color: var(--rk-border-soft) !important;
+  color: var(--rk-ink) !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="filterTabs"] > button[class*="filterTabActive"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  background: var(--rk-card-bg) !important;
+  border-color: var(--rk-border) !important;
+  color: var(--rk-accent) !important;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--rk-shadow-alt, var(--rk-shadow-hard)) !important;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="filterTabs"] > button[class*="filterTabActive"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *))::before {
+  content: "✦";
+  font-size: 9px;
+  color: var(--rk-gold);
+}
+
+/* Automations recommendation template cards (strictly button/card, not wrapper grid) */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="recommendationGrid"] > :is(button, li > button):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] button:is([class$="_recommendation"], [class*="_recommendation "]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  background: var(--rk-panel-bg) !important;
+  border: 1.2px solid var(--rk-border-soft) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  box-shadow: 2.5px 2.5px 0 var(--rk-border-soft);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="recommendationGrid"] > :is(button, li > button):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):hover,
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] button:is([class$="_recommendation"], [class*="_recommendation "]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):hover {
+  transform: translate(-1px, -1px);
+  border-color: var(--rk-border) !important;
+  box-shadow: 3.5px 3.5px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="emptyAction"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  border-radius: 999px !important;
+  border: 1.5px solid var(--rk-border) !important;
+  background: var(--rk-card-bg) !important;
+  color: var(--rk-accent) !important;
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="emptyAction"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)):hover {
+  transform: translate(-1px, -1px);
+  border-color: var(--rk-accent) !important;
+  box-shadow: 3px 3px 0 var(--rk-accent);
+}
+
+/* Plugins "我的" left category column & info panels */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="navigationShell"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  background: rgba(255, 255, 255, 0.34);
+  border-inline-end: 1px dashed var(--rk-border-soft) !important;
+}
+
+html[data-ruruka-edition="gothic"] body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="navigationShell"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  background: rgba(28, 22, 44, 0.42);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is([class*="components"] > *, [class*="railSection"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  background: var(--rk-panel-bg);
+  border: 1.2px solid var(--rk-border-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 2.5px 2.5px 0 var(--rk-border-soft);
+}
+
+/* Plugins "发现" list rows & rounded install pills */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="_cards"] :is([class$="_card"], [class*="_card "]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  border-bottom: 1px dashed var(--rk-border-soft);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="_cards"] :is([class$="_card"], [class*="_card "]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)):hover {
+  background: linear-gradient(90deg, rgba(155, 114, 223, 0.08), rgba(230, 118, 168, 0.07)) !important;
+  box-shadow: inset 2.5px 0 0 var(--rk-accent);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="cardEnd"] button:not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  border-radius: 999px !important;
+  border: 1.2px solid var(--rk-border-soft) !important;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="cardEnd"] button:not(:disabled):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)):hover {
+  border-color: var(--rk-accent) !important;
+  background: var(--rk-card-bg) !important;
+  color: var(--rk-accent) !important;
+  box-shadow: 2px 2px 0 var(--rk-border-soft);
+}
+
 @media (prefers-reduced-transparency: reduce) {
   body[data-dsh-ruruka] header:has([data-conversation-tabs]),
   body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(> * > header, > * > div > header, [data-plugin-panel] > header, [data-plugin-panel] > div > header, [class*="pageHeader"], [class*="topNav"], [class*="navBar"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
@@ -1663,6 +1865,10 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] table > tbody t
   body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]::before,
   body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]::before,
   body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(article, [data-plugin-card], [class*="pluginCard"], [class*="PluginCard"], [class*="taskCard"], [class*="TaskCard"], [class*="automationCard"], [class*="AutomationCard"], [class*="itemCard"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)),
+  body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) [class*="entry"],
+  body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="recommendationGrid"] > :is(button, li > button):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
+  body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] button:is([class$="_recommendation"], [class*="_recommendation "]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
+  body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="emptyAction"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
   html[data-ruruka-busy="1"] [data-slot="conversation.header"] > header::after {
     animation: none !important;
     transition: none !important;

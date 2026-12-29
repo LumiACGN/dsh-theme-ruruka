@@ -9,6 +9,8 @@ import {
   SVG_SIDEBAR_CORNER,
   SVG_MAGIC_WAND,
   SVG_ICE_CREAM,
+  SVG_SPEEDLINES,
+  SVG_CENTER_BOW_CREST,
 } from './svg-assets.js'
 
 const PLAYED_SYMBOL = Symbol.for('dsh-theme-ruruka.played-boots')
@@ -33,7 +35,11 @@ export function createBootIntro({ assets, prefs, sfx }) {
     overlay.dataset.rurukaOwned = 'true'
     overlay.setAttribute('aria-hidden', 'true')
     overlay.innerHTML = `
+      <div class="ruruka-boot-bg-speedlines">${SVG_SPEEDLINES}</div>
+      <div class="ruruka-boot-aura"></div>
       <div class="ruruka-boot-frame">
+        <div class="ruruka-boot-lace"></div>
+        <div class="ruruka-boot-bow">${SVG_CENTER_BOW_CREST}</div>
         <span class="ruruka-boot-corner is-tl">${SVG_SIDEBAR_CORNER}</span>
         <span class="ruruka-boot-corner is-tr">${SVG_SIDEBAR_CORNER}</span>
         <span class="ruruka-boot-corner is-br">${SVG_SIDEBAR_CORNER}</span>
@@ -49,7 +55,7 @@ export function createBootIntro({ assets, prefs, sfx }) {
           <div class="ruruka-boot-portrait"><img src="${assets.avatar}" alt=""/></div>
         </div>
         <h1 class="ruruka-boot-title">MORIA RURUKA</h1>
-        <p class="ruruka-boot-sub">魔法少女漫画刊 · 森亚露露卡</p>
+        <p class="ruruka-boot-sub">✦ 魔法少女漫画刊 · 森亚露露卡 ✦</p>
         <div class="ruruka-boot-progress"><div class="ruruka-boot-progress-fill"></div></div>
       </div>
       <div class="ruruka-boot-curtain"></div>

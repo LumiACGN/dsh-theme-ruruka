@@ -456,3 +456,30 @@ export const SVG_STICKER_RIBBON_BOW = `<svg viewBox="0 0 64 24" fill="none" xmln
   <path d="M32 14.2c-3-2-3.3-4.2-1.5-4.8.7-.2 1.2.3 1.5.7.3-.4.8-.9 1.5-.7 1.8.6 1.5 2.8-1.5 4.8Z" fill="var(--rk-accent)"/>
   <circle cx="31.1" cy="10.8" r="0.7" fill="#FFFFFF" opacity="0.9"/>
 </svg>`
+
+/* Delicate 260x260 Stationery Corner Embossed Watermark (for reading sheets & right pane) */
+export const SVG_SHEET_WATERMARK_URI = (stroke = '#8B76AE', accent = '#C83E80', gold = '#D4A456', shaft = '#8E63D4') => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none">`
+    /* Outer delicate dashed halo arc */
+    + `<circle cx="152" cy="152" r="102" stroke="${shaft}" stroke-width="1.1" stroke-dasharray="5 7" stroke-opacity="0.75"/>`
+    + `<circle cx="152" cy="152" r="84" stroke="${gold}" stroke-width="0.95" stroke-opacity="0.65"/>`
+    + `<circle cx="152" cy="152" r="62" stroke="${accent}" stroke-width="0.75" stroke-dasharray="2.5 6" stroke-opacity="0.55"/>`
+    /* Subtle compass crosshair tips */
+    + `<path d="M152 34v22M152 248v10M34 152h22M248 152h10" stroke="${stroke}" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.48"/>`
+    + `<path d="M152 24l3.5 9-3.5 3.5-3.5-3.5Z" fill="${gold}" fill-opacity="0.72"/>`
+    /* Crescent moon resting inside the circle */
+    + `<path d="M168 98a56 56 0 1 0 32 94 45 45 0 1 1-32-94Z" fill="${shaft}" fill-opacity="0.16" stroke="${stroke}" stroke-width="1.2" stroke-opacity="0.7"/>`
+    /* Fine constellation arc connecting diamond stars */
+    + `<path d="M58 122L92 92L134 108L178 72L218 98" stroke="${gold}" stroke-width="0.85" stroke-dasharray="2.5 3.5" stroke-opacity="0.72"/>`
+    + `<path d="M92 92l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2Z" fill="${gold}" fill-opacity="0.82"/>`
+    + `<path d="M178 66l1.7 4.5 4.5 1.7-4.5 1.7-1.7 4.5-1.7-4.5-4.5-1.7 4.5-1.7Z" fill="${accent}" fill-opacity="0.78"/>`
+    + `<path d="M138 148l2.8 7.5 7.5 2.8-7.5 2.8-2.8 7.5-2.8-7.5-7.5-2.8 7.5-2.8Z" fill="${shaft}" fill-opacity="0.55"/>`
+    + `<circle cx="58" cy="122" r="2.2" fill="${accent}" fill-opacity="0.65"/>`
+    + `<circle cx="218" cy="98" r="2" fill="${gold}" fill-opacity="0.7"/>`
+    /* 3 gentle sakura petal silhouettes */
+    + `<path d="M94 184c-5-7-13-4-11 3 2 6 8 8 12 4 4-3 3-9-1-7Z" fill="${accent}" fill-opacity="0.34" transform="rotate(-20 90 186)"/>`
+    + `<path d="M204 134c-4.5-6-11-3.5-9.5 2.5 1.5 5 6.5 6.5 10.5 4 3.5-2.5 2.5-7.5-1-6.5Z" fill="${accent}" fill-opacity="0.30" transform="rotate(24 202 136)"/>`
+    + `<path d="M188 214c-4.5-5.5-10.5-3.5-9 2 1.5 4.5 6 6 9.5 3.5 3.5-2 2.5-6.5-.5-5.5Z" fill="${gold}" fill-opacity="0.34" transform="rotate(-32 186 216)"/>`
+    + `</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}

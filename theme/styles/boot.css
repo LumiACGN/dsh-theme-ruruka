@@ -1,5 +1,5 @@
 /* =========================================================================
- * @lumiacgn/dsh-theme-ruruka v0.3 — Edition-Aware Manga Boot Intro
+ * @lumiacgn/dsh-theme-ruruka — 4K Edition-Aware Manga Boot Intro
  * ========================================================================= */
 
 .ruruka-boot {
@@ -10,23 +10,98 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--rk-paper);
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.3px, transparent 1.55px) 0 0 / 16px 16px,
+    linear-gradient(145deg, rgba(242, 232, 252, 0.99) 0%, rgba(252, 246, 254, 0.99) 48%, rgba(252, 236, 246, 0.99) 100%);
   color: var(--rk-ink);
   user-select: none;
 }
 
+html[data-ruruka-edition="manuscript"] .ruruka-boot {
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.3px, transparent 1.55px) 0 0 / 16px 16px,
+    linear-gradient(145deg, rgba(244, 235, 227, 0.99) 0%, rgba(250, 246, 242, 0.99) 50%, rgba(251, 237, 243, 0.99) 100%);
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-boot {
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.25px, transparent 1.5px) 0 0 / 16px 16px,
+    linear-gradient(145deg, rgba(20, 16, 32, 0.99) 0%, rgba(30, 21, 46, 0.99) 52%, rgba(22, 16, 30, 0.99) 100%);
+}
+
+.ruruka-boot-bg-speedlines {
+  position: absolute;
+  inset: 0;
+  color: var(--rk-ink);
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-boot-bg-speedlines {
+  color: var(--rk-gold);
+  opacity: 0.22;
+}
+
+.ruruka-boot-bg-speedlines svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ruruka-boot-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 48% at 50% 48%, rgba(255, 183, 213, 0.30) 0%, rgba(168, 128, 232, 0.18) 38%, transparent 74%);
+}
+
+html[data-ruruka-edition="gothic"] .ruruka-boot-aura {
+  background:
+    radial-gradient(ellipse 46% 48% at 50% 48%, rgba(179, 157, 219, 0.28) 0%, rgba(224, 48, 116, 0.16) 40%, transparent 74%);
+}
+
 .ruruka-boot-frame {
   position: absolute;
-  inset: 18px;
+  inset: clamp(14px, 2vh, 22px);
   border: 2px solid var(--rk-border);
   box-shadow: inset 0 0 0 4px var(--rk-paper), inset 0 0 0 5.5px var(--rk-accent);
   pointer-events: none;
 }
 
+.ruruka-boot-lace {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 4px;
+  height: 16px;
+  background-image: var(--rk-lace-tile);
+  background-repeat: repeat-x;
+  background-position: left top;
+  background-size: 38px 19px;
+  opacity: 0.72;
+}
+
+.ruruka-boot-bow {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: clamp(96px, 9vw, 138px);
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 4px rgba(43, 33, 59, 0.22));
+}
+
+.ruruka-boot-bow svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .ruruka-boot-corner {
   position: absolute;
-  width: 48px;
-  height: 48px;
+  width: clamp(54px, 5vw, 88px);
+  height: clamp(54px, 5vw, 88px);
 }
 
 .ruruka-boot-corner svg { width: 100%; height: 100%; display: block; }
@@ -38,31 +113,43 @@
 .ruruka-boot-wand-l,
 .ruruka-boot-ice-r {
   position: absolute;
-  width: 68px;
-  height: 68px;
+  width: clamp(78px, 9.5vh, 118px);
+  height: clamp(78px, 9.5vh, 118px);
   opacity: 0;
   pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(139, 92, 212, 0.26));
 }
 
-.ruruka-boot-wand-l { left: -74px; bottom: 26px; }
-.ruruka-boot-ice-r { right: -64px; bottom: 22px; width: 58px; height: 72px; }
+.ruruka-boot-wand-l {
+  left: calc(clamp(78px, 9.5vh, 118px) * -1.04);
+  bottom: 12%;
+}
+
+.ruruka-boot-ice-r {
+  right: calc(clamp(66px, 8.2vh, 102px) * -1.06);
+  bottom: 10%;
+  width: clamp(66px, 8.2vh, 102px);
+  height: clamp(82px, 10.2vh, 126px);
+}
+
 .ruruka-boot-wand-l svg,
 .ruruka-boot-ice-r svg { width: 100%; height: 100%; display: block; }
 
 .ruruka-boot-stage {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
-  padding: 24px;
+  gap: clamp(12px, 1.8vh, 20px);
+  padding: 28px;
 }
 
 .ruruka-boot-ring-wrap {
   position: relative;
-  width: 204px;
-  height: 204px;
+  width: clamp(260px, 34vh, 420px);
+  height: clamp(260px, 34vh, 420px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +169,7 @@
 }
 
 .ruruka-boot-ring.inner {
-  inset: 26px;
+  inset: 13%;
   color: var(--rk-accent);
 }
 
@@ -95,18 +182,22 @@
 .ruruka-boot-emblem {
   position: relative;
   z-index: 2;
-  width: 124px;
+  width: clamp(140px, 18vh, 210px);
   color: var(--rk-border);
 }
 
 .ruruka-boot-portrait {
   position: absolute;
-  width: 132px;
-  height: 132px;
+  width: clamp(156px, 20vh, 228px);
+  height: clamp(156px, 20vh, 228px);
   border-radius: 999px;
   overflow: hidden;
-  border: 2.5px solid var(--rk-border);
-  box-shadow: 0 0 0 4px var(--rk-paper), 0 0 0 6px var(--rk-accent);
+  border: 3px solid var(--rk-border);
+  box-shadow:
+    0 0 0 5px var(--rk-paper),
+    0 0 0 7.5px var(--rk-accent),
+    0 0 36px rgba(212, 164, 86, 0.34),
+    0 0 56px rgba(200, 62, 128, 0.22);
   opacity: 0;
 }
 
@@ -118,37 +209,42 @@
 }
 
 .ruruka-boot-title {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-family: var(--ruruka-font-display);
-  font-size: clamp(28px, 4vw, 44px);
+  font-size: clamp(30px, 3.8vw, 52px);
   font-weight: 700;
-  letter-spacing: 0.20em;
+  letter-spacing: 0.22em;
+  text-shadow: 0 2px 12px rgba(200, 62, 128, 0.16);
   opacity: 0;
 }
 
 .ruruka-boot-sub {
   margin: 0;
-  font-size: 12.5px;
-  letter-spacing: 0.18em;
+  font-size: clamp(12.5px, 1.1vw, 16px);
+  letter-spacing: 0.22em;
   color: var(--rk-accent);
   font-weight: 600;
   opacity: 0;
 }
 
 .ruruka-boot-progress {
-  width: 220px;
-  height: 3px;
+  width: clamp(240px, 24vw, 360px);
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(139, 118, 174, 0.18);
   border: 1px solid var(--rk-border-soft);
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .ruruka-boot-progress-fill {
   height: 100%;
   width: 100%;
+  border-radius: 999px;
   transform-origin: left center;
   transform: scaleX(0);
-  background: linear-gradient(90deg, var(--rk-border), var(--rk-accent));
+  background: linear-gradient(90deg, var(--rk-accent-2), var(--rk-accent), var(--rk-gold));
+  box-shadow: 0 0 10px rgba(200, 62, 128, 0.42);
 }
 
 .ruruka-boot-curtain {
@@ -162,21 +258,24 @@
 
 .ruruka-boot-skip {
   position: absolute;
-  right: 28px;
-  bottom: 26px;
+  right: clamp(28px, 3vw, 44px);
+  bottom: clamp(26px, 3vh, 40px);
   z-index: 5;
-  padding: 5px 14px;
-  border-radius: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
   border: 1.5px solid var(--rk-border);
   background: var(--rk-card-bg);
   color: var(--rk-ink);
   font-size: 12px;
   font-weight: 600;
-  box-shadow: 2px 2px 0 var(--rk-shadow-hard);
+  letter-spacing: 0.04em;
+  box-shadow: 2.5px 2.5px 0 var(--rk-shadow-hard);
   cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
 .ruruka-boot-skip:hover {
+  transform: translateY(-1px);
   background: var(--rk-accent);
   color: #FFFFFF;
 }
