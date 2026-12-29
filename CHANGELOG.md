@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 (2026-12-29)
+
+- **修复右侧工作台「开始」指南页入口套娃框**：将 `[class*="entry"]` 替换为精确的 `_entry` 后缀匹配（含 `:hover` 与 `prefers-reduced-motion`），不再误伤 `.entryCell` / `.entryIcon` / `.entryText` / `.entryTitle` / `.entryDescription`，还原干净单层圆角胶囊卡片。
+- **修复右侧工作台 `tabHost` 误命中子容器**：将 `[class*="tabHost"]` / `[class*="emptyTabHost"]` 替换为精确 `_tabHost` / `_emptyTabHost` 匹配，避免误染 `tabHostHeader` 与 `tabHostBody`。
+- **修复插件「我的」详情页重复套框**：移除宽泛的 `[class*="components"] > *` 与 `[class*="railSection"]` 外框，仅给 `[data-plugin-rows] ul > li` 与 `[class*="versionPanel"]` 添加单层卡片边框。
+- **优化自动化任务推荐卡片间距与防回归校验**：为 `[class*="recommendationGrid"]` 补 `gap: 10px 16px`，并在 `scripts/verify-plugin.mjs` 新增禁止宽泛 `[class*="entry"]` 与 `[class*="tabHost"]` 的防回归断言。
+
 ## 0.6.0 (2026-12-29)
 
 - **对话顶栏下垂蕾丝收贴与内容区防遮挡**：收轻顶栏悬垂蕾丝与中央蝴蝶结（高度 `10px`、`bottom: -9px`），并为对话正文、轨迹工具栏与统计表头补齐 `12px–14px` 顶部呼吸安全距，彻底消除切边遮挡。

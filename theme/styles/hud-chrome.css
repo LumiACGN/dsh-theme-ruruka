@@ -1675,8 +1675,8 @@ html[data-ruruka-phase="hero"] body[data-dsh-ruruka] :is([data-phase="hero"] but
  * Harmonizes the split-screen right pane into calm pastel halftone silk
  * with embossed watermark & frosted guide pills (zero panels/particles).
  * ========================================================================= */
-body[data-dsh-ruruka] [data-sidebar-right-open] :is([class*="tabHost"]:not([class*="float"]), [class*="emptyTabHost"]),
-body[data-dsh-ruruka] [data-dockkit-host="dock"] > [class*="tabHost"] {
+body[data-dsh-ruruka] [data-sidebar-right-open] :is([class$="_tabHost"], [class*="_tabHost "], [class$="_emptyTabHost"], [class*="_emptyTabHost "]):not([class*="float"]),
+body[data-dsh-ruruka] [data-dockkit-host="dock"] > :is([class$="_tabHost"], [class*="_tabHost "]) {
   --dsw-alias-bg-base: transparent;
   --dsw-alias-bg-layer-1: var(--rk-panel-bg);
   --dsw-alias-bg-layer-2: var(--rk-subtab-surface);
@@ -1720,17 +1720,18 @@ body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*=
   z-index: 1;
 }
 
-body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) [class*="entry"] {
+body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) :is([class$="_entry"], [class*="_entry "]) {
   background: var(--rk-panel-bg) !important;
   border: 1.2px solid var(--rk-border-soft) !important;
-  box-shadow: 3px 3px 0 var(--rk-border-soft);
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px rgba(139, 92, 212, 0.08), 2.5px 2.5px 0 var(--rk-border-soft);
   transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
-body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) [class*="entry"]:hover {
-  transform: translate(-1px, -1px);
+body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) :is([class$="_entry"], [class*="_entry "]):hover {
+  transform: translateY(-1px);
   border-color: var(--rk-border) !important;
-  box-shadow: 4px 4px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
+  box-shadow: 0 4px 12px rgba(139, 92, 212, 0.14), 3px 3px 0 var(--rk-shadow-alt, var(--rk-shadow-hard));
 }
 
 /* =========================================================================
@@ -1767,6 +1768,10 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="filter
 }
 
 /* Automations recommendation template cards (strictly button/card, not wrapper grid) */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="recommendationGrid"]:not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+  gap: 10px 16px !important;
+}
+
 body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="recommendationGrid"] > :is(button, li > button):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
 body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] button:is([class$="_recommendation"], [class*="_recommendation "]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
   background: var(--rk-panel-bg) !important;
@@ -1810,12 +1815,11 @@ html[data-ruruka-edition="gothic"] body[data-dsh-ruruka][data-ruruka-panel-page]
   background: rgba(28, 22, 44, 0.42);
 }
 
-body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is([class*="components"] > *, [class*="railSection"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is([data-plugin-rows] ul > li, [class*="versionPanel"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)) {
   background: var(--rk-panel-bg);
   border: 1.2px solid var(--rk-border-soft);
   border-radius: 12px;
-  padding: 12px 14px;
-  box-shadow: 2.5px 2.5px 0 var(--rk-border-soft);
+  box-shadow: 2px 2px 0 var(--rk-border-soft);
 }
 
 /* Plugins "发现" list rows & rounded install pills */
@@ -1865,7 +1869,7 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="cardEn
   body[data-dsh-ruruka] [class*="userRow"] [class*="bubble"]::before,
   body[data-dsh-ruruka] [data-chat-flow-kind="user"] [class*="bubble"]::before,
   body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(article, [data-plugin-card], [class*="pluginCard"], [class*="PluginCard"], [class*="taskCard"], [class*="TaskCard"], [class*="automationCard"], [class*="AutomationCard"], [class*="itemCard"]):not(:where(dialog *, [role="dialog"] *, [role="menu"] *)),
-  body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) [class*="entry"],
+  body[data-dsh-ruruka] [data-dockkit-host="dock"] :is([class$="_guide"], [class*="_guide "]) :is([class$="_entry"], [class*="_entry "]),
   body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="recommendationGrid"] > :is(button, li > button):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
   body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] button:is([class$="_recommendation"], [class*="_recommendation "]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
   body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="emptyAction"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)),
