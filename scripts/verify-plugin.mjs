@@ -117,7 +117,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.6.1')
+  assert.equal(pkg.version, '0.6.2')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -311,7 +311,7 @@ async function run() {
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.6.1 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v0.6.2 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

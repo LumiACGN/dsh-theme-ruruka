@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (2026-12-30)
+
+- **天使露露卡全身立绘发丝级透明精抠升级**：基于纯绿幕重制版全身立绘配合色键消溢色（despill）与最大连通域去噪，彻底清除发丝缝隙、指缝、裙摆与法杖周围的残留背景杂边与悬浮碎点，浅色/暗夜双主题均零绿边、白裙与蓝水晶完整通透（`assets/images/ruruka-center-standee.webp`，`480×695` RGBA，`91.4 KB`）；其余界面样式与功能保持 `v0.6.1` 不变。
+
 ## 0.6.1 (2026-12-29)
 
 - **修复右侧工作台「开始」指南页入口套娃框**：将 `[class*="entry"]` 替换为精确的 `_entry` 后缀匹配（含 `:hover` 与 `prefers-reduced-motion`），不再误伤 `.entryCell` / `.entryIcon` / `.entryText` / `.entryTitle` / `.entryDescription`，还原干净单层圆角胶囊卡片。
