@@ -9,7 +9,7 @@
 
 import { SVG_DIAMOND_STAR } from './svg-assets.js'
 
-export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, getLastActivePreset }) {
+export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, version, getLastActivePreset }) {
   let disposed = false
   let isOpen = false
 
@@ -172,7 +172,7 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ge
     const foot = document.createElement('div')
     foot.className = 'ruruka-drawer-foot'
     const footHint = document.createElement('span')
-    footHint.textContent = 'Ctrl+Alt+R · v0.5'
+    footHint.textContent = `Ctrl+Alt+R · v${version || '0.5'}`
     const quickNative = document.createElement('button')
     quickNative.type = 'button'
     quickNative.className = 'ruruka-mini-btn ruruka-native-btn'

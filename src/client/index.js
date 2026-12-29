@@ -15,7 +15,7 @@ import { createComposerModes } from './composer-modes.js'
 import { createDomChrome } from './dom-chrome.js'
 import { createSettingsPanel } from './settings-panel.js'
 
-export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, assets }) {
+export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, assets, version }) {
   function mount(ctx) {
     let disposed = false
     let skin = null
@@ -88,6 +88,7 @@ export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, 
       prefs,
       bootIntro,
       sfx,
+      version,
       getLastActivePreset: () => lastActivePreset,
     })
 

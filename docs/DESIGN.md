@@ -1,13 +1,13 @@
 # 森亚露露卡（Moria Ruruka）DSH 主题设计规范
 
-> 包名：`@lumiacgn/dsh-theme-ruruka` · 版本：`0.4.2`
+> 包名：`@lumiacgn/dsh-theme-ruruka` · 版本：`0.5.8`
 
 ## 1. 架构与安全设计原则
 
 - **零外部运行时依赖**：纯前端原生 ES/DOM/CSS/SVG/Canvas2D + 零依赖 Node 构建脚本，单包输出 `lib/client.js`。
 - **DSH 底层注入安全**：仅通过 `overrideTokens` 叠加 `{ light, dark }` 双值令牌层，配合 `theme/change` 自触发重入守卫；绝不调用 `setTheme()`、不篡改 `ui-theme.preference`、不修改 `app.asar`。
 - **即时可逆（`native` 模式）**：CSS 拆分为皮肤层（`SKIN_CSS_TEXT`）与控制面板 UI 层（`UI_CSS_TEXT`），切到「还原 DSH 官方默认」即完整卸载全部皮肤样式、令牌与 DOM 节点，保留低干扰切换入口供随时恢复。
-- **零碰撞分层**：舞台、粒子与上下花边严格挂载在 `[class*='centerCol']`（`overflow: clip`）内；侧栏装饰挂载在真实盒容器 `[data-ruruka-sidebar]` 上；非对话页通过 `ctx.layout.panelInfo` 切换磨砂阅读纸。
+- **零碰撞分层**：舞台、粒子与顶部花边严格挂载在 `[class*='centerCol']`（`overflow: clip`）内，外层 `html / body / sidebar` 锁定防溢出；侧栏装饰挂载在真实盒容器 `[data-ruruka-sidebar]` 上；非对话页与子标签页通过 `ctx.layout.panelInfo` 与 `data-ruruka-subtab` 切换柔光网点阅读纸。
 
 ## 2. 色彩系统与对比度（由 `scripts/check-contrast.mjs` 自动验收）
 
@@ -22,13 +22,13 @@
 | 模块 | 职责 |
 | :--- | :--- |
 | `src/client/index.js` | Cordis 插件入口与 `mountSkin()` / `unmountSkin()` 即时切换生命周期 |
-| `src/client/prefs.js` | 版本化 `localStorage` 配置存储（`v4`）与旧配置平滑迁移 |
-| `src/client/theme-engine.js` | `overrideTokens` 双值叠层与版式/蕾丝 CSS 变量投影 |
-| `src/client/backdrop.js` | `centerCol` 内全高自适应分镜列、网点、集中线、旋转魔法阵与道具贴纸 |
-| `src/client/dom-chrome.js` | `panelInfo` 非对话页识别、侧栏花纹/贴纸小景、输入框装饰 rail 与栏宽防碰撞守卫 |
+| `src/client/prefs.js` | 版本化 `localStorage` 配置存储（`v4`）与旧配置平滑迁移（含 `subTab` 运行态） |
+| `src/client/theme-engine.js` | `overrideTokens` 双值叠层与版式/蕾丝/气泡挂件/状态徽章 CSS 变量投影 |
+| `src/client/backdrop.js` | `centerCol` 内全高自适应分镜列、网点、集中线、柔光光晕、双层反向旋转大魔法阵、全身天使立绘与彩虹极光 |
+| `src/client/dom-chrome.js` | `panelInfo` 非对话页/子标签识别、隐藏新会话原生背景动画、侧栏花纹与递归状态探测、输入框与顶栏装饰及点击/关键词施法反馈 |
 | `src/client/composer-modes.js` | 输入框「常驻 / 胶囊 / 滚隐」交互模式控制器 |
-| `src/client/particles.js` | 主画布内 Canvas2D 星心/菱晶/光尘粒子对象池（自动降级与非对话页休眠） |
+| `src/client/particles.js` | 52 枚三层景深 Canvas2D 粒子引擎（上升光斑 / 樱花瓣 / 天使白羽 / 爱心 / 宝石菱晶 / 丝带 / 虚化近景 + 点击爆发池与施法加速） |
 | `src/client/boot-intro.js` | 4 幕 WAAPI 可跳过开机动画 |
 | `src/client/audio-sfx.js` | 轻量 Web Audio API 交互音效合成器 |
-| `src/client/svg-assets.js` | 原创矢量魔杖、双球雪糕、蝴蝶结徽章、蕾丝花边、巴洛克角标与漫画音效字 |
-| `src/client/settings-panel.js` | 右下角胶囊入口与 presets / scenes / composerModes / switches 控制抽屉 |
+| `src/client/svg-assets.js` | 原创矢量魔杖、双球雪糕、蝴蝶结徽章、蕾丝花边、巴洛克角标、状态徽章与漫画音效字 |
+| `src/client/settings-panel.js` | 右下角胶囊入口与 presets / scenes / composerModes / switches 控制抽屉（版本号随 `package.json` 自动注入） |

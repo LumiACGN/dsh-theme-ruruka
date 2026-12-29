@@ -102,6 +102,7 @@ window.__ModuleLoader__.load({
     const exports = module.exports;
     Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
+    const PLUGIN_VERSION = ${JSON.stringify(pkg.version)};
     const ASSETS = ${JSON.stringify(assets)};
     const PALETTES = ${JSON.stringify(palettes)};
     const PRESETS = ${JSON.stringify(presets)};
@@ -116,6 +117,7 @@ ${jsParts.split('\n').map((l) => (l ? '    ' + l : '')).join('\n')}
       palettes: PALETTES,
       presets: PRESETS,
       assets: ASSETS,
+      version: PLUGIN_VERSION,
     });
 
     exports.name = plugin.name;
