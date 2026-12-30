@@ -1634,11 +1634,24 @@ html[data-ruruka-focus="1"] body[data-dsh-ruruka] [data-chat-flow-kind="user"] [
  * PANEL PAGES CHROME (Plugins & Automations — header ribbon, pill tabs,
  * search inputs, cards & tables matching Ruruka pastel manga aesthetic!)
  * ========================================================================= */
-body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(> * > header, > * > div > header, [data-plugin-panel] > header, [data-plugin-panel] > div > header, [class*="pageHeader"], [class*="topNav"], [class*="navBar"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
-  position: relative;
+/* Sticky Plugins top workspace bar — opaque background & proper z-index so scrolled content never bleeds through */
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is([data-plugin-bar], [class*="pageBarWorkspace"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  z-index: 12 !important;
   background:
     radial-gradient(circle, var(--rk-dot-col) 1.1px, transparent 1.3px) 0 0 / 12px 12px,
-    var(--rk-header-bg) !important;
+    var(--rk-header-bg),
+    var(--rk-paper) !important;
+  border-bottom: 1.5px solid var(--rk-border-soft) !important;
+  box-shadow: 0 2px 6px rgba(139, 92, 212, 0.08);
+}
+
+body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] :is(> * > header, > * > div > header, [data-plugin-panel] > header, [data-plugin-panel] > div > header, [class*="pageHeader"], [class*="topNav"], [class*="navBar"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [data-menu-material] *, [data-radix-popper-content-wrapper] *)) {
+  position: relative;
+  z-index: 10;
+  background:
+    radial-gradient(circle, var(--rk-dot-col) 1.1px, transparent 1.3px) 0 0 / 12px 12px,
+    var(--rk-header-bg),
+    var(--rk-paper) !important;
   border-bottom: 1.5px solid var(--rk-border) !important;
   box-shadow: 0 2px 0 var(--rk-border-soft);
   -webkit-backdrop-filter: blur(10px);

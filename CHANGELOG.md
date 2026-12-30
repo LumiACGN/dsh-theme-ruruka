@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2 (2026-12-30)
+
+- **修复插件页粘性顶栏透出滚动内容的问题**：`[data-plugin-bar]` / `.pageBarWorkspace` 依赖 `--dsw-alias-bg-base`（主题下为 `transparent`），导致滚动时详情预览图与按钮从顶栏背后透出。现保留原生 `position: sticky; top: 0;`，为其补上 `z-index: 12 !important` 与不透明的网点丝绸底色（`var(--rk-header-bg), var(--rk-paper)`），同时给其余面板页 `<header>` 补 `z-index: 10` 与 `var(--rk-paper)` 实色垫底。
+- **防回归断言**：`scripts/verify-plugin.mjs` 新增 `'[data-plugin-bar]'` 必含检查。
+
 ## 0.7.1 (2026-12-30)
 
 - **修复窗口底边多出的 `✦ MORIA RURUKA •` 白边假页脚**：DSH 桌面版将 `data-windows-titlebar` 属性挂载在 `<html>` 上而非顶栏节点，导致旧版 `ensureTitlebarBadge()` 把徽章直接插到了 `</body>` 之后（成为 `<html>` 子节点），且 `[data-windows-titlebar]` 样式误命中 `<html>`。现已精准移除 `ensureTitlebarBadge()` 及对应 `[data-windows-titlebar]` / `.ruruka-titlebar-badge` / `.ruruka-tb-dot` 样式，未影响任何现有界面与看板娘功能。
