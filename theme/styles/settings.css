@@ -55,6 +55,10 @@ body[data-ds-dark-theme] .ruruka-settings-drawer.is-native {
   font-weight: 700;
 }
 
+.ruruka-launcher[hidden] {
+  display: none !important;
+}
+
 .ruruka-launcher {
   position: fixed;
   right: 16px;

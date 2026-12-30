@@ -10,7 +10,10 @@
     "particlesEnabled": true,
     "bootEnabled": true,
     "sfxEnabled": true,
-    "focusMode": false
+    "focusMode": false,
+    "launcherMode": "capsule",
+    "mascotTransformMode": "auto",
+    "mascotForm": "platinum"
   },
   "presets": [
     {
@@ -54,5 +57,15 @@
     { "id": "persistent", "label": "常驻" },
     { "id": "capsule", "label": "胶囊" },
     { "id": "scroll", "label": "滚隐" }
+  ],
+  "launcherModes": [
+    { "id": "capsule", "label": "经典胶囊" },
+    { "id": "mascot", "label": "Q 版看板娘" }
+  ],
+  "mascotTransformModes": [
+    { "id": "auto", "label": "作战自动" },
+    { "id": "manual", "label": "手动变身" },
+    { "id": "platinum", "label": "常驻白金" },
+    { "id": "shadow", "label": "常驻暗影" }
   ]
 }

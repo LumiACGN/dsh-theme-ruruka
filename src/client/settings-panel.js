@@ -126,6 +126,29 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ve
       }))
     }
 
+    if (Array.isArray(presets.launcherModes)) {
+      body.append(buildSegmented('入口形态', 'data-rk-lmode', presets.launcherModes, (id) => {
+        prefs.update({ launcherMode: id })
+      }))
+    }
+
+    if (Array.isArray(presets.mascotTransformModes)) {
+      const tGroup = buildSegmented('看板娘变身触发', 'data-rk-tmode', presets.mascotTransformModes, (id) => {
+        if (id === 'shadow' && !assets?.mascotHasShadow) return
+        prefs.update({ mascotTransformMode: id })
+      })
+      tGroup.setAttribute('data-rk-mascot-opts', '1')
+      if (!assets?.mascotHasShadow) {
+        const sBtn = tGroup.querySelector?.('[data-rk-tmode="shadow"]')
+        if (sBtn) {
+          sBtn.disabled = true
+          sBtn.title = '暗影形态素材待 Phase B 补充'
+          sBtn.style.opacity = '0.45'
+        }
+      }
+      body.append(tGroup)
+    }
+
     const toggles = document.createElement('div')
     toggles.className = 'ruruka-toggle-list'
     const items = [
@@ -196,6 +219,8 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ve
     if (disposed) return
     const p = prefs.getSnapshot()
     const isNative = p.preset === 'native'
+    const showMascot = !isNative && !p.focusMode && p.launcherMode === 'mascot'
+    launcher.hidden = showMascot
     launcher.classList.toggle('is-native', isNative)
     drawer.classList.toggle('is-native', isNative)
     const lLabel = launcher.querySelector?.('[data-rk-launcher-label]')
@@ -213,10 +238,27 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ve
     for (const btn of drawer.querySelectorAll('.ruruka-seg-btn[data-rk-cmode]')) {
       btn.classList.toggle('is-active', btn.getAttribute('data-rk-cmode') === p.composerMode)
     }
+    for (const btn of drawer.querySelectorAll('.ruruka-seg-btn[data-rk-lmode]')) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-rk-lmode') === p.launcherMode)
+    }
+    for (const btn of drawer.querySelectorAll('.ruruka-seg-btn[data-rk-tmode]')) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-rk-tmode') === p.mascotTransformMode)
+    }
+    const mascotOpts = drawer.querySelector?.('[data-rk-mascot-opts]')
+    if (mascotOpts) mascotOpts.hidden = p.launcherMode !== 'mascot'
     for (const sw of drawer.querySelectorAll('.ruruka-switch[data-rk-key]')) {
       const k = sw.dataset.rkKey
       if (k) sw.setAttribute('aria-checked', p[k] ? 'true' : 'false')
     }
+  }
+
+  function cycleEdition() {
+    const order = ['dual', 'manuscript', 'gothic']
+    const cur = prefs.getSnapshot().preset
+    const idx = order.indexOf(cur)
+    const next = order[(idx + 1) % order.length]
+    prefs.update({ preset: next })
+    sfx?.play('theme-toggle')
   }
 
   function toggleOpen(force) {
@@ -258,5 +300,5 @@ export function createSettingsPanel({ assets, presets, prefs, bootIntro, sfx, ve
     drawer.remove()
   }
 
-  return { toggleOpen, syncInPlace, dispose }
+  return { toggleOpen, syncInPlace, cycleEdition, dispose }
 }

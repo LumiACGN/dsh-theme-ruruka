@@ -117,7 +117,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.6.4')
+  assert.equal(pkg.version, '0.7.0')
   assert.deepEqual(pkg.dsh?.client?.inject, [
     '@deepseek-ai/dsh-client-ui-theme',
     '@deepseek-ai/dsh-client-ui-layout',
@@ -127,13 +127,13 @@ async function run() {
 
   const bundleBuf = fs.readFileSync(path.join(ROOT, 'lib/client.js'))
   const bundleMB = bundleBuf.length / (1024 * 1024)
-  assert.ok(bundleMB < 5.5, `Bundle too large: ${bundleMB.toFixed(2)} MB (limit 5.5 MB)`)
+  assert.ok(bundleMB < 5.8, `Bundle too large: ${bundleMB.toFixed(2)} MB (limit 5.8 MB)`)
   const bundleCode = bundleBuf.toString('utf8')
   const codeNoComments = bundleCode.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
   assert.ok(!codeNoComments.includes('@deepseek-ai/dsh-client-runtime'))
   assert.ok(!/\bsetTheme\s*\(/.test(codeNoComments))
   assert.ok(!/ui-theme\.preference\s*=/.test(codeNoComments))
-  console.log(`[PASS] Manifest, DSH 0.4.x contract & bundle budget (${bundleMB.toFixed(2)} MB < 5.5 MB)`)
+  console.log(`[PASS] Manifest, DSH 0.4.x contract & bundle budget (${bundleMB.toFixed(2)} MB < 5.8 MB)`)
 
   const hostMod = await import('file://' + path.join(ROOT, 'lib/index.js').replace(/\\/g, '/'))
   assert.equal(typeof hostMod.apply, 'function')
@@ -397,6 +397,13 @@ async function run() {
   assert.equal(bodyEl.hasAttribute('data-ruruka-panel-page'), false, 'Leaving panel page must clear data-ruruka-panel-page')
   console.log('[PASS] Official ctx.layout.panelInfo panel-page toggle verified')
 
+  // Verify default launcherMode is 'capsule' (classic launcher visible, mascot hidden)
+  const defaultLauncher = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-launcher'))
+  const defaultMascot = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-mascot'))
+  assert.ok(defaultLauncher && defaultLauncher.hidden === false, 'Default launcherMode=capsule must show classic launcher')
+  assert.ok(defaultMascot && defaultMascot.hidden === true, 'Default launcherMode=capsule must keep mascot hidden')
+  console.log('[PASS] Default launcherMode=capsule verified (classic launcher visible, mascot hidden)')
+
   // Dual auto-switch Light (duotone) -> Dark (gothic)
   scheme = 'dark'
   bodyEl.setAttribute('data-ds-dark-theme', '')
@@ -405,13 +412,61 @@ async function run() {
   assert.equal(bodyEl.style.getPropertyValue('--dsw-alias-brand-primary'), '#C92464')
   console.log(`[PASS] Dual Light(duotone)↔Dark(gothic) auto-switch & adopt() immunity (emissions=${emissions})`)
 
-  // Verify 1-click "native" official DSH restore mode completely unmounts skin layers & CSS
-  fakeStorage.set('dsh-theme-ruruka:prefs:v4', JSON.stringify({ schemaVersion: 4, data: { preset: 'native' } }))
+  // Verify Chibi Mascot mode live state sync & focusMode fallback under Cordis strict Proxy
+  disposeEffect()
+  scheme = 'light'
+  bodyEl.removeAttribute('data-ds-dark-theme')
+  mockStatusMap = new Map()
+  fakeStorage.set('dsh-theme-ruruka:prefs:v4', JSON.stringify({
+    schemaVersion: 4,
+    data: { preset: 'dual', launcherMode: 'mascot', mascotTransformMode: 'auto', mascotForm: 'platinum' },
+  }))
+  loadedModule.exports.apply(mockCtx)
+  flushTimeouts()
+  const activeLauncher = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-launcher'))
+  const activeMascot = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-mascot'))
+  assert.ok(activeLauncher && activeLauncher.hidden === true, 'Mascot mode must hide classic launcher')
+  assert.ok(activeMascot && activeMascot.hidden === false, 'Mascot mode must display mascot')
+  assert.equal(activeMascot.dataset.form, 'platinum')
+  assert.equal(activeMascot.dataset.pose, 'idle')
+
+  mockStatusMap = new Map([['s-1', { running: true }]])
+  notifyWsStatus()
+  assert.equal(activeMascot.dataset.status, 'casting')
+  assert.equal(activeMascot.dataset.pose, 'casting')
+
+  mockStatusMap = new Map([['s-1', { pendingInteraction: { kind: 'question' } }]])
+  notifyWsStatus()
+  assert.equal(activeMascot.dataset.status, 'awaiting')
+
+  mockStatusMap = new Map([['s-1', { completionUnread: true, completionFailed: false }]])
+  notifyWsStatus()
+  assert.equal(activeMascot.dataset.status, 'done')
+  assert.equal(activeMascot.dataset.pose, 'happy')
+
+  // Focus mode must safely hide mascot and restore classic launcher
+  disposeEffect()
+  fakeStorage.set('dsh-theme-ruruka:prefs:v4', JSON.stringify({
+    schemaVersion: 4,
+    data: { preset: 'dual', launcherMode: 'mascot', focusMode: true },
+  }))
+  loadedModule.exports.apply(mockCtx)
+  flushTimeouts()
+  const focusLauncher = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-launcher'))
+  const focusMascot = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-mascot'))
+  assert.ok(focusLauncher && focusLauncher.hidden === false, 'Focus mode must restore classic launcher')
+  assert.ok(focusMascot && focusMascot.hidden === true, 'Focus mode must hide mascot')
+  console.log('[PASS] Chibi mascot mode verified (platinum, casting/awaiting/done sync, focusMode fallback)')
+
+  // Verify 1-click "native" official DSH restore mode completely unmounts skin layers & mascot
+  fakeStorage.set('dsh-theme-ruruka:prefs:v4', JSON.stringify({ schemaVersion: 4, data: { preset: 'native', launcherMode: 'mascot' } }))
   disposeEffect()
   assert.equal(themeLayers.size, 0)
   assert.equal(headEl._children.some((n) => n.id === 'dsh-theme-ruruka-style'), false)
 
   loadedModule.exports.apply(mockCtx)
+  assert.equal(collectOwned(bodyEl).some((n) => n.classList.contains('ruruka-mascot')), false, 'Native mode must not mount mascot')
+  assert.equal(collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-launcher'))?.hidden, false, 'Native mode must show classic launcher')
   assert.equal(themeLayers.size, 0, 'Native mode must apply 0 token overrides')
   assert.equal(headEl._children.some((n) => n.id === 'dsh-theme-ruruka-style'), false, 'Native mode must not mount skin stylesheet')
   assert.equal(headEl._children.some((n) => n.id === 'dsh-theme-ruruka-ui-style'), true, 'Switcher UI stylesheet must remain available in native mode')
@@ -454,12 +509,16 @@ async function run() {
   assert.equal(bundleCode.split(chibiSample).length - 1, 1, 'ruruka-bubble-chibi.webp must be embedded once')
   const standeeSample = fs.readFileSync(path.join(ROOT, 'assets/images/ruruka-center-standee.webp')).toString('base64').slice(0, 64)
   assert.equal(bundleCode.split(standeeSample).length - 1, 1, 'ruruka-center-standee.webp must be embedded once')
+  for (const pose of ['idle', 'casting', 'happy', 'drag']) {
+    const sample = fs.readFileSync(path.join(ROOT, `assets/mascot/platinum-${pose}.webp`)).toString('base64').slice(0, 64)
+    assert.equal(bundleCode.split(sample).length - 1, 1, `platinum-${pose}.webp must be embedded once`)
+  }
   assert.ok(!bundleCode.includes('ruruka-stage-constellation'), 'Static ruruka-stage-constellation must be removed')
   assert.ok(!bundleCode.includes('SVG_CENTER_CONSTELLATION'), 'Static SVG_CENTER_CONSTELLATION must be removed')
   assert.ok(!/(^|[,\s}])\[class\$=["']_root["']\]/.test(bundleCode), 'Must NOT introduce a global [class$="_root"] selector')
   assert.ok(!bundleCode.includes('[class*=\\"entry\\"]'), 'Must NOT use broad [class*="entry"] substring selector')
   assert.ok(!bundleCode.includes('[class*=\\"tabHost\\"]'), 'Must NOT use broad [class*="tabHost"] substring selector')
-  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait', '--rk-icon-grimoire-closed', '--rk-icon-grimoire-open', '--rk-icon-grimoire-burst', 'data-ruruka-book-flip', 'ruruka-grimoire-open', 'data-ruruka-group-state', 'ruruka-grimoire-casting', 'ruruka-grimoire-awaiting', 'ruruka-grimoire-done', 'sidebar-backdrop', 'ruruka-sb-watermark', 'ruruka-sb-bow', '--rk-sheet-watermark', 'ruruka-boot-lace', 'ruruka-boot-bg-speedlines', 'data-sidebar-right-open', 'filterTabActive', '_recommendation', '_entry', '_tabHost', '[data-plugin-rows]']) {
+  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-mascot', 'mascotTransformMode', 'ruruka-mascot-ring', 'ruruka-mascot-burst', 'mascotHasShadow', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait', '--rk-icon-grimoire-closed', '--rk-icon-grimoire-open', '--rk-icon-grimoire-burst', 'data-ruruka-book-flip', 'ruruka-grimoire-open', 'data-ruruka-group-state', 'ruruka-grimoire-casting', 'ruruka-grimoire-awaiting', 'ruruka-grimoire-done', 'sidebar-backdrop', 'ruruka-sb-watermark', 'ruruka-sb-bow', '--rk-sheet-watermark', 'ruruka-boot-lace', 'ruruka-boot-bg-speedlines', 'data-sidebar-right-open', 'filterTabActive', '_recommendation', '_entry', '_tabHost', '[data-plugin-rows]']) {
     assert.ok(bundleCode.includes(token), `Bundle must include ${token}`)
   }
   for (const tf of ['tokens-duotone.json', 'tokens-manuscript.json', 'tokens-gothic.json']) {
@@ -468,8 +527,8 @@ async function run() {
   }
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
-  console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.6.4 VERIFICATION CHECKS PASSED!')
+  console.log('[PASS] Single-instance 13-art + 4-mascot embedding, header ornament, subtab & magical status glyphs verified')
+  console.log('\nALL v0.7.0 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

@@ -1,0 +1,471 @@
+/* =========================================================================
+ * @lumiacgn/dsh-theme-ruruka — Chibi Mascot Launcher (Cure Arcana ↔ Shadow)
+ * Strictly namespaced to .ruruka-mascot* — zero impact on existing chrome.
+ * All VFX (magic ring, star-bell, transformation burst, sparks, radial menu)
+ * are pure CSS/SVG code (0 image quota cost).
+ * ========================================================================= */
+
+.ruruka-mascot,
+.ruruka-mascot * {
+  box-sizing: border-box;
+}
+
+.ruruka-mascot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 104px;
+  height: 104px;
+  z-index: 9155;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--ruruka-font-sans, "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif);
+}
+
+.ruruka-mascot[hidden] {
+  display: none !important;
+}
+
+.ruruka-mascot-body {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.ruruka-mascot.is-dragging .ruruka-mascot-body {
+  cursor: grabbing;
+}
+
+/* Layered transform wrappers so breathing / pat / peek / drag-tilt never collide */
+.ruruka-mascot-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 94%;
+  transition: transform 260ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  animation: ruruka-mascot-breathe 3.4s ease-in-out infinite;
+}
+
+.ruruka-mascot.is-dragging .ruruka-mascot-stage {
+  animation: none;
+  transform: scale(1.04) translateY(-4px);
+}
+
+.ruruka-mascot.is-peek:not(.is-peek-hover):not(.is-dragging) .ruruka-mascot-stage {
+  animation: none;
+  transform: translate3d(56px, 0, 0) rotate(-18deg);
+}
+
+.ruruka-mascot.is-peek.is-peek-hover:not(.is-dragging) .ruruka-mascot-stage {
+  transform: translate3d(6px, 0, 0) rotate(-3deg);
+}
+
+.ruruka-mascot-stage.is-patted {
+  animation: ruruka-mascot-pat 380ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+}
+
+.ruruka-mascot-stage.is-celebrate {
+  animation: ruruka-mascot-celebrate 680ms cubic-bezier(0.22, 1.32, 0.36, 1) !important;
+}
+
+.ruruka-mascot-stage.is-landing {
+  animation: ruruka-mascot-land 360ms cubic-bezier(0.22, 1.4, 0.36, 1) !important;
+}
+
+.ruruka-mascot-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 18%;
+  transform: rotate(var(--rk-tilt, 0deg));
+  transition: transform 180ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.ruruka-mascot.is-dragging .ruruka-mascot-tilt {
+  transition: transform 70ms linear;
+}
+
+.ruruka-mascot-sprite {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 4px 10px rgba(139, 92, 212, 0.28)) drop-shadow(0 1px 2px rgba(200, 62, 128, 0.16));
+  transition: filter 220ms ease;
+}
+
+.ruruka-mascot[data-form="shadow"] .ruruka-mascot-sprite {
+  filter: drop-shadow(0 4px 12px rgba(142, 68, 224, 0.42)) drop-shadow(0 0 6px rgba(217, 167, 74, 0.26));
+}
+
+.ruruka-mascot[data-status="casting"] .ruruka-mascot-sprite {
+  filter: drop-shadow(0 0 9px rgba(155, 100, 230, 0.52)) drop-shadow(0 0 4px rgba(212, 164, 86, 0.40));
+}
+
+.ruruka-mascot[data-status="awaiting"] .ruruka-mascot-sprite {
+  filter: drop-shadow(0 0 9px rgba(212, 164, 86, 0.55)) drop-shadow(0 0 4px rgba(230, 118, 168, 0.34));
+}
+
+.ruruka-mascot[data-status="done"] .ruruka-mascot-sprite {
+  filter: drop-shadow(0 0 9px rgba(110, 212, 182, 0.50)) drop-shadow(0 0 4px rgba(212, 164, 86, 0.36));
+}
+
+/* Under-foot spinning hexagram circle (active during casting) */
+.ruruka-mascot-aura {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 78px;
+  height: 28px;
+  margin-left: -39px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 220ms ease, transform 260ms ease;
+}
+
+.ruruka-mascot-aura::before {
+  content: "";
+  display: block;
+  width: 78px;
+  height: 78px;
+  margin-top: -25px;
+  background-image: var(--rk-icon-magic-circle);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transform: rotateX(68deg);
+  filter: drop-shadow(0 0 6px rgba(155, 100, 230, 0.58));
+}
+
+.ruruka-mascot[data-status="casting"] .ruruka-mascot-aura {
+  opacity: 0.92;
+  transform: scale(1);
+}
+
+.ruruka-mascot[data-status="casting"] .ruruka-mascot-aura::before {
+  animation: ruruka-mascot-ring-spin 5.5s linear infinite;
+}
+
+/* Floating golden star-bell charm (active during awaiting) */
+.ruruka-mascot-bell {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  z-index: 4;
+  width: 22px;
+  height: 22px;
+  background-image: var(--rk-icon-spell-wait);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: center 20%;
+  filter: drop-shadow(0 0 5px rgba(212, 164, 86, 0.72));
+  transition: opacity 180ms ease, transform 200ms ease;
+}
+
+.ruruka-mascot[data-status="awaiting"] .ruruka-mascot-bell {
+  opacity: 1;
+  transform: scale(1);
+  animation: ruruka-mascot-bell-sway 1.8s ease-in-out infinite;
+}
+
+/* Radial double starlight burst (transform / 5-tap combo / keyword trigger) */
+.ruruka-mascot-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 136px;
+  height: 136px;
+  margin-left: -68px;
+  margin-top: -68px;
+  z-index: 3;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  border: 2px solid var(--rk-gold, #D4A456);
+  box-shadow:
+    0 0 0 6px rgba(155, 114, 223, 0.18),
+    inset 0 0 24px rgba(230, 118, 168, 0.30);
+  background: conic-gradient(
+    from 0deg,
+    rgba(212, 164, 86, 0.42),
+    rgba(230, 118, 168, 0.08),
+    rgba(155, 114, 223, 0.44),
+    rgba(255, 255, 255, 0.08),
+    rgba(212, 164, 86, 0.42)
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 22%, #000 58%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 22%, #000 58%, transparent 72%);
+}
+
+.ruruka-mascot-burst.is-burst {
+  animation: ruruka-mascot-transform-burst 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle bottom form badge dot when hovering (shows platinum / shadow quickly) */
+.ruruka-mascot-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ruruka-mascot-spark {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--rk-accent, #C83E80);
+  animation: ruruka-mascot-spark-fly 650ms cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+}
+
+.ruruka-mascot-spark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ruruka-mascot-spark.is-petal {
+  width: 9px;
+  height: 12px;
+  border-radius: 65% 35% 65% 35% / 70% 30% 70% 30%;
+  background: linear-gradient(135deg, #FFF5FA, #F2A4C8);
+  box-shadow: 0 0 4px rgba(230, 118, 168, 0.45);
+}
+
+.ruruka-mascot-spark.is-bat {
+  width: 12px;
+  height: 8px;
+  font-size: 10px;
+  line-height: 1;
+  color: #8E44E0;
+  text-shadow: 0 0 4px rgba(217, 167, 74, 0.55);
+}
+
+.ruruka-mascot-spark.is-ice {
+  width: 14px;
+  height: 17px;
+}
+
+/* Manga speech bubble above head (flips nicely near screen edges) */
+.ruruka-mascot-bubble {
+  position: absolute;
+  right: 6px;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  max-width: 210px;
+  min-width: 84px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--rk-border, #8B5CD4);
+  background: var(--rk-card-bg, rgba(255, 255, 255, 0.96));
+  color: var(--rk-ink, #2E1F42);
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-weight: 600;
+  box-shadow: 3px 3px 0 var(--rk-shadow-hard, rgba(139, 92, 212, 0.24));
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.94);
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1.24, 0.36, 1);
+  word-break: break-word;
+}
+
+.ruruka-mascot-bubble.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ruruka-mascot-bubble.is-align-left {
+  right: auto;
+  left: 6px;
+}
+
+.ruruka-mascot-bubble.is-below {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+.ruruka-mascot-bubble::after {
+  content: "";
+  position: absolute;
+  right: 32px;
+  bottom: -6px;
+  width: 9px;
+  height: 9px;
+  background: var(--rk-card-bg, #FFFFFF);
+  border-right: 1.5px solid var(--rk-border, #8B5CD4);
+  border-bottom: 1.5px solid var(--rk-border, #8B5CD4);
+  transform: rotate(45deg);
+}
+
+.ruruka-mascot-bubble.is-align-left::after {
+  right: auto;
+  left: 32px;
+}
+
+.ruruka-mascot-bubble.is-below::after {
+  bottom: auto;
+  top: -6px;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1.5px solid var(--rk-border, #8B5CD4);
+  border-top: 1.5px solid var(--rk-border, #8B5CD4);
+}
+
+/* Hover 4-button radial quick menu (arc above-left by default, auto-flips near edges) */
+.ruruka-mascot-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.ruruka-mascot-ring-btn {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rk-border, #8B5CD4);
+  background: var(--rk-card-bg, rgba(255, 255, 255, 0.96));
+  color: var(--rk-ink, #2E1F42);
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 2px 2px 0 var(--rk-shadow-hard, rgba(139, 92, 212, 0.24));
+  transform: translate3d(0, 0, 0) scale(0.5);
+  transition:
+    opacity 150ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 120ms ease,
+    color 120ms ease,
+    background-color 120ms ease;
+  padding: 0;
+}
+
+.ruruka-mascot-ring-btn:hover {
+  border-color: var(--rk-accent, #C83E80);
+  color: var(--rk-accent, #C83E80);
+  background: var(--rk-paper, #FFF8FC);
+}
+
+/* Anchor positions around mascot center (52, 52) — default arc upper-left */
+.ruruka-mascot-ring-btn[data-rk-act="transform"] { left: 10px; top: 8px; }
+.ruruka-mascot-ring-btn[data-rk-act="settings"]  { left: -6px; top: 38px; }
+.ruruka-mascot-ring-btn[data-rk-act="edition"]   { left: -2px; top: 72px; }
+.ruruka-mascot-ring-btn[data-rk-act="focus"]     { left: 26px; top: 96px; }
+
+/* Auto-flip when mascot sits near left edge */
+.ruruka-mascot-ring.is-flip-right .ruruka-mascot-ring-btn[data-rk-act="transform"] { left: 94px; top: 8px; }
+.ruruka-mascot-ring.is-flip-right .ruruka-mascot-ring-btn[data-rk-act="settings"]  { left: 110px; top: 38px; }
+.ruruka-mascot-ring.is-flip-right .ruruka-mascot-ring-btn[data-rk-act="edition"]   { left: 106px; top: 72px; }
+.ruruka-mascot-ring.is-flip-right .ruruka-mascot-ring-btn[data-rk-act="focus"]     { left: 78px; top: 96px; }
+
+/* Auto-shift down when mascot sits near top edge */
+.ruruka-mascot-ring.is-flip-down .ruruka-mascot-ring-btn[data-rk-act="transform"] { top: 26px; }
+.ruruka-mascot-ring.is-flip-down .ruruka-mascot-ring-btn[data-rk-act="settings"]  { top: 58px; }
+.ruruka-mascot-ring.is-flip-down .ruruka-mascot-ring-btn[data-rk-act="edition"]   { top: 90px; }
+.ruruka-mascot-ring.is-flip-down .ruruka-mascot-ring-btn[data-rk-act="focus"]     { top: 114px; }
+
+.ruruka-mascot.is-ring-open:not(.is-dragging) .ruruka-mascot-ring-btn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ruruka-mascot.is-ring-open:not(.is-dragging) .ruruka-mascot-ring-btn:hover {
+  transform: translate3d(0, -1px, 0) scale(1.12);
+}
+
+.ruruka-mascot.is-ring-open .ruruka-mascot-ring-btn:nth-child(2) { transition-delay: 25ms; }
+.ruruka-mascot.is-ring-open .ruruka-mascot-ring-btn:nth-child(3) { transition-delay: 50ms; }
+.ruruka-mascot.is-ring-open .ruruka-mascot-ring-btn:nth-child(4) { transition-delay: 75ms; }
+
+@keyframes ruruka-mascot-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+  50% { transform: translate3d(0, -3px, 0) scale(1.015, 0.99); }
+}
+
+@keyframes ruruka-mascot-pat {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
+  25%  { transform: translate3d(0, 4px, 0) scale(1.14, 0.86); }
+  55%  { transform: translate3d(0, -8px, 0) scale(0.92, 1.10); }
+  80%  { transform: translate3d(0, 1px, 0) scale(1.04, 0.96); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+
+@keyframes ruruka-mascot-celebrate {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+  22% { transform: translate3d(0, -12px, 0) rotate(-4deg) scale(1.04, 1.06); }
+  48% { transform: translate3d(0, 0, 0) scale(1.08, 0.92); }
+  72% { transform: translate3d(0, -6px, 0) rotate(3deg) scale(1.02, 1.03); }
+}
+
+@keyframes ruruka-mascot-land {
+  0%   { transform: translate3d(0, -6px, 0) scale(0.95, 1.06); }
+  45%  { transform: translate3d(0, 3px, 0) scale(1.12, 0.88); }
+  75%  { transform: translate3d(0, -2px, 0) scale(0.97, 1.03); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+
+@keyframes ruruka-mascot-ring-spin {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to   { transform: rotateX(68deg) rotateZ(360deg); }
+}
+
+@keyframes ruruka-mascot-bell-sway {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(14deg) scale(1.06); }
+  55% { transform: rotate(-12deg) scale(1.06); }
+  80% { transform: rotate(6deg) scale(1.02); }
+}
+
+@keyframes ruruka-mascot-transform-burst {
+  0%   { opacity: 0.95; transform: scale(0.32) rotate(0deg); }
+  60%  { opacity: 0.82; transform: scale(1.12) rotate(90deg); }
+  100% { opacity: 0; transform: scale(1.42) rotate(145deg); }
+}
+
+@keyframes ruruka-mascot-spark-fly {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0px), var(--dy, -40px), 0) scale(1.05) rotate(var(--dr, 120deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruruka-mascot-stage,
+  .ruruka-mascot-aura::before,
+  .ruruka-mascot-bell,
+  .ruruka-mascot-burst,
+  .ruruka-mascot-spark {
+    animation: none !important;
+    transition: none !important;
+  }
+}

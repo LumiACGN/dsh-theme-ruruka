@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 (2026-12-30)
+
+- **新增可选「Q 版森亚露露卡看板娘」（Phase A · 白金奥秘天使完整版）**：
+  - 全新精绘 4 态透明底 Q 版立绘（`idle` 待机吃草莓薰衣草双球雪糕 / `casting` 举郁金香魔杖 / `happy` 星眼微甜庆祝 / `drag` 鼓脸拎起护雪糕），纯 `#00FF00` 绿幕色键精抠、脚底基线对齐、`0` 残绿像素，4 张 `280×280` RGBA WebP 合计仅 `91.4 KB`（附可复用切分脚本 `scripts/extract-mascot-sheet.py`）。
+  - **默认入口形态保持经典胶囊（`launcherMode: "capsule"`）**：更新后保持原有体验不变，可在设置抽屉「入口形态」中手动切换为「Q 版看板娘」；开启专注阅读或还原官方默认模式时自动安全回退为经典胶囊。
+  - **全套轻盈交互与物理手感**：单击摸头（果冻 Q 弹 Squash & Stretch + 纯代码四芒星/樱花瓣/迷你雪糕微粒 + 原作冷萌 × 冰淇淋短台词）、5 连戳隐藏彩蛋、悬停 4 钮弧形快捷环（`✦` 变身/星光绽放、`⚙` 设置、`☾` 速切刊号、`✧` 专注模式，近边缘自动镜像防裁切）、右键/双击秒开设置、指针拖拽摆锤倾角 + 坐标记忆 + 拖至右缘触发「怪盗暗中观察」Peek 贴边偷看。
+  - **实时状态联动与原作魔法关键词**：直接复用全站会话聚合状态驱动脚下旋转六芒星魔阵（`casting`）、头顶摇曳星铃（`awaiting`）与完成庆祝（`done`）；扩充原作关键词（`奥秘/暗影/秘密/真相/推理/冰淇淋/雪糕`）触发原地星环旋转演出。
+  - **双形态热插拔架构已就绪**：预留 `assets/mascot/shadow-*.webp` 与 `mascotHasShadow` 检测，后续 Phase B 补齐黑紫「奥秘·暗影天使」4 态后无需改代码即可解锁「作战自动变身（闲置白金 / 运行与待确认暗影 / 结束 4s 复原） / 手动变身」完整双形态。
+  - **零侵入与防回归**：独立模块 `src/client/mascot.js` 与 `theme/styles/mascot.css`（`.ruruka-mascot*` 命名空间），既有 `base.css`、`hud-chrome.css`、`boot.css`、`backdrop.js`、`particles.js`、`boot-intro.js`、`theme-engine.js`、`composer-modes.js` 一行未动；`scripts/verify-plugin.mjs` 在 Cordis 4.3 严格代理下完成全套看板娘与零泄漏校验。
+
 ## 0.6.4 (2026-12-30)
 
 - **紧急修复 `v0.6.3` 在 Cordis 4.3 严格代理下的启动崩溃**：`v0.6.3` 直接读取父级 `ctx.workspaces` 触发 `cannot get property "workspaces" without inject`，导致 `createDomChrome()` 中断、背景画布与特效未能挂载。现改为严格通过 `ctx.inject(['workspaces', 'sessions', 'uiSession', 'uiSession:sessionStatus'], ...)` 子纤维与 `subCtx.effect(...)` 可选订阅，并将调用移至 `reconcile()` 完成之后，杜绝任何未声明服务访问影响主主题渲染。

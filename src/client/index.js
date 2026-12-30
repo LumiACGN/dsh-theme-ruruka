@@ -12,6 +12,7 @@ import { createParticles } from './particles.js'
 import { createBootIntro } from './boot-intro.js'
 import { createAudioSfx } from './audio-sfx.js'
 import { createComposerModes } from './composer-modes.js'
+import { createMascot } from './mascot.js'
 import { createDomChrome } from './dom-chrome.js'
 import { createSettingsPanel } from './settings-panel.js'
 
@@ -48,7 +49,8 @@ export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, 
       const backdrop = createBackdrop({ assets, prefs })
       const particles = createParticles({ prefs })
       const composerModes = createComposerModes({ prefs })
-      const domChrome = createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, sfx })
+      const mascot = createMascot({ assets, prefs, settingsPanel, sfx })
+      const domChrome = createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, mascot, sfx })
 
       const offTheme = typeof ctx.on === 'function'
         ? ctx.on('theme/change', (snapshot) => {
@@ -64,7 +66,7 @@ export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, 
         })
         : () => {}
 
-      skin = { skinStyle, themeEngine, backdrop, particles, composerModes, domChrome, offTheme }
+      skin = { skinStyle, themeEngine, backdrop, particles, composerModes, mascot, domChrome, offTheme }
     }
 
     function unmountSkin() {
@@ -74,6 +76,7 @@ export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, 
       if (typeof s.offTheme === 'function') s.offTheme()
       bootIntro.dispose()
       s.domChrome.dispose()
+      s.mascot.dispose()
       s.composerModes.dispose()
       s.particles.dispose()
       s.backdrop.dispose()
@@ -107,6 +110,7 @@ export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, 
         skin.backdrop.sync()
         skin.composerModes.sync()
         skin.particles.sync()
+        skin.mascot.sync()
         skin.domChrome.refresh()
       }
       settingsPanel.syncInPlace()
@@ -122,6 +126,7 @@ export function createRurukaPlugin({ skinCssText, uiCssText, palettes, presets, 
 
     if (prefs.getSnapshot().preset !== 'native') {
       mountSkin()
+      settingsPanel.syncInPlace()
       bootIntro.play({ force: false })
     } else {
       prefs.runtime.edition = 'native'

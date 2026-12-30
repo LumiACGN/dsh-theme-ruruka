@@ -36,7 +36,7 @@ const WORKSPACE_FLAGS = [
   'data-ruruka-book-flip',
 ]
 
-export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, sfx }) {
+export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, mascot, sfx }) {
   let disposed = false
   let pendingTimer = 0
   let prevBusy = false
@@ -502,6 +502,15 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
 
     // Tag workspace & session tree items for editorial chapter styling
     const groupStates = computeWorkspaceGroupStates()
+    let globalState = ''
+    for (const st of groupStates.values()) {
+      if (rankGroupState(st) > rankGroupState(globalState)) globalState = st
+    }
+    if (!globalState) globalState = prefs.runtime.busy ? 'casting' : 'idle'
+    if (prefs.runtime.globalSessionState !== globalState) {
+      prefs.runtime.globalSessionState = globalState
+      mascot?.syncStatus?.(globalState)
+    }
     const rows = sidebarBox.querySelectorAll?.('[role="tree"] [role="treeitem"]') || []
     for (const row of rows) {
       const isGroup = row.hasAttribute?.('aria-expanded')
@@ -704,6 +713,13 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     if (document.documentElement) document.documentElement.dataset.rurukaBusy = busy ? '1' : '0'
 
     syncSidebarDecoration(sidebarBox)
+    if (!sidebarBox) {
+      const fallbackState = prefs.runtime.busy ? 'casting' : 'idle'
+      if (prefs.runtime.globalSessionState !== fallbackState) {
+        prefs.runtime.globalSessionState = fallbackState
+        mascot?.syncStatus?.(fallbackState)
+      }
+    }
     syncHideNativeAmbient(centerCol, isHero)
     syncComposerOrnaments()
     syncHeaderOrnaments()
@@ -726,7 +742,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     pendingTimer = window.setTimeout(reconcile, 40)
   }
 
-  const MAGIC_KW_RE = /变身|奇迹|魔法|露露卡|星愿|许愿|ruruka|magic|miracle|transform/i
+  const MAGIC_KW_RE = /变身|奇迹|魔法|露露卡|星愿|许愿|奥秘|暗影|秘密|真相|推理|冰淇淋|雪糕|ruruka|arcana|magic|miracle|transform/i
 
   function checkMagicKeywordAndCast(sourceEl) {
     if (disposed) return
@@ -739,6 +755,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     if (text && MAGIC_KW_RE.test(text)) {
       particles?.triggerMagicCast?.()
       backdrop?.triggerAurora?.()
+      mascot?.triggerKeywordBurst?.()
     }
   }
 

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 
-const SKIN_CSS_ORDER = ['base.css', 'hud-chrome.css', 'boot.css']
+const SKIN_CSS_ORDER = ['base.css', 'hud-chrome.css', 'boot.css', 'mascot.css']
 const UI_CSS_ORDER = ['settings.css']
 
 const JS_ORDER = [
@@ -22,6 +22,7 @@ const JS_ORDER = [
   'boot-intro.js',
   'audio-sfx.js',
   'composer-modes.js',
+  'mascot.js',
   'dom-chrome.js',
   'settings-panel.js',
   'index.js',
@@ -37,6 +38,16 @@ const ASSET_MAP = {
   avatar: 'assets/images/ruruka-avatar.webp',
   bubbleChibi: 'assets/images/ruruka-bubble-chibi.webp',
   centerStandee: 'assets/images/ruruka-center-standee.webp',
+  mascotPlatinumIdle: 'assets/mascot/platinum-idle.webp',
+  mascotPlatinumCasting: 'assets/mascot/platinum-casting.webp',
+  mascotPlatinumHappy: 'assets/mascot/platinum-happy.webp',
+  mascotPlatinumDrag: 'assets/mascot/platinum-drag.webp',
+}
+const OPTIONAL_ASSET_MAP = {
+  mascotShadowIdle: 'assets/mascot/shadow-idle.webp',
+  mascotShadowCasting: 'assets/mascot/shadow-casting.webp',
+  mascotShadowHappy: 'assets/mascot/shadow-happy.webp',
+  mascotShadowDrag: 'assets/mascot/shadow-drag.webp',
 }
 for (const ed of ['duotone', 'manuscript', 'gothic']) {
   for (const art of PANEL_ART_KEYS) {
@@ -86,6 +97,16 @@ function main() {
 
   const assets = {}
   for (const [k, rel] of Object.entries(ASSET_MAP)) assets[k] = readDataUri(rel)
+  for (const [k, rel] of Object.entries(OPTIONAL_ASSET_MAP)) {
+    const full = path.join(ROOT, rel)
+    if (fs.existsSync(full)) assets[k] = readDataUri(rel)
+  }
+  assets.mascotHasShadow = Boolean(
+    assets.mascotShadowIdle
+    && assets.mascotShadowCasting
+    && assets.mascotShadowHappy
+    && assets.mascotShadowDrag,
+  )
 
   const skinCssText = SKIN_CSS_ORDER.map((f) => `/* --- ${f} --- */\n` + fs.readFileSync(path.join(ROOT, 'theme/styles', f), 'utf8')).join('\n\n')
   const uiCssText = UI_CSS_ORDER.map((f) => `/* --- ${f} --- */\n` + fs.readFileSync(path.join(ROOT, 'theme/styles', f), 'utf8')).join('\n\n')

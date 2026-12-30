@@ -9,6 +9,9 @@ const LEGACY_KEY = 'dsh-theme-ruruka:prefs:v3'
 const VALID_PRESETS = new Set(['dual', 'manuscript', 'gothic', 'duotone', 'native'])
 const VALID_SCENES = new Set(['mix', 'nap', 'starlight', 'daily', 'pink', 'icecream', 'blush', 'carousel', 'loreve'])
 const VALID_COMPOSER_MODES = new Set(['persistent', 'capsule', 'scroll'])
+const VALID_LAUNCHER_MODES = new Set(['capsule', 'mascot'])
+const VALID_TRANSFORM_MODES = new Set(['auto', 'manual', 'platinum', 'shadow'])
+const VALID_MASCOT_FORMS = new Set(['platinum', 'shadow'])
 const BOOL_KEYS = ['panelsEnabled', 'sidebarOrnament', 'particlesEnabled', 'bootEnabled', 'sfxEnabled', 'focusMode']
 
 export function createPrefsStore(presetsConfig) {
@@ -22,6 +25,7 @@ export function createPrefsStore(presetsConfig) {
     panelPage: false,            // true on Plugins / Automations / non-chat panel pages
     subTab: false,               // true on Trajectory / Stats conversation subtabs
     busy: false,
+    globalSessionState: 'idle',  // 'idle' | 'casting' | 'awaiting' | 'done' | 'error'
     narrow: false,
     flanksCrowded: false,
     sidebarSize: 'wide',         // 'wide' | 'narrow' | 'rail'
@@ -36,6 +40,9 @@ export function createPrefsStore(presetsConfig) {
     else if (VALID_PRESETS.has(raw.preset)) out.preset = raw.preset
     if (VALID_SCENES.has(raw.scene)) out.scene = raw.scene
     if (VALID_COMPOSER_MODES.has(raw.composerMode)) out.composerMode = raw.composerMode
+    if (VALID_LAUNCHER_MODES.has(raw.launcherMode)) out.launcherMode = raw.launcherMode
+    if (VALID_TRANSFORM_MODES.has(raw.mascotTransformMode)) out.mascotTransformMode = raw.mascotTransformMode
+    if (VALID_MASCOT_FORMS.has(raw.mascotForm)) out.mascotForm = raw.mascotForm
     for (const k of BOOL_KEYS) {
       if (typeof raw[k] === 'boolean') out[k] = raw[k]
     }
