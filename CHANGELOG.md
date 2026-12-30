@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.4 (2026-12-30)
+
+- **紧急修复 `v0.6.3` 在 Cordis 4.3 严格代理下的启动崩溃**：`v0.6.3` 直接读取父级 `ctx.workspaces` 触发 `cannot get property "workspaces" without inject`，导致 `createDomChrome()` 中断、背景画布与特效未能挂载。现改为严格通过 `ctx.inject(['workspaces', 'sessions', 'uiSession', 'uiSession:sessionStatus'], ...)` 子纤维与 `subCtx.effect(...)` 可选订阅，并将调用移至 `reconcile()` 完成之后，杜绝任何未声明服务访问影响主主题渲染。
+- **恢复最小化 `dsh.client.inject`**：还原 `package.json` 的 `dsh.client.inject` 为 `["@deepseek-ai/dsh-client-ui-theme", "@deepseek-ai/dsh-client-ui-layout"]`，与 `v0.6.2` 阶段一加载时序完全一致。
+- **增强防回归测试**：`scripts/verify-plugin.mjs` 将 `mockCtx` 升级为模拟 Cordis 4.3 严格代理（访问未 `inject` 的属性立即抛错），确保后续版本不再复发此类崩溃。
+
 ## 0.6.3 (2026-12-30)
 
 - **工作区折叠态实时状态共鸣（「封印魔导书共鸣」方案 A）**：可选订阅 DSH 官方 `workspaces.list`、`sessions.list` 与 `uiSession.sessionStatus` 状态源（低版本或缺失服务时自动安全降级，不影响插件启动），实时聚合折叠工作区下所有未归档对话（含后台子智能体）状态，按优先级 `等待回答/审批 > 运行中 > 异常 > 已完成未读` 驱动左侧合上魔导书共鸣动画与右侧单枚迷你徽章：

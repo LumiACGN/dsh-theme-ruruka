@@ -117,11 +117,11 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.6.3')
-  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-api-workspace-controller'), 'dsh.client.inject must include dsh-api-workspace-controller')
-  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-api-session-controller'), 'dsh.client.inject must include dsh-api-session-controller')
-  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-session'), 'dsh.client.inject must include dsh-client-ui-session')
-  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-session-status'), 'dsh.client.inject must include dsh-client-ui-session-status')
+  assert.equal(pkg.version, '0.6.4')
+  assert.deepEqual(pkg.dsh?.client?.inject, [
+    '@deepseek-ai/dsh-client-ui-theme',
+    '@deepseek-ai/dsh-client-ui-layout',
+  ], 'dsh.client.inject must remain minimal stage-one theme + layout')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -255,7 +255,7 @@ async function run() {
   assert.deepEqual(Array.from(loadedModule.exports.inject), ['theme', 'layout'])
 
   let disposeEffect = null
-  const mockCtx = {
+  const mockServices = {
     theme: {
       getTheme: () => ({ active: { id: scheme, colorScheme: scheme } }),
       overrideTokens: (src, tokens) => {
@@ -289,12 +289,47 @@ async function run() {
         subscribe: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn) },
       },
     },
-    on: (ev, fn) => {
-      if (ev === 'theme/change') { themeListeners.add(fn); return () => themeListeners.delete(fn) }
-      return () => {}
-    },
-    effect: (fn) => { disposeEffect = fn() },
   }
+  const makeStrictCtx = (allowed, effectRunner) => {
+    const allowedSet = new Set(allowed)
+    const base = {
+      on: (ev, fn) => {
+        if (ev === 'theme/change') { themeListeners.add(fn); return () => themeListeners.delete(fn) }
+        return () => {}
+      },
+      effect: effectRunner,
+      get: (name) => (name === 'uiSession:sessionStatus' ? mockServices.uiSession.sessionStatus : mockServices[name]),
+      inject: (deps, callback) => {
+        const childDisposers = []
+        const childCtx = makeStrictCtx(deps, (fn) => {
+          const d = fn()
+          if (typeof d === 'function') childDisposers.push(d)
+          return d
+        })
+        const ret = callback(childCtx)
+        if (typeof ret === 'function') childDisposers.push(ret)
+        return {
+          dispose: () => {
+            while (childDisposers.length > 0) {
+              const d = childDisposers.pop()
+              if (typeof d === 'function') d()
+            }
+          },
+        }
+      },
+    }
+    return new Proxy(base, {
+      get(target, prop) {
+        if (typeof prop === 'symbol' || prop === 'then') return Reflect.get(target, prop)
+        if (Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.get(target, prop)
+        if (!allowedSet.has(prop)) {
+          throw new Error(`cannot get property "${String(prop)}" without inject`)
+        }
+        return mockServices[prop]
+      },
+    })
+  }
+  const mockCtx = makeStrictCtx(['theme', 'layout'], (fn) => { disposeEffect = fn() })
 
   loadedModule.exports.apply(mockCtx)
   assert.equal(htmlEl.dataset.rurukaEdition, 'duotone', 'Default dual light mode must activate 4K pastel duotone')
@@ -304,6 +339,7 @@ async function run() {
   console.log(`[PASS] Activated default duotone edition (${collectOwned(bodyEl).length} owned nodes)`)
 
   // Collapsed workspace live status resonance ("封印魔导书共鸣" Option A)
+  flushTimeouts()
   const notifyWsStatus = () => {
     statusListeners.forEach((fn) => fn())
     flushTimeouts()
@@ -433,7 +469,7 @@ async function run() {
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.6.3 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v0.6.4 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

@@ -396,11 +396,8 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       bound = false
     }
 
-    const bindStores = (src) => {
+    const bindResolved = (wsList, sesList, sesStatus) => {
       if (bound || disposed) return false
-      const wsList = src?.workspaces?.list
-      const sesList = src?.sessions?.list
-      const sesStatus = src?.uiSession?.sessionStatus
       if (typeof wsList?.getSnapshot !== 'function' || typeof sesList?.getSnapshot !== 'function') {
         return false
       }
@@ -416,17 +413,36 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       return true
     }
 
-    bindStores(ctx)
-    if (!bound && typeof ctx?.inject === 'function') {
+    const bindFromContext = (src) => {
       try {
+        return bindResolved(src?.workspaces?.list, src?.sessions?.list, src?.uiSession?.sessionStatus)
+      } catch {
+        return false
+      }
+    }
+
+    try {
+      if (typeof ctx?.inject === 'function') {
         fork = ctx.inject(['workspaces', 'sessions', 'uiSession', 'uiSession:sessionStatus'], (subCtx) => {
-          bindStores(subCtx)
-          return () => {
-            clearStops()
+          const start = () => {
+            if (!disposed) bindFromContext(subCtx)
+            return () => { clearStops() }
+          }
+          if (typeof subCtx?.effect === 'function') {
+            subCtx.effect(start, '@lumiacgn/dsh-theme-ruruka: workspace-status')
+          } else {
+            start()
           }
         })
-      } catch { /* optional services unavailable on this DSH build */ }
-    }
+      } else if (typeof ctx?.get === 'function') {
+        const ws = ctx.get('workspaces')
+        const ses = ctx.get('sessions')
+        const status = ctx.get('uiSession:sessionStatus')
+        bindResolved(ws?.list, ses?.list, status)
+      } else {
+        bindFromContext(ctx)
+      }
+    } catch { /* optional services unavailable on this DSH build */ }
 
     return () => {
       if (typeof fork?.dispose === 'function') {
@@ -767,8 +783,6 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     })
   }
 
-  unsubWorkspaceBridge = attachWorkspaceStatusBridge()
-
   if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(schedule)
 
   const observer = typeof MutationObserver !== 'undefined'
@@ -796,6 +810,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
   document.addEventListener('keydown', onKeyDown, { capture: true, passive: true })
   reconcile()
+  unsubWorkspaceBridge = attachWorkspaceStatusBridge()
 
   function dispose() {
     if (disposed) return
