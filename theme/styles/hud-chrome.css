@@ -668,6 +668,142 @@ html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] nav[class*="panelLis
   100% { transform: translateY(-50%) scale(0.45) rotate(-16deg); opacity: 0; }
 }
 
+/* Sealed Grimoire Resonance: collapsed workspace live status indicator (Option A) */
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state]:not(:hover):not(:focus-within) [class*="projectText"],
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state]:not(:hover):not(:focus-within)[data-demo-group] > span:last-of-type {
+  padding-right: 24px;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state]:not([data-ruruka-book-flip])::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state]:not([data-ruruka-book-flip]):is(:hover, :focus-within)::after {
+  opacity: 0 !important;
+}
+
+/* Casting (running): amethyst-gold charging levitation + spinning hexagram badge */
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="casting"] {
+  background: linear-gradient(90deg, rgba(142, 99, 212, 0.14) 0%, rgba(230, 118, 168, 0.09) 60%, transparent 100%);
+  box-shadow: inset 2.5px 0 0 var(--rk-accent-2);
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="casting"]:not([data-ruruka-book-flip]):not(:hover)::before {
+  animation: ruruka-grimoire-casting 2.2s ease-in-out infinite;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="casting"]:not([data-ruruka-book-flip])::after {
+  background-image: var(--rk-icon-magic-circle);
+  filter: drop-shadow(0 0 4px rgba(155, 100, 230, 0.58));
+  animation: ruruka-slot-spin 2.8s linear infinite;
+}
+
+/* Awaiting (question / approval / plan review): gentle summoning nudge + swaying star-bell */
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="awaiting"] {
+  background: linear-gradient(90deg, rgba(212, 164, 86, 0.18) 0%, rgba(230, 118, 168, 0.12) 65%, transparent 100%);
+  box-shadow: inset 2.5px 0 0 var(--rk-gold);
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="awaiting"]:not([data-ruruka-book-flip]):not(:hover)::before {
+  animation: ruruka-grimoire-awaiting 2.1s ease-in-out infinite;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="awaiting"]:not([data-ruruka-book-flip])::after {
+  background-image: var(--rk-icon-spell-wait);
+  transform-origin: center 22%;
+  filter: drop-shadow(0 0 4px rgba(212, 164, 86, 0.62));
+  animation: ruruka-bell-sway 1.8s ease-in-out infinite;
+}
+
+/* Done (unread completion): mint-gold glowing pages + twinkling star crystal */
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="done"] {
+  background: linear-gradient(90deg, rgba(110, 212, 182, 0.14) 0%, rgba(230, 118, 168, 0.09) 60%, transparent 100%);
+  box-shadow: inset 2.5px 0 0 var(--rk-mint);
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="done"]:not([data-ruruka-book-flip]):not(:hover)::before {
+  animation: ruruka-grimoire-done 2.6s ease-in-out infinite;
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="done"]:not([data-ruruka-book-flip])::after {
+  background-image: var(--rk-icon-spell-done);
+  filter: drop-shadow(0 0 4px rgba(110, 212, 182, 0.60));
+  animation: ruruka-spell-twinkle 2.2s ease-in-out infinite;
+}
+
+/* Error (failed completion): ruby seal glow + ruby crystal emblem */
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="error"] {
+  background: linear-gradient(90deg, rgba(200, 62, 128, 0.15) 0%, transparent 65%);
+  box-shadow: inset 2.5px 0 0 var(--rk-accent);
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="error"]:not([data-ruruka-book-flip]):not(:hover)::before {
+  filter: drop-shadow(0 0 5px rgba(200, 62, 128, 0.72));
+}
+
+[data-ruruka-sidebar] [data-ruruka-workspace-row][aria-expanded="false"][data-ruruka-group-state="error"]:not([data-ruruka-book-flip])::after {
+  width: 16px;
+  height: 16px;
+  background-image: var(--rk-icon-spell-err);
+  filter: drop-shadow(0 0 4px rgba(200, 62, 128, 0.54));
+}
+
+html[data-ruruka-sidebar-size="rail"] [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-group-state]::after {
+  display: none !important;
+}
+
+@keyframes ruruka-grimoire-casting {
+  0%, 100% {
+    transform: translateY(-50%) scale(1);
+    filter: drop-shadow(0 0 3px rgba(142, 99, 212, 0.48)) drop-shadow(0 0 1px rgba(212, 164, 86, 0.25));
+  }
+  50% {
+    transform: translateY(-56%) scale(1.07);
+    filter: drop-shadow(0 0 7px rgba(155, 100, 230, 0.85)) drop-shadow(0 0 5px rgba(212, 164, 86, 0.58));
+  }
+}
+
+@keyframes ruruka-grimoire-awaiting {
+  0%, 58%, 100% {
+    transform: translateY(-50%) rotate(0deg);
+    filter: drop-shadow(0 0 4px rgba(212, 164, 86, 0.48));
+  }
+  68% {
+    transform: translateY(-52%) rotate(-9deg) scale(1.06);
+    filter: drop-shadow(0 0 8px rgba(212, 164, 86, 0.88)) drop-shadow(0 0 4px rgba(230, 118, 168, 0.56));
+  }
+  78% {
+    transform: translateY(-52%) rotate(8deg) scale(1.06);
+    filter: drop-shadow(0 0 8px rgba(212, 164, 86, 0.88)) drop-shadow(0 0 4px rgba(230, 118, 168, 0.56));
+  }
+  88% {
+    transform: translateY(-50%) rotate(-4deg);
+    filter: drop-shadow(0 0 5px rgba(212, 164, 86, 0.62));
+  }
+}
+
+@keyframes ruruka-grimoire-done {
+  0%, 100% {
+    transform: translateY(-50%) scale(1);
+    filter: drop-shadow(0 0 3px rgba(110, 212, 182, 0.42));
+  }
+  50% {
+    transform: translateY(-50%) scale(1.05);
+    filter: drop-shadow(0 0 7px rgba(110, 212, 182, 0.78)) drop-shadow(0 0 4px rgba(212, 164, 86, 0.56));
+  }
+}
+
 /* Bottom user footer bar — cohesive pastel pill card & rose-gold avatar halo */
 [data-ruruka-sidebar] [class*="footArea"] {
   border-top: 1px dashed var(--rk-border-soft);
@@ -1863,6 +1999,8 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="cardEn
   .ruruka-sb-watermark,
   [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip]::before,
   [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-book-flip]::after,
+  [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-group-state]::before,
+  [data-ruruka-sidebar] [data-ruruka-workspace-row][data-ruruka-group-state]::after,
   [data-conversation-content] [data-chat-flow-kind],
   [data-conversation-content] details[open] > :not(summary),
   [data-ruruka-sidebar] [data-ruruka-session-row][data-ruruka-row-state]::before,

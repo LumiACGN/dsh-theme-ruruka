@@ -29,6 +29,7 @@ const WORKSPACE_FLAGS = [
   'data-ruruka-session-row',
   'data-ruruka-session-active',
   'data-ruruka-row-state',
+  'data-ruruka-group-state',
   'data-ruruka-tooltip-carrier',
   'data-ruruka-dialog-carrier',
   'data-ruruka-hide-ambient',
@@ -42,6 +43,8 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   let lastStickerKey = ''
   let lastFlanksCrowded = false
   let unsubPanel = null
+  let workspaceServices = null
+  let unsubWorkspaceBridge = null
 
   const marks = new Map()
   const ownedNodes = new Set()
@@ -296,6 +299,144 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     return ''
   }
 
+  function rankGroupState(st) {
+    switch (st) {
+      case 'awaiting': return 4
+      case 'casting': return 3
+      case 'error': return 2
+      case 'done': return 1
+      default: return 0
+    }
+  }
+
+  function computeWorkspaceGroupStates() {
+    const out = new Map()
+    if (!workspaceServices) return out
+    try {
+      const wsSnap = workspaceServices.wsList?.getSnapshot?.()
+      const sesSnap = workspaceServices.sesList?.getSnapshot?.()
+      if (!wsSnap || !sesSnap) return out
+      const statusMap = workspaceServices.sesStatus?.getSnapshot?.()
+      const archived = new Set(wsSnap.archivedSessionIds || [])
+      const byId = sesSnap.byId || {}
+      const projections = sesSnap.projectionsBySession || {}
+      const ids = sesSnap.ids || []
+
+      let currentId = ''
+      for (const s of Object.values(byId)) {
+        if (s && (s.retainedBy?.mainView ?? 0) > 0) {
+          currentId = s.id || ''
+          break
+        }
+      }
+
+      const stateForSession = (id) => {
+        const summary = byId[id]
+        if (!summary) return ''
+        if (archived.has(id) && id !== currentId) return ''
+        const st = typeof statusMap?.get === 'function' ? statusMap.get(id) : undefined
+        const pk = st?.pendingInteraction?.kind
+        if (pk === 'approval' || pk === 'plan-review' || pk === 'question') return 'awaiting'
+        let running = (st?.running ?? summary.running) === true
+        if (!running) {
+          const children = projections[id]?.values?.subagentCatalog
+          if (Array.isArray(children)) {
+            for (const ch of children) {
+              if (!ch) continue
+              const childRun = (typeof statusMap?.get === 'function' ? statusMap.get(ch.id)?.running : undefined) ?? byId[ch.id]?.running
+              if (childRun === true) {
+                running = true
+                break
+              }
+            }
+          }
+        }
+        if (running) return 'casting'
+        if (st?.completionUnread === true) return st?.completionFailed === true ? 'error' : 'done'
+        return ''
+      }
+
+      const pickBest = (current, next) => (rankGroupState(next) > rankGroupState(current) ? next : current)
+      const accounted = new Set()
+
+      for (const ws of (wsSnap.items || [])) {
+        if (!ws) continue
+        let best = ''
+        for (const id of (ws.sessionIds || [])) {
+          if (!byId[id]) continue
+          accounted.add(id)
+          best = pickBest(best, stateForSession(id))
+          if (best === 'awaiting') break
+        }
+        if (best) out.set(`workspace:${ws.workspaceId}`, best)
+      }
+
+      let strayBest = ''
+      for (const id of ids) {
+        if (!byId[id] || accounted.has(id)) continue
+        strayBest = pickBest(strayBest, stateForSession(id))
+        if (strayBest === 'awaiting') break
+      }
+      if (strayBest) out.set('workspace:', strayBest)
+    } catch { /* ignore unexpected DSH store schema changes */ }
+    return out
+  }
+
+  function attachWorkspaceStatusBridge() {
+    let stops = []
+    let fork = null
+    let bound = false
+
+    const clearStops = () => {
+      for (const stop of stops) {
+        try { if (typeof stop === 'function') stop() } catch { /* ignore */ }
+      }
+      stops = []
+      workspaceServices = null
+      bound = false
+    }
+
+    const bindStores = (src) => {
+      if (bound || disposed) return false
+      const wsList = src?.workspaces?.list
+      const sesList = src?.sessions?.list
+      const sesStatus = src?.uiSession?.sessionStatus
+      if (typeof wsList?.getSnapshot !== 'function' || typeof sesList?.getSnapshot !== 'function') {
+        return false
+      }
+      workspaceServices = { wsList, sesList, sesStatus }
+      bound = true
+      const onChange = () => {
+        if (!disposed) schedule()
+      }
+      if (typeof wsList.subscribe === 'function') stops.push(wsList.subscribe(onChange))
+      if (typeof sesList.subscribe === 'function') stops.push(sesList.subscribe(onChange))
+      if (typeof sesStatus?.subscribe === 'function') stops.push(sesStatus.subscribe(onChange))
+      schedule()
+      return true
+    }
+
+    bindStores(ctx)
+    if (!bound && typeof ctx?.inject === 'function') {
+      try {
+        fork = ctx.inject(['workspaces', 'sessions', 'uiSession', 'uiSession:sessionStatus'], (subCtx) => {
+          bindStores(subCtx)
+          return () => {
+            clearStops()
+          }
+        })
+      } catch { /* optional services unavailable on this DSH build */ }
+    }
+
+    return () => {
+      if (typeof fork?.dispose === 'function') {
+        try { fork.dispose() } catch { /* ignore */ }
+      }
+      fork = null
+      clearStops()
+    }
+  }
+
   function syncSidebarDecoration(sidebarBox) {
     if (!sidebarBox) return
     // Mount directly onto the real box-owning sidebarBox (NEVER a display:contents child!)
@@ -344,6 +485,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
 
     // Tag workspace & session tree items for editorial chapter styling
+    const groupStates = computeWorkspaceGroupStates()
     const rows = sidebarBox.querySelectorAll?.('[role="tree"] [role="treeitem"]') || []
     for (const row of rows) {
       const isGroup = row.hasAttribute?.('aria-expanded')
@@ -371,6 +513,18 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
           }, dir === 'open' ? 480 : 360)
           bookFlipTimers.set(row, tid)
         }
+        const rowKey = row.getAttribute?.('data-row-key') || ''
+        const groupState = expanded === 'false' && rowKey ? (groupStates.get(rowKey) || '') : ''
+        if (groupState) {
+          if (row.getAttribute?.('data-ruruka-group-state') !== groupState) {
+            row.setAttribute('data-ruruka-group-state', groupState)
+            taggedEls.add(row)
+          }
+        } else if (row.hasAttribute?.('data-ruruka-group-state')) {
+          row.removeAttribute('data-ruruka-group-state')
+        }
+      } else if (row.hasAttribute?.('data-ruruka-group-state')) {
+        row.removeAttribute('data-ruruka-group-state')
       }
       if (isSession) {
         const rowState = detectSessionRowState(row)
@@ -613,6 +767,8 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     })
   }
 
+  unsubWorkspaceBridge = attachWorkspaceStatusBridge()
+
   if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(schedule)
 
   const observer = typeof MutationObserver !== 'undefined'
@@ -645,6 +801,8 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     if (disposed) return
     disposed = true
     if (typeof unsubPanel === 'function') unsubPanel()
+    if (typeof unsubWorkspaceBridge === 'function') unsubWorkspaceBridge()
+    unsubWorkspaceBridge = null
     observer?.disconnect()
     resizeObserver?.disconnect()
     if (pendingTimer) window.clearTimeout(pendingTimer)

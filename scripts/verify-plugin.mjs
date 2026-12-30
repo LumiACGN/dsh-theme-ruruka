@@ -117,7 +117,11 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.6.2')
+  assert.equal(pkg.version, '0.6.3')
+  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-api-workspace-controller'), 'dsh.client.inject must include dsh-api-workspace-controller')
+  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-api-session-controller'), 'dsh.client.inject must include dsh-api-session-controller')
+  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-session'), 'dsh.client.inject must include dsh-client-ui-session')
+  assert.ok(pkg.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-session-status'), 'dsh.client.inject must include dsh-client-ui-session-status')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(pkg.engines?.dsh, '>=0.2.2-rc.1 <1.0.0')
 
@@ -148,9 +152,48 @@ async function run() {
   const themeLayers = new Map()
   const themeListeners = new Set()
   const panelListeners = new Set()
+  const wsListeners = new Set()
+  const sesListeners = new Set()
+  const statusListeners = new Set()
   let emissions = 0
   let scheme = 'light'
   let activePanelId = null
+
+  // Mock sidebar + collapsed workspace row for Sealed Grimoire Resonance checks
+  const mockSidebar = createMockElement('aside')
+  mockSidebar.className = 'sidebarCol_demo'
+  const mockWsRow = createMockElement('div')
+  mockWsRow.setAttribute('role', 'treeitem')
+  mockWsRow.setAttribute('aria-expanded', 'false')
+  mockWsRow.setAttribute('data-row-key', 'workspace:ws-1')
+  mockSidebar.querySelectorAll = (sel) => (sel.includes('treeitem') ? [mockWsRow] : [])
+
+  let mockWsSnap = {
+    items: [{ workspaceId: 'ws-1', sessionIds: ['s-1', 's-2', 's-arch'] }],
+    archivedSessionIds: ['s-arch'],
+  }
+  let mockSesSnap = {
+    ids: ['s-1', 's-2', 's-child', 's-arch'],
+    byId: {
+      's-1': { id: 's-1', running: false, retainedBy: {} },
+      's-2': { id: 's-2', running: false, retainedBy: {} },
+      's-child': { id: 's-child', running: false, retainedBy: {} },
+      's-arch': { id: 's-arch', running: true, retainedBy: {} },
+    },
+    projectionsBySession: {
+      's-1': { values: { subagentCatalog: [{ id: 's-child' }] } },
+    },
+  }
+  let mockStatusMap = new Map()
+  const pendingTimeouts = new Map()
+
+  function flushTimeouts() {
+    for (const [id, fn] of [...pendingTimeouts.entries()]) {
+      pendingTimeouts.delete(id)
+      activeTimers.delete(id)
+      fn()
+    }
+  }
 
   function applyMerged() {
     for (const layer of themeLayers.values()) {
@@ -178,7 +221,7 @@ async function run() {
     document: {
       documentElement: htmlEl, head: headEl, body: bodyEl, hidden: false, activeElement: null,
       createElement: createMockElement,
-      querySelector: () => null,
+      querySelector: (sel) => (sel.includes('sidebarCol') ? mockSidebar : null),
       querySelectorAll: () => [],
       addEventListener() {}, removeEventListener() {},
     },
@@ -193,8 +236,13 @@ async function run() {
     innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1,
     localStorage: sandbox.localStorage,
     matchMedia: () => ({ matches: false }),
-    setTimeout: () => { const id = tid++; activeTimers.add(id); return id },
-    clearTimeout: (id) => activeTimers.delete(id),
+    setTimeout: (fn) => {
+      const id = tid++
+      activeTimers.add(id)
+      if (typeof fn === 'function') pendingTimeouts.set(id, fn)
+      return id
+    },
+    clearTimeout: (id) => { activeTimers.delete(id); pendingTimeouts.delete(id) },
     requestAnimationFrame: () => { const id = rid++; activeRafs.add(id); return id },
     cancelAnimationFrame: (id) => activeRafs.delete(id),
     addEventListener() {}, removeEventListener() {}, dispatchEvent: () => true,
@@ -223,6 +271,24 @@ async function run() {
         subscribe: (fn) => { panelListeners.add(fn); return () => panelListeners.delete(fn) },
       },
     },
+    workspaces: {
+      list: {
+        getSnapshot: () => mockWsSnap,
+        subscribe: (fn) => { wsListeners.add(fn); return () => wsListeners.delete(fn) },
+      },
+    },
+    sessions: {
+      list: {
+        getSnapshot: () => mockSesSnap,
+        subscribe: (fn) => { sesListeners.add(fn); return () => sesListeners.delete(fn) },
+      },
+    },
+    uiSession: {
+      sessionStatus: {
+        getSnapshot: () => mockStatusMap,
+        subscribe: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn) },
+      },
+    },
     on: (ev, fn) => {
       if (ev === 'theme/change') { themeListeners.add(fn); return () => themeListeners.delete(fn) }
       return () => {}
@@ -236,6 +302,55 @@ async function run() {
   assert.equal(bodyEl.style.getPropertyValue('--dsw-alias-bg-base'), 'transparent')
   assert.equal(bodyEl.hasAttribute('data-ruruka-panel-page'), false)
   console.log(`[PASS] Activated default duotone edition (${collectOwned(bodyEl).length} owned nodes)`)
+
+  // Collapsed workspace live status resonance ("封印魔导书共鸣" Option A)
+  const notifyWsStatus = () => {
+    statusListeners.forEach((fn) => fn())
+    flushTimeouts()
+  }
+  // 0. Archived running session must be ignored
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), null, 'Archived running session must not trigger collapsed indicator')
+  // 1. Subagent running -> casting
+  mockSesSnap.byId['s-child'].running = true
+  sesListeners.forEach((fn) => fn())
+  flushTimeouts()
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), 'casting', 'Running subagent must set data-ruruka-group-state=casting')
+  // Direct running session -> casting
+  mockSesSnap.byId['s-child'].running = false
+  mockStatusMap = new Map([['s-1', { running: true }]])
+  notifyWsStatus()
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), 'casting', 'Running session must set data-ruruka-group-state=casting')
+  // 2. Pending question upgrades priority to awaiting
+  mockStatusMap = new Map([
+    ['s-1', { running: true }],
+    ['s-2', { pendingInteraction: { kind: 'question' } }],
+  ])
+  notifyWsStatus()
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), 'awaiting', 'Pending interaction must override casting')
+  // 3. Completed unread -> done; failed unread -> error
+  mockStatusMap = new Map([['s-1', { completionUnread: true, completionFailed: false }]])
+  notifyWsStatus()
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), 'done', 'Unread completion must set done')
+  mockStatusMap = new Map([
+    ['s-1', { completionUnread: true, completionFailed: false }],
+    ['s-2', { completionUnread: true, completionFailed: true }],
+  ])
+  notifyWsStatus()
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), 'error', 'Failed unread completion must override done')
+  // 4. Expanding clears collapsed-workspace state immediately
+  mockWsRow.setAttribute('aria-expanded', 'true')
+  wsListeners.forEach((fn) => fn())
+  flushTimeouts()
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), null, 'Expanded workspace must clear data-ruruka-group-state')
+  // Restore collapsed for teardown check
+  mockWsRow.setAttribute('aria-expanded', 'false')
+  wsListeners.forEach((fn) => fn())
+  flushTimeouts()
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), 'error')
+  assert.equal(wsListeners.size, 1)
+  assert.equal(sesListeners.size, 1)
+  assert.equal(statusListeners.size, 1)
+  console.log('[PASS] Collapsed workspace live status resonance (archived ignore, subagent, priority, expand clear)')
 
   // Official panel-page state toggling (Plugins / Automations reading sheet fix)
   activePanelId = 'plugins'
@@ -266,12 +381,19 @@ async function run() {
   assert.equal(headEl._children.some((n) => n.id === 'dsh-theme-ruruka-ui-style'), true, 'Switcher UI stylesheet must remain available in native mode')
   assert.equal(bodyEl.hasAttribute('data-dsh-ruruka'), false, 'Native mode must not tag body')
   assert.equal(panelListeners.size, 0, 'Native mode must not listen to panelInfo')
+  assert.equal(wsListeners.size, 0, 'Native mode must unsubscribe workspaces.list')
+  assert.equal(sesListeners.size, 0, 'Native mode must unsubscribe sessions.list')
+  assert.equal(statusListeners.size, 0, 'Native mode must unsubscribe uiSession.sessionStatus')
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), null, 'Native mode must remove data-ruruka-group-state')
   console.log('[PASS] Native official DSH restore mode verified (0 overrides, 0 skin CSS, 0 ornaments)')
 
   // Final spotless dispose from native mode
   disposeEffect()
   assert.equal(themeLayers.size, 0)
   assert.equal(panelListeners.size, 0)
+  assert.equal(wsListeners.size, 0)
+  assert.equal(sesListeners.size, 0)
+  assert.equal(statusListeners.size, 0)
   assert.equal(collectOwned(headEl).length, 0)
   assert.equal(collectOwned(bodyEl).length, 0)
   assert.equal(htmlEl.attributes.filter((a) => a.startsWith('data-ruruka-')).length, 0)
@@ -301,7 +423,7 @@ async function run() {
   assert.ok(!/(^|[,\s}])\[class\$=["']_root["']\]/.test(bundleCode), 'Must NOT introduce a global [class$="_root"] selector')
   assert.ok(!bundleCode.includes('[class*=\\"entry\\"]'), 'Must NOT use broad [class*="entry"] substring selector')
   assert.ok(!bundleCode.includes('[class*=\\"tabHost\\"]'), 'Must NOT use broad [class*="tabHost"] substring selector')
-  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait', '--rk-icon-grimoire-closed', '--rk-icon-grimoire-open', '--rk-icon-grimoire-burst', 'data-ruruka-book-flip', 'ruruka-grimoire-open', 'sidebar-backdrop', 'ruruka-sb-watermark', 'ruruka-sb-bow', '--rk-sheet-watermark', 'ruruka-boot-lace', 'ruruka-boot-bg-speedlines', 'data-sidebar-right-open', 'filterTabActive', '_recommendation', '_entry', '_tabHost', '[data-plugin-rows]']) {
+  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait', '--rk-icon-grimoire-closed', '--rk-icon-grimoire-open', '--rk-icon-grimoire-burst', 'data-ruruka-book-flip', 'ruruka-grimoire-open', 'data-ruruka-group-state', 'ruruka-grimoire-casting', 'ruruka-grimoire-awaiting', 'ruruka-grimoire-done', 'sidebar-backdrop', 'ruruka-sb-watermark', 'ruruka-sb-bow', '--rk-sheet-watermark', 'ruruka-boot-lace', 'ruruka-boot-bg-speedlines', 'data-sidebar-right-open', 'filterTabActive', '_recommendation', '_entry', '_tabHost', '[data-plugin-rows]']) {
     assert.ok(bundleCode.includes(token), `Bundle must include ${token}`)
   }
   for (const tf of ['tokens-duotone.json', 'tokens-manuscript.json', 'tokens-gothic.json']) {
@@ -311,7 +433,7 @@ async function run() {
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Single-instance 13-art embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.6.2 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v0.6.3 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })
