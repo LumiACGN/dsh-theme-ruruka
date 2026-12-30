@@ -185,18 +185,6 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
   }
 
-  function ensureTitlebarBadge() {
-    const tb = document.querySelector('[data-windows-titlebar]')
-    if (!tb || tb.querySelector('.ruruka-titlebar-badge')) return
-    const badge = document.createElement('span')
-    badge.className = 'ruruka-titlebar-badge'
-    badge.dataset.rurukaOwned = 'true'
-    badge.setAttribute('aria-hidden', 'true')
-    badge.innerHTML = `${SVG_DIAMOND_STAR}<span>MORIA RURUKA</span><i class="ruruka-tb-dot"></i>`
-    tb.append(badge)
-    ownedNodes.add(badge)
-  }
-
   /* ---- Official panel-page state (Plugins / Automations / non-chat pages) ---- */
   function readPanelPage() {
     try {
@@ -656,7 +644,6 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
 
     setMark('data-ruruka-pane', centerCol)
     setMark('data-ruruka-sidebar', sidebarBox)
-    ensureTitlebarBadge()
     applyPanelPage()
     applySubTab()
 

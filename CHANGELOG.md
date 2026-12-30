@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (2026-12-30)
+
+- **修复窗口底边多出的 `✦ MORIA RURUKA •` 白边假页脚**：DSH 桌面版将 `data-windows-titlebar` 属性挂载在 `<html>` 上而非顶栏节点，导致旧版 `ensureTitlebarBadge()` 把徽章直接插到了 `</body>` 之后（成为 `<html>` 子节点），且 `[data-windows-titlebar]` 样式误命中 `<html>`。现已精准移除 `ensureTitlebarBadge()` 及对应 `[data-windows-titlebar]` / `.ruruka-titlebar-badge` / `.ruruka-tb-dot` 样式，未影响任何现有界面与看板娘功能。
+- **防回归校验**：`scripts/verify-plugin.mjs` 模拟 `html[data-windows-titlebar]` 并断言插件绝不向 `<html>` 追加任何子节点、产物不包含 `ruruka-titlebar-badge`。
+
 ## 0.7.0 (2026-12-30)
 
 - **新增可选「Q 版森亚露露卡看板娘」（Phase A · 白金奥秘天使完整版）**：

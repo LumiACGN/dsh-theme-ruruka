@@ -9,46 +9,6 @@
  *   - Rich chat bubbles, header lace divider, tables, code blocks, folds
  * ========================================================================= */
 
-/* ---- Windows Titlebar ---- */
-[data-windows-titlebar] {
-  background: var(--rk-sidebar-bg) !important;
-  border-bottom: 1.5px solid var(--rk-border-soft);
-}
-
-.ruruka-titlebar-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 10px;
-  padding: 1px 10px;
-  border-radius: 4px;
-  font-family: var(--ruruka-font-display);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--rk-accent);
-  border: 1.2px solid var(--rk-border-soft);
-  background: var(--rk-card-bg);
-  box-shadow: 1.5px 1.5px 0 var(--rk-shadow-hard);
-  pointer-events: none;
-  user-select: none;
-  white-space: nowrap;
-}
-
-.ruruka-titlebar-badge svg {
-  width: 9px;
-  height: 9px;
-}
-
-.ruruka-tb-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--rk-gold);
-  border: 1px solid var(--rk-border);
-  display: inline-block;
-}
-
 /* =========================================================================
  * TOP CENTERCOL LACE TRIM (retracts cleanly on chat & panel pages)
  * ========================================================================= */
@@ -2014,11 +1974,5 @@ body[data-dsh-ruruka][data-ruruka-panel-page] [data-slot="main"] [class*="cardEn
   html[data-ruruka-busy="1"] [data-slot="conversation.header"] > header::after {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-@media (max-width: 900px) {
-  .ruruka-titlebar-badge {
-    display: none;
   }
 }

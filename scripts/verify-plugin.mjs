@@ -117,7 +117,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.7.0')
+  assert.equal(pkg.version, '0.7.1')
   assert.deepEqual(pkg.dsh?.client?.inject, [
     '@deepseek-ai/dsh-client-ui-theme',
     '@deepseek-ai/dsh-client-ui-layout',
@@ -141,6 +141,7 @@ async function run() {
   console.log('[PASS] Host entry (lib/index.js) clean ESM & DOM-free')
 
   const htmlEl = createMockElement('html')
+  htmlEl.setAttribute('data-windows-titlebar', '')
   const headEl = createMockElement('head')
   const bodyEl = createMockElement('body')
   const activeTimers = new Set()
@@ -221,7 +222,7 @@ async function run() {
     document: {
       documentElement: htmlEl, head: headEl, body: bodyEl, hidden: false, activeElement: null,
       createElement: createMockElement,
-      querySelector: (sel) => (sel.includes('sidebarCol') ? mockSidebar : null),
+      querySelector: (sel) => (sel.includes('data-windows-titlebar') ? htmlEl : (sel.includes('sidebarCol') ? mockSidebar : null)),
       querySelectorAll: () => [],
       addEventListener() {}, removeEventListener() {},
     },
@@ -488,6 +489,7 @@ async function run() {
   assert.equal(collectOwned(headEl).length, 0)
   assert.equal(collectOwned(bodyEl).length, 0)
   assert.equal(htmlEl.attributes.filter((a) => a.startsWith('data-ruruka-')).length, 0)
+  assert.equal(htmlEl._children.length, 0, 'Must NEVER append any child nodes directly onto <html>')
   assert.equal(bodyEl.hasAttribute('data-dsh-ruruka'), false)
   assert.equal(bodyEl.hasAttribute('data-ruruka-panel-page'), false)
   assert.equal(activeTimers.size, 0)
@@ -503,6 +505,7 @@ async function run() {
   }
   assert.ok(!bundleCode.includes('[data-conversation-content] [class*="_markdown"]'), 'Must NOT match generic _markdown file icon nodes')
   assert.ok(!bundleCode.includes('bottom-trim'), 'Redundant bottom-trim must be removed')
+  assert.ok(!bundleCode.includes('ruruka-titlebar-badge'), 'Must NOT inject ruruka-titlebar-badge onto html[data-windows-titlebar]')
   assert.ok(!bundleCode.includes('SVG_BOTTOM_WAND_CREST'), 'Unused SVG_BOTTOM_WAND_CREST must be removed')
   assert.ok(bundleCode.includes(`PLUGIN_VERSION = "${pkg.version}"`), 'PLUGIN_VERSION must match package.json')
   const chibiSample = fs.readFileSync(path.join(ROOT, 'assets/images/ruruka-bubble-chibi.webp')).toString('base64').slice(0, 64)
@@ -528,7 +531,7 @@ async function run() {
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Single-instance 13-art + 4-mascot embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.7.0 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v0.7.1 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })
