@@ -30,7 +30,6 @@ export function createPrefsStore(presetsConfig) {
     flanksCrowded: false,
     sidebarSize: 'wide',         // 'wide' | 'narrow' | 'rail'
     audioUnlocked: false,
-    fpsTier: 0,
   }
 
   function sanitize(raw) {

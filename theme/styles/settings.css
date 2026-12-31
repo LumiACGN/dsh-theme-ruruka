@@ -311,7 +311,7 @@ body[data-ds-dark-theme] .ruruka-settings-drawer.is-native {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
 }
 
 .ruruka-seg-btn:hover {

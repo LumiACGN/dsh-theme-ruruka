@@ -16,9 +16,16 @@ export function createParticles({ prefs }) {
   let lastTime = 0
   let width = 0
   let height = 0
+  let pixelWidth = 0
+  let pixelHeight = 0
+  let currentDpr = 0
+  let cachedRect = null
   let tier = 0
   let boost = 0
   const frameSamples = []
+  const SPRITE_SCALE = 2
+  let spriteTheme = ''
+  const spriteCache = new Map()
 
   const FAR_COUNT = 16
   const MID_COUNT = 28
@@ -224,14 +231,58 @@ export function createParticles({ prefs }) {
     }
   }
 
+  const canUseSprites = typeof ctx.drawImage === 'function' && typeof document.createElement === 'function'
+
+  function createOffscreenSprite(baseR, pad, drawFn) {
+    const span = Math.ceil((baseR + pad) * 2)
+    const off = document.createElement('canvas')
+    off.width = span * SPRITE_SCALE
+    off.height = span * SPRITE_SCALE
+    const sctx = off.getContext ? off.getContext('2d') : null
+    if (!sctx) return null
+    sctx.setTransform(SPRITE_SCALE, 0, 0, SPRITE_SCALE, span, span)
+    drawFn(sctx, baseR)
+    return { canvas: off, baseR, span }
+  }
+
+  function getSprite(key, baseR, pad, drawFn) {
+    const themeKey = isDark() ? 'dark' : 'light'
+    if (themeKey !== spriteTheme) {
+      spriteTheme = themeKey
+      spriteCache.clear()
+    }
+    let sp = spriteCache.get(key)
+    if (sp !== undefined) return sp
+    sp = createOffscreenSprite(baseR, pad, drawFn)
+    spriteCache.set(key, sp)
+    return sp
+  }
+
+  function drawCachedSprite(sp, targetR, alpha) {
+    const drawSpan = sp.span * (targetR / sp.baseR)
+    const half = drawSpan * 0.5
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
+    ctx.drawImage(sp.canvas, -half, -half, drawSpan, drawSpan)
+  }
+
   function resize() {
     const r = canvas.getBoundingClientRect?.()
-    width = (r && r.width > 0 ? r.width : (window.innerWidth || 1280))
-    height = (r && r.height > 0 ? r.height : (window.innerHeight || 720))
+    cachedRect = (r && r.width > 0 && r.height > 0) ? r : null
+    const nextW = cachedRect ? cachedRect.width : (window.innerWidth || 1280)
+    const nextH = cachedRect ? cachedRect.height : (window.innerHeight || 720)
     const dpr = Math.min(window.devicePixelRatio || 1, tier >= 1 ? 1.5 : 2)
-    canvas.width = Math.floor(width * dpr)
-    canvas.height = Math.floor(height * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const nextPxW = Math.floor(nextW * dpr)
+    const nextPxH = Math.floor(nextH * dpr)
+    width = nextW
+    height = nextH
+    if (nextPxW !== pixelWidth || nextPxH !== pixelHeight || dpr !== currentDpr) {
+      pixelWidth = nextPxW
+      pixelHeight = nextPxH
+      currentDpr = dpr
+      canvas.width = nextPxW
+      canvas.height = nextPxH
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
   }
 
   function edgeFade(y, isRising) {
@@ -247,146 +298,146 @@ export function createParticles({ prefs }) {
     return fadeIn * fadeOut
   }
 
-  function drawBokehOrb(x, y, r, rgb, alpha) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.8)
+  function drawBokehOrb(c, x, y, r, rgb, alpha) {
+    const grad = c.createRadialGradient(x, y, 0, x, y, r * 2.8)
     grad.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`)
     grad.addColorStop(0.45, `rgba(${rgb}, ${(alpha * 0.45).toFixed(3)})`)
     grad.addColorStop(1, `rgba(${rgb}, 0)`)
-    ctx.fillStyle = grad
-    ctx.beginPath()
-    ctx.arc(x, y, r * 2.8, 0, Math.PI * 2)
-    ctx.fill()
+    c.fillStyle = grad
+    c.beginPath()
+    c.arc(x, y, r * 2.8, 0, Math.PI * 2)
+    c.fill()
   }
 
-  function drawSakuraPetal(r, rgb, strokeRgb, alpha, soft = false) {
+  function drawSakuraPetal(c, r, rgb, strokeRgb, alpha, soft = false) {
     const layers = soft ? [1.38, 1.12, 0.88] : [1]
     for (const s of layers) {
       const a = soft ? alpha * (s > 1.2 ? 0.24 : s > 1 ? 0.36 : 0.48) : alpha
-      ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`
-      ctx.beginPath()
+      c.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`
+      c.beginPath()
       const rs = r * s
-      ctx.moveTo(0, rs * 0.92)
-      ctx.bezierCurveTo(-rs * 0.95, rs * 0.35, -rs * 0.92, -rs * 0.82, -rs * 0.2, -rs * 0.92)
-      ctx.lineTo(0, -rs * 0.62)
-      ctx.lineTo(rs * 0.2, -rs * 0.92)
-      ctx.bezierCurveTo(rs * 0.92, -rs * 0.82, rs * 0.95, rs * 0.35, 0, rs * 0.92)
-      ctx.closePath()
-      ctx.fill()
+      c.moveTo(0, rs * 0.92)
+      c.bezierCurveTo(-rs * 0.95, rs * 0.35, -rs * 0.92, -rs * 0.82, -rs * 0.2, -rs * 0.92)
+      c.lineTo(0, -rs * 0.62)
+      c.lineTo(rs * 0.2, -rs * 0.92)
+      c.bezierCurveTo(rs * 0.92, -rs * 0.82, rs * 0.95, rs * 0.35, 0, rs * 0.92)
+      c.closePath()
+      c.fill()
     }
     if (!soft) {
       if (!isDark()) {
-        ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * 0.45).toFixed(3)})`
-        ctx.lineWidth = 0.9
-        ctx.stroke()
+        c.strokeStyle = `rgba(${strokeRgb}, ${(alpha * 0.45).toFixed(3)})`
+        c.lineWidth = 0.9
+        c.stroke()
       }
-      ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * 0.46).toFixed(3)})`
-      ctx.lineWidth = 0.85
-      ctx.beginPath()
-      ctx.moveTo(0, r * 0.72)
-      ctx.quadraticCurveTo(0, 0, 0, -r * 0.46)
-      ctx.stroke()
+      c.strokeStyle = `rgba(${strokeRgb}, ${(alpha * 0.46).toFixed(3)})`
+      c.lineWidth = 0.85
+      c.beginPath()
+      c.moveTo(0, r * 0.72)
+      c.quadraticCurveTo(0, 0, 0, -r * 0.46)
+      c.stroke()
     }
   }
 
-  function drawAngelFeather(r, fillRgb, strokeRgb, alpha, soft = false) {
+  function drawAngelFeather(c, r, fillRgb, strokeRgb, alpha, soft = false) {
     const layers = soft ? [1.32, 1.06] : [1]
     for (const s of layers) {
       const a = soft ? alpha * (s > 1.15 ? 0.28 : 0.56) : alpha
       const rs = r * s
-      ctx.fillStyle = `rgba(${fillRgb}, ${a.toFixed(3)})`
-      ctx.beginPath()
-      ctx.moveTo(0, rs * 1.15)
-      ctx.bezierCurveTo(-rs * 0.52, rs * 0.55, -rs * 0.62, -rs * 0.32, -rs * 0.14, -rs * 1.05)
-      ctx.quadraticCurveTo(0, -rs * 1.26, rs * 0.18, -rs * 1.02)
-      ctx.bezierCurveTo(rs * 0.58, -rs * 0.38, rs * 0.48, rs * 0.28, rs * 0.22, rs * 0.56)
-      ctx.lineTo(rs * 0.34, rs * 0.62)
-      ctx.bezierCurveTo(rs * 0.24, rs * 0.88, rs * 0.12, rs * 1.04, 0, rs * 1.15)
-      ctx.closePath()
-      ctx.fill()
+      c.fillStyle = `rgba(${fillRgb}, ${a.toFixed(3)})`
+      c.beginPath()
+      c.moveTo(0, rs * 1.15)
+      c.bezierCurveTo(-rs * 0.52, rs * 0.55, -rs * 0.62, -rs * 0.32, -rs * 0.14, -rs * 1.05)
+      c.quadraticCurveTo(0, -rs * 1.26, rs * 0.18, -rs * 1.02)
+      c.bezierCurveTo(rs * 0.58, -rs * 0.38, rs * 0.48, rs * 0.28, rs * 0.22, rs * 0.56)
+      c.lineTo(rs * 0.34, rs * 0.62)
+      c.bezierCurveTo(rs * 0.24, rs * 0.88, rs * 0.12, rs * 1.04, 0, rs * 1.15)
+      c.closePath()
+      c.fill()
       if (!soft) {
-        ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (isDark() ? 0.46 : 0.68)).toFixed(3)})`
-        ctx.lineWidth = isDark() ? 1.0 : 1.15
-        ctx.lineJoin = 'round'
-        ctx.stroke()
+        c.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (isDark() ? 0.46 : 0.68)).toFixed(3)})`
+        c.lineWidth = isDark() ? 1.0 : 1.15
+        c.lineJoin = 'round'
+        c.stroke()
       }
     }
 
     // Slender central quill curve
-    ctx.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (soft ? 0.34 : (isDark() ? 0.52 : 0.66))).toFixed(3)})`
-    ctx.lineWidth = soft ? 1.0 : 0.9
-    ctx.beginPath()
-    ctx.moveTo(0, r * 1.32)
-    ctx.quadraticCurveTo(r * 0.08, 0, -r * 0.03, -r * 0.92)
-    ctx.stroke()
+    c.strokeStyle = `rgba(${strokeRgb}, ${(alpha * (soft ? 0.34 : (isDark() ? 0.52 : 0.66))).toFixed(3)})`
+    c.lineWidth = soft ? 1.0 : 0.9
+    c.beginPath()
+    c.moveTo(0, r * 1.32)
+    c.quadraticCurveTo(r * 0.08, 0, -r * 0.03, -r * 0.92)
+    c.stroke()
   }
 
-  function drawHeart(r, rgb, alpha) {
-    ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
-    ctx.beginPath()
-    ctx.moveTo(0, r * 0.72)
-    ctx.bezierCurveTo(-r * 1.15, -r * 0.10, -r * 0.85, -r * 1.08, 0, -r * 0.38)
-    ctx.bezierCurveTo(r * 0.85, -r * 1.08, r * 1.15, -r * 0.10, 0, r * 0.72)
-    ctx.closePath()
-    ctx.fill()
+  function drawHeart(c, r, rgb, alpha) {
+    c.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
+    c.beginPath()
+    c.moveTo(0, r * 0.72)
+    c.bezierCurveTo(-r * 1.15, -r * 0.10, -r * 0.85, -r * 1.08, 0, -r * 0.38)
+    c.bezierCurveTo(r * 0.85, -r * 1.08, r * 1.15, -r * 0.10, 0, r * 0.72)
+    c.closePath()
+    c.fill()
     // Glossy pearl specular dot
-    ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.72).toFixed(3)})`
-    ctx.beginPath()
-    ctx.arc(-r * 0.34, -r * 0.34, r * 0.18, 0, Math.PI * 2)
-    ctx.fill()
+    c.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.72).toFixed(3)})`
+    c.beginPath()
+    c.arc(-r * 0.34, -r * 0.34, r * 0.18, 0, Math.PI * 2)
+    c.fill()
   }
 
-  function drawSoulGem(r, rgb, goldRgb, alpha, glint) {
-    ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
-    ctx.beginPath()
-    ctx.moveTo(0, -r * 1.25)
-    ctx.lineTo(r * 0.72, -r * 0.15)
-    ctx.lineTo(0, r * 1.25)
-    ctx.lineTo(-r * 0.72, -r * 0.15)
-    ctx.closePath()
-    ctx.fill()
+  function drawSoulGem(c, r, rgb, goldRgb, alpha, glint) {
+    c.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
+    c.beginPath()
+    c.moveTo(0, -r * 1.25)
+    c.lineTo(r * 0.72, -r * 0.15)
+    c.lineTo(0, r * 1.25)
+    c.lineTo(-r * 0.72, -r * 0.15)
+    c.closePath()
+    c.fill()
 
     // Upper luminous facet
-    ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * (0.35 + 0.35 * glint)).toFixed(3)})`
-    ctx.beginPath()
-    ctx.moveTo(0, -r * 1.25)
-    ctx.lineTo(r * 0.42, -r * 0.18)
-    ctx.lineTo(0, r * 0.25)
-    ctx.lineTo(-r * 0.42, -r * 0.18)
-    ctx.closePath()
-    ctx.fill()
+    c.fillStyle = `rgba(255, 255, 255, ${(alpha * (0.35 + 0.35 * glint)).toFixed(3)})`
+    c.beginPath()
+    c.moveTo(0, -r * 1.25)
+    c.lineTo(r * 0.42, -r * 0.18)
+    c.lineTo(0, r * 0.25)
+    c.lineTo(-r * 0.42, -r * 0.18)
+    c.closePath()
+    c.fill()
 
-    ctx.strokeStyle = `rgba(${goldRgb}, ${(alpha * 0.78).toFixed(3)})`
-    ctx.lineWidth = 0.95
-    ctx.beginPath()
-    ctx.moveTo(0, -r * 1.25)
-    ctx.lineTo(r * 0.72, -r * 0.15)
-    ctx.lineTo(0, r * 1.25)
-    ctx.lineTo(-r * 0.72, -r * 0.15)
-    ctx.closePath()
-    ctx.stroke()
+    c.strokeStyle = `rgba(${goldRgb}, ${(alpha * 0.78).toFixed(3)})`
+    c.lineWidth = 0.95
+    c.beginPath()
+    c.moveTo(0, -r * 1.25)
+    c.lineTo(r * 0.72, -r * 0.15)
+    c.lineTo(0, r * 1.25)
+    c.lineTo(-r * 0.72, -r * 0.15)
+    c.closePath()
+    c.stroke()
   }
 
-  function drawRibbon(r, rgb, alpha) {
-    ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
-    ctx.beginPath()
-    ctx.moveTo(-r * 0.95, -r * 0.18)
-    ctx.bezierCurveTo(-r * 0.35, -r * 0.56, r * 0.35, r * 0.28, r * 0.95, -r * 0.14)
-    ctx.lineTo(r * 0.86, r * 0.22)
-    ctx.bezierCurveTo(r * 0.28, r * 0.62, -r * 0.35, -r * 0.22, -r * 0.98, r * 0.16)
-    ctx.closePath()
-    ctx.fill()
+  function drawRibbon(c, r, rgb, alpha) {
+    c.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
+    c.beginPath()
+    c.moveTo(-r * 0.95, -r * 0.18)
+    c.bezierCurveTo(-r * 0.35, -r * 0.56, r * 0.35, r * 0.28, r * 0.95, -r * 0.14)
+    c.lineTo(r * 0.86, r * 0.22)
+    c.bezierCurveTo(r * 0.28, r * 0.62, -r * 0.35, -r * 0.22, -r * 0.98, r * 0.16)
+    c.closePath()
+    c.fill()
   }
 
-  function drawFourStar(r, rgb, alpha) {
-    ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
-    ctx.beginPath()
-    ctx.moveTo(0, -r * 1.4)
-    ctx.quadraticCurveTo(0, 0, r * 1.4, 0)
-    ctx.quadraticCurveTo(0, 0, 0, r * 1.4)
-    ctx.quadraticCurveTo(0, 0, -r * 1.4, 0)
-    ctx.quadraticCurveTo(0, 0, 0, -r * 1.4)
-    ctx.closePath()
-    ctx.fill()
+  function drawFourStar(c, r, rgb, alpha) {
+    c.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
+    c.beginPath()
+    c.moveTo(0, -r * 1.4)
+    c.quadraticCurveTo(0, 0, r * 1.4, 0)
+    c.quadraticCurveTo(0, 0, 0, r * 1.4)
+    c.quadraticCurveTo(0, 0, -r * 1.4, 0)
+    c.quadraticCurveTo(0, 0, 0, -r * 1.4)
+    c.closePath()
+    c.fill()
   }
 
   function shouldRun() {
@@ -434,51 +485,106 @@ export function createParticles({ prefs }) {
 
       if (pt.layer === 0) {
         const colors = dark ? [pal.purple, pal.blue, pal.pearl] : [pal.sakura, pal.gold, pal.purple]
-        drawBokehOrb(pt.x, pt.y, pt.size, colors[pt.colorIdx % colors.length], alpha)
+        const rgb = colors[pt.colorIdx % colors.length]
+        const sp = canUseSprites ? getSprite(`orb:${rgb}`, 6, 12, (c, br) => drawBokehOrb(c, 0, 0, br, rgb, 1)) : null
+        if (sp) {
+          ctx.save()
+          ctx.translate(pt.x, pt.y)
+          drawCachedSprite(sp, pt.size, alpha)
+          ctx.restore()
+        } else {
+          drawBokehOrb(ctx, pt.x, pt.y, pt.size, rgb, alpha)
+        }
         continue
       }
 
       ctx.save()
       ctx.translate(pt.x, pt.y)
-      if (dark && pt.layer === 1) {
-        ctx.shadowBlur = pt.kind === 'feather' ? 12 : 9
-        ctx.shadowColor = pal.glow
-      }
+      const useGlow = dark && pt.layer === 1
       if (pt.kind === 'near-bokeh') {
         const bCols = dark ? [pal.purple, pal.blue, pal.sakura] : [pal.sakura, pal.gold, pal.purple]
-        drawBokehOrb(0, 0, pt.size * 0.65, bCols[pt.colorIdx % bCols.length], alpha)
+        const rgb = bCols[pt.colorIdx % bCols.length]
+        const sp = canUseSprites ? getSprite(`orb:${rgb}`, 6, 12, (c, br) => drawBokehOrb(c, 0, 0, br, rgb, 1)) : null
+        if (sp) drawCachedSprite(sp, pt.size * 0.65, alpha)
+        else drawBokehOrb(ctx, 0, 0, pt.size * 0.65, rgb, alpha)
       } else if (pt.kind === 'near-petal') {
         ctx.rotate(pt.rot)
         ctx.scale(1, 0.56 + 0.44 * Math.cos(pt.tumble))
         const pCol = dark ? [pal.sakura, pal.purple, pal.pearl][pt.colorIdx % 3] : [pal.sakura, pal.rose, pal.pearl][pt.colorIdx % 3]
-        drawSakuraPetal(pt.size * 0.72, pCol, pal.featherStroke, alpha, true)
+        const sp = canUseSprites ? getSprite(`npetal:${pCol}`, 24, 14, (c, br) => drawSakuraPetal(c, br, pCol, pal.featherStroke, 1, true)) : null
+        if (sp) drawCachedSprite(sp, pt.size * 0.72, alpha)
+        else drawSakuraPetal(ctx, pt.size * 0.72, pCol, pal.featherStroke, alpha, true)
       } else if (pt.kind === 'near-feather') {
         const rock = Math.sin(nowS * 0.7 + pt.phase) * 0.36
         ctx.rotate(rock + pt.rot * 0.2)
-        drawAngelFeather(pt.size * 0.76, pal.pearl, pal.featherStroke, alpha, true)
+        const sp = canUseSprites ? getSprite(`nfeather:${pal.pearl}`, 26, 16, (c, br) => drawAngelFeather(c, br, pal.pearl, pal.featherStroke, 1, true)) : null
+        if (sp) drawCachedSprite(sp, pt.size * 0.76, alpha)
+        else drawAngelFeather(ctx, pt.size * 0.76, pal.pearl, pal.featherStroke, alpha, true)
       } else if (pt.kind === 'feather') {
         const rock = Math.sin(nowS * 0.8 + pt.phase) * 0.42
         ctx.rotate(rock + pt.rot * 0.25)
-        drawAngelFeather(pt.size, pal.pearl, pal.featherStroke, alpha, false)
+        const sp = canUseSprites ? getSprite(`feather:${pal.pearl}:${useGlow ? 1 : 0}`, 22, useGlow ? 20 : 12, (c, br) => {
+          if (useGlow) { c.shadowBlur = 12 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawAngelFeather(c, br, pal.pearl, pal.featherStroke, 1, false)
+        }) : null
+        if (sp) drawCachedSprite(sp, pt.size, alpha)
+        else {
+          if (useGlow) { ctx.shadowBlur = 12; ctx.shadowColor = pal.glow }
+          drawAngelFeather(ctx, pt.size, pal.pearl, pal.featherStroke, alpha, false)
+        }
       } else if (pt.kind === 'petal') {
         ctx.rotate(pt.rot)
         ctx.scale(1, 0.52 + 0.48 * Math.cos(pt.tumble))
         const pCols = dark ? [pal.sakura, pal.pearl, pal.purple, pal.rose] : [pal.sakura, pal.rose, pal.sakura, pal.pearl]
-        drawSakuraPetal(pt.size, pCols[pt.colorIdx % 4], pal.rose, alpha, false)
+        const pCol = pCols[pt.colorIdx % 4]
+        const sp = canUseSprites ? getSprite(`petal:${pCol}:${useGlow ? 1 : 0}`, 14, useGlow ? 16 : 6, (c, br) => {
+          if (useGlow) { c.shadowBlur = 9 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawSakuraPetal(c, br, pCol, pal.rose, 1, false)
+        }) : null
+        if (sp) drawCachedSprite(sp, pt.size, alpha)
+        else {
+          if (useGlow) { ctx.shadowBlur = 9; ctx.shadowColor = pal.glow }
+          drawSakuraPetal(ctx, pt.size, pCol, pal.rose, alpha, false)
+        }
       } else if (pt.kind === 'heart') {
         ctx.rotate(Math.sin(nowS * 1.1 + pt.phase) * 0.25)
         const hCol = dark ? [pal.sakura, pal.rose, pal.purple, pal.gold][pt.colorIdx % 4] : [pal.rose, pal.sakura, pal.rose, pal.purple][pt.colorIdx % 4]
-        drawHeart(pt.size, hCol, alpha)
+        const sp = canUseSprites ? getSprite(`heart:${hCol}:${useGlow ? 1 : 0}`, 12, useGlow ? 16 : 6, (c, br) => {
+          if (useGlow) { c.shadowBlur = 9 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawHeart(c, br, hCol, 1)
+        }) : null
+        if (sp) drawCachedSprite(sp, pt.size, alpha)
+        else {
+          if (useGlow) { ctx.shadowBlur = 9; ctx.shadowColor = pal.glow }
+          drawHeart(ctx, pt.size, hCol, alpha)
+        }
       } else if (pt.kind === 'gem') {
         ctx.rotate(pt.rot)
         const glint = 0.5 + 0.5 * Math.cos(pt.tumble * 2)
+        const gStep = Math.round(glint)
         const gCol = dark ? [pal.blue, pal.purple, pal.sakura, pal.gold][pt.colorIdx % 4] : [pal.purple, pal.rose, pal.blue, pal.gold][pt.colorIdx % 4]
-        drawSoulGem(pt.size, gCol, pal.gold, alpha, glint)
+        const sp = canUseSprites ? getSprite(`gem:${gCol}:${gStep}:${useGlow ? 1 : 0}`, 12, useGlow ? 18 : 8, (c, br) => {
+          if (useGlow) { c.shadowBlur = 9 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawSoulGem(c, br, gCol, pal.gold, 1, gStep)
+        }) : null
+        if (sp) drawCachedSprite(sp, pt.size, alpha)
+        else {
+          if (useGlow) { ctx.shadowBlur = 9; ctx.shadowColor = pal.glow }
+          drawSoulGem(ctx, pt.size, gCol, pal.gold, alpha, glint)
+        }
       } else {
         ctx.rotate(pt.rot)
         ctx.scale(1, 0.65 + 0.35 * Math.cos(pt.tumble))
         const rCol = dark ? [pal.blue, pal.sakura, pal.purple, pal.gold][pt.colorIdx % 4] : [pal.sakura, pal.purple, pal.gold, pal.rose][pt.colorIdx % 4]
-        drawRibbon(pt.size, rCol, alpha)
+        const sp = canUseSprites ? getSprite(`ribbon:${rCol}:${useGlow ? 1 : 0}`, 20, useGlow ? 16 : 6, (c, br) => {
+          if (useGlow) { c.shadowBlur = 9 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawRibbon(c, br, rCol, 1)
+        }) : null
+        if (sp) drawCachedSprite(sp, pt.size, alpha)
+        else {
+          if (useGlow) { ctx.shadowBlur = 9; ctx.shadowColor = pal.glow }
+          drawRibbon(ctx, pt.size, rCol, alpha)
+        }
       }
       ctx.restore()
     }
@@ -502,16 +608,49 @@ export function createParticles({ prefs }) {
       ctx.save()
       ctx.translate(bp.x, bp.y)
       ctx.rotate(bp.rot)
-      if (dark) {
-        ctx.shadowBlur = 11
-        ctx.shadowColor = pal.glow
-      }
       const cols = dark ? [pal.gold, pal.sakura, pal.blue, pal.pearl] : [pal.rose, pal.gold, pal.purple, pal.sakura]
       const col = cols[bp.colorIdx % cols.length]
-      if (bp.kind === 'heart') drawHeart(bp.size, col, alpha)
-      else if (bp.kind === 'petal') drawSakuraPetal(bp.size, col, pal.rose, alpha, false)
-      else if (bp.kind === 'feather') drawAngelFeather(bp.size * 1.15, pal.pearl, pal.featherStroke, alpha, false)
-      else drawFourStar(bp.size * 0.85, col, alpha)
+      if (bp.kind === 'heart') {
+        const sp = canUseSprites ? getSprite(`bheart:${col}:${dark ? 1 : 0}`, 12, dark ? 18 : 6, (c, br) => {
+          if (dark) { c.shadowBlur = 11 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawHeart(c, br, col, 1)
+        }) : null
+        if (sp) drawCachedSprite(sp, bp.size, alpha)
+        else {
+          if (dark) { ctx.shadowBlur = 11; ctx.shadowColor = pal.glow }
+          drawHeart(ctx, bp.size, col, alpha)
+        }
+      } else if (bp.kind === 'petal') {
+        const sp = canUseSprites ? getSprite(`bpetal:${col}:${dark ? 1 : 0}`, 14, dark ? 18 : 6, (c, br) => {
+          if (dark) { c.shadowBlur = 11 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawSakuraPetal(c, br, col, pal.rose, 1, false)
+        }) : null
+        if (sp) drawCachedSprite(sp, bp.size, alpha)
+        else {
+          if (dark) { ctx.shadowBlur = 11; ctx.shadowColor = pal.glow }
+          drawSakuraPetal(ctx, bp.size, col, pal.rose, alpha, false)
+        }
+      } else if (bp.kind === 'feather') {
+        const sp = canUseSprites ? getSprite(`bfeather:${pal.pearl}:${dark ? 1 : 0}`, 22, dark ? 20 : 12, (c, br) => {
+          if (dark) { c.shadowBlur = 11 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawAngelFeather(c, br, pal.pearl, pal.featherStroke, 1, false)
+        }) : null
+        if (sp) drawCachedSprite(sp, bp.size * 1.15, alpha)
+        else {
+          if (dark) { ctx.shadowBlur = 11; ctx.shadowColor = pal.glow }
+          drawAngelFeather(ctx, bp.size * 1.15, pal.pearl, pal.featherStroke, alpha, false)
+        }
+      } else {
+        const sp = canUseSprites ? getSprite(`bstar:${col}:${dark ? 1 : 0}`, 10, dark ? 18 : 8, (c, br) => {
+          if (dark) { c.shadowBlur = 11 * SPRITE_SCALE; c.shadowColor = pal.glow }
+          drawFourStar(c, br, col, 1)
+        }) : null
+        if (sp) drawCachedSprite(sp, bp.size * 0.85, alpha)
+        else {
+          if (dark) { ctx.shadowBlur = 11; ctx.shadowColor = pal.glow }
+          drawFourStar(ctx, bp.size * 0.85, col, alpha)
+        }
+      }
       ctx.restore()
     }
   }
@@ -541,17 +680,19 @@ export function createParticles({ prefs }) {
   }
 
   function startLoop() {
-    stopLoop()
     if (!shouldRun()) {
+      stopLoop()
       ctx.clearRect(0, 0, width, height)
       return
     }
     if (reducedMotion()) {
+      stopLoop()
       tier = 3
       renderFrame(0.016)
       return
     }
     if (tier === 3) tier = 0
+    if (rafId && !document.hidden) return
     if (!document.hidden) rafId = window.requestAnimationFrame(tick)
   }
 
@@ -583,7 +724,8 @@ export function createParticles({ prefs }) {
 
   function burst(clientX, clientY) {
     if (!shouldRun() || tier >= 3 || reducedMotion()) return
-    const r = canvas.getBoundingClientRect?.()
+    const r = cachedRect || canvas.getBoundingClientRect?.()
+    if (r && !cachedRect && r.width > 0 && r.height > 0) cachedRect = r
     const lx = r ? clientX - r.left : clientX
     const ly = r ? clientY - r.top : clientY
     if (lx < 0 || ly < 0 || lx > width || ly > height) return
@@ -630,6 +772,7 @@ export function createParticles({ prefs }) {
       if (disposed) return
       disposed = true
       stopLoop()
+      spriteCache.clear()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVis)
       canvas.remove()

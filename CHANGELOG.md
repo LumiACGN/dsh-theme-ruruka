@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 (2026-12-31)
+
+- **DSH `0.4.x` 原生静态资源按需加载与极限瘦身**（最低兼容版本收窄至 `engines.dsh >=0.4.0-rc.1 <1.0.0`）：
+  - 50 张 WebP 美术素材由 Base64 硬编码迁出至 DSH 原生 `./assets/*` 导出与 `require.asset()`（带 8 位内容 SHA-256 哈希 `?v=<hash>`），配合 `calc()` 安全的无损 CSS 压缩；`lib/client.js` 从 `5.51 MB` 锐减至 **`0.33 MB`（−94.0%）**，gzip 后仅 **`69.8 KB`（−98.3%）**，npm 解压总体积净减 **`1.34 MB`（−22.4%）**，未激活刊号/看板娘零 V8 堆内存驻留，画质与分辨率 100% 无损。
+- **流式对话零卡顿渲染管线优化**：
+  - 修复流式输出期间粒子 Canvas 每 `40ms` 冗余重设 `width/height` 引发 GPU 纹理重建与 `rAF` 闪断的问题；`resize()` 与 `startLoop()` 幂等化，`burst()` 复用缓存 `Rect` 避免点击先写后读。
+  - 新增 **2x 离屏精灵缓存**：将各形态粒子与暗夜哥特版 `shadowBlur`/径向渐变预烘焙为离屏纹理，彻底消除主循环每帧 `shadowBlur` 与渐变对象分配（卸载时自动清理 `spriteCache`）。
+  - 消除侧栏与布局抖动（Layout Thrashing）：会话行状态改为直读官方 Store（`0` 次 `window.getComputedStyle`），`reconcile()` 先读后写并增加脏检查，`MutationObserver` 在对话中过滤无关正文流式追加。
+- **CSS 选择器、合成线程交互与细节打磨**：
+  - 将 `html:has(body[data-dsh-ruruka])` 与 12 处 `header:has([data-conversation-tabs])` 替换为 `html[data-ruruka-edition]` / `[data-ruruka-conv-header]`；用户气泡重复选择器合并为 `:is(...)`；中央大魔法阵与中心立绘阶段位移动效改用独立 `translate` 属性过渡；展开 `.ruruka-seg-btn` 的 `transition: all`。
+  - 看板娘拖拽改走合成线程 `transform: translate3d` + `rAF` 合帧；滚动监听升级为 `{ capture: true, passive: true }` + `rAF` 合帧。
+  - 对齐侧栏导航卡片（插件 / 自动化任务 / 源代码管理 / 更多）与上方 `+ 新会话` 的左右边距（`rail` 窄栏自动归零），并清理 `--rk-panel-sheet`、`fpsTier`、`CARD_SELECTOR` 等少量死代码。
+- **CI 自动同步国内镜像**：`.github/workflows/publish-npm.yml` 新增非阻塞发布后 `npmmirror` 同步步骤（等待 `20s` CDN 传播后自动触发同步）。
+
 ## 0.8.0 (2026-12-31)
 
 - **解锁完整双形态 Q 版森亚露露卡看板娘（Phase B · 黑紫「奥秘·暗影天使」完整补齐）**：

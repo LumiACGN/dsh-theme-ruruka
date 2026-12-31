@@ -1,10 +1,10 @@
 {
   "name": "@lumiacgn/dsh-theme-ruruka",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "icon": "assets/plugin-icon.webp",
-  "description": "Moria Ruruka (森亚露露卡) 4K-crisp colorful/pastel magical-girl manga theme plugin for DeepSeek Harness (DSH 0.2.2–0.4.x) with full DSH layout adaptation, ornate bow/wand/ice-cream chrome, and interactive composer/scene switchers.",
+  "description": "Moria Ruruka (森亚露露卡) 4K-crisp colorful/pastel magical-girl manga theme plugin for DeepSeek Harness (DSH 0.4.x) with full DSH layout adaptation, ornate bow/wand/ice-cream chrome, and interactive composer/scene switchers.",
   "engines": {
-    "dsh": ">=0.2.2-rc.1 <1.0.0"
+    "dsh": ">=0.4.0-rc.1 <1.0.0"
   },
   "type": "module",
   "main": "lib/index.js",
@@ -16,6 +16,7 @@
       "default": "./lib/client.js"
     },
     "./skin.json": "./skin.json",
+    "./assets/*": "./assets/*",
     "./package.json": "./package.json"
   },
   "dsh": {
@@ -66,6 +67,9 @@
     "cordis.patch.yml",
     "skin.json",
     "assets/plugin-icon.webp",
+    "assets/images/*.webp",
+    "assets/mascot/*.webp",
+    "assets/panels/*.webp",
     "assets/previews",
     "README.md",
     "LICENSE",

@@ -72,3 +72,12 @@ jobs:
             unset NODE_AUTH_TOKEN
             npm publish --provenance --access public
           fi
+
+      - name: Sync package to npmmirror
+        if: steps.meta.outputs.already_published == 'false'
+        continue-on-error: true
+        run: |
+          PKG_NAME="${{ steps.meta.outputs.name }}"
+          echo "Waiting 20s for npmjs CDN propagation before syncing $PKG_NAME to npmmirror..."
+          sleep 20
+          curl -fsS -X PUT "https://registry-direct.npmmirror.com/${PKG_NAME}/sync?sync_upstream=true" || true

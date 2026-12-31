@@ -11,7 +11,6 @@
  */
 
 const SEAT_SELECTOR = '[data-composer-seat]'
-const CARD_SELECTOR = '[data-composer-card]'
 const INPUT_SELECTOR = '[data-composer-input]'
 const SCROLL_SELECTOR = '[data-conversation-scroll]'
 const POPOVER_SELECTOR = [
@@ -29,6 +28,8 @@ const HIDDEN_ATTR = 'data-ruruka-composer-hidden'
 export function createComposerModes({ prefs }) {
   let disposed = false
   let lastScrollTop = 0
+  let scrollRafId = 0
+  let pendingScrollTarget = null
   let armedSeats = new Set()
   const trackedSeats = new Set()
 
@@ -161,20 +162,28 @@ export function createComposerModes({ prefs }) {
     if (prefs.getSnapshot().composerMode !== 'scroll' || prefs.runtime.phase !== 'active' || prefs.runtime.panelPage) return
     const target = e.target
     if (!target || typeof target.matches !== 'function' || !target.matches(SCROLL_SELECTOR)) return
-    const st = target.scrollTop || 0
-    const distFromBottom = (target.scrollHeight || 0) - st - (target.clientHeight || 0)
-    const delta = st - lastScrollTop
-    lastScrollTop = st
+    pendingScrollTarget = target
+    if (scrollRafId) return
+    scrollRafId = window.requestAnimationFrame(() => {
+      scrollRafId = 0
+      const tgt = pendingScrollTarget
+      pendingScrollTarget = null
+      if (disposed || !tgt) return
+      const st = tgt.scrollTop || 0
+      const distFromBottom = (tgt.scrollHeight || 0) - st - (tgt.clientHeight || 0)
+      const delta = st - lastScrollTop
+      lastScrollTop = st
 
-    if (distFromBottom < 80 || delta > 14) {
-      for (const seat of getSeats()) setAttr(seat, HIDDEN_ATTR, false)
-    } else if (delta < -18 && distFromBottom > 180) {
-      for (const seat of getSeats()) {
-        if (!isFocused(seat) && isEmptyInput(seat) && !hasOpenPopover(seat)) {
-          setAttr(seat, HIDDEN_ATTR, true)
+      if (distFromBottom < 80 || delta > 14) {
+        for (const seat of getSeats()) setAttr(seat, HIDDEN_ATTR, false)
+      } else if (delta < -18 && distFromBottom > 180) {
+        for (const seat of getSeats()) {
+          if (!isFocused(seat) && isEmptyInput(seat) && !hasOpenPopover(seat)) {
+            setAttr(seat, HIDDEN_ATTR, true)
+          }
         }
       }
-    }
+    })
   }
 
   function onKeyDown(e) {
@@ -189,12 +198,17 @@ export function createComposerModes({ prefs }) {
   document.addEventListener('focusin', onFocusIn, true)
   document.addEventListener('focusout', onFocusOut, true)
   document.addEventListener('input', onInput, true)
-  document.addEventListener('scroll', onScroll, true)
+  document.addEventListener('scroll', onScroll, { capture: true, passive: true })
   document.addEventListener('keydown', onKeyDown)
 
   return { sync, dispose() {
     if (disposed) return
     disposed = true
+    if (scrollRafId) {
+      window.cancelAnimationFrame(scrollRafId)
+      scrollRafId = 0
+    }
+    pendingScrollTarget = null
     document.removeEventListener('pointerdown', onPointerDown, true)
     document.removeEventListener('focusin', onFocusIn, true)
     document.removeEventListener('focusout', onFocusOut, true)

@@ -34,6 +34,7 @@ const WORKSPACE_FLAGS = [
   'data-ruruka-dialog-carrier',
   'data-ruruka-hide-ambient',
   'data-ruruka-book-flip',
+  'data-ruruka-conv-header',
 ]
 
 export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, particles, composerModes, mascot, sfx }) {
@@ -42,6 +43,15 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
   let prevBusy = false
   let lastStickerKey = ''
   let lastFlanksCrowded = false
+  let lastSw = -1
+  let lastSidebarSize = ''
+  let lastRail = ''
+  let lastNarrowAttr = ''
+  let lastCrowdedAttr = ''
+  let lastBusyAttr = ''
+  let lastStageHost = null
+  let lastPanelForParticles = null
+  let lastSubTabForParticles = null
   let unsubPanel = null
   let workspaceServices = null
   let unsubWorkspaceBridge = null
@@ -297,13 +307,14 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
   }
 
-  function computeWorkspaceGroupStates() {
-    const out = new Map()
-    if (!workspaceServices) return out
+  function computeWorkspaceAndSessionStates() {
+    const groupStates = new Map()
+    const sessionStates = new Map()
+    if (!workspaceServices) return { groupStates, sessionStates }
     try {
       const wsSnap = workspaceServices.wsList?.getSnapshot?.()
       const sesSnap = workspaceServices.sesList?.getSnapshot?.()
-      if (!wsSnap || !sesSnap) return out
+      if (!wsSnap || !sesSnap) return { groupStates, sessionStates }
       const statusMap = workspaceServices.sesStatus?.getSnapshot?.()
       const archived = new Set(wsSnap.archivedSessionIds || [])
       const byId = sesSnap.byId || {}
@@ -318,30 +329,38 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
         }
       }
 
+      const stateCache = new Map()
       const stateForSession = (id) => {
+        if (stateCache.has(id)) return stateCache.get(id)
         const summary = byId[id]
-        if (!summary) return ''
-        if (archived.has(id) && id !== currentId) return ''
+        if (!summary) { stateCache.set(id, ''); return '' }
+        if (archived.has(id) && id !== currentId) { stateCache.set(id, ''); return '' }
         const st = typeof statusMap?.get === 'function' ? statusMap.get(id) : undefined
         const pk = st?.pendingInteraction?.kind
-        if (pk === 'approval' || pk === 'plan-review' || pk === 'question') return 'awaiting'
-        let running = (st?.running ?? summary.running) === true
-        if (!running) {
-          const children = projections[id]?.values?.subagentCatalog
-          if (Array.isArray(children)) {
-            for (const ch of children) {
-              if (!ch) continue
-              const childRun = (typeof statusMap?.get === 'function' ? statusMap.get(ch.id)?.running : undefined) ?? byId[ch.id]?.running
-              if (childRun === true) {
-                running = true
-                break
+        let res = ''
+        if (pk === 'approval' || pk === 'plan-review' || pk === 'question') {
+          res = 'awaiting'
+        } else {
+          let running = (st?.running ?? summary.running) === true
+          if (!running) {
+            const children = projections[id]?.values?.subagentCatalog
+            if (Array.isArray(children)) {
+              for (const ch of children) {
+                if (!ch) continue
+                const childRun = (typeof statusMap?.get === 'function' ? statusMap.get(ch.id)?.running : undefined) ?? byId[ch.id]?.running
+                if (childRun === true) {
+                  running = true
+                  break
+                }
               }
             }
           }
+          if (running) res = 'casting'
+          else if (st?.completionUnread === true) res = st?.completionFailed === true ? 'error' : 'done'
         }
-        if (running) return 'casting'
-        if (st?.completionUnread === true) return st?.completionFailed === true ? 'error' : 'done'
-        return ''
+        stateCache.set(id, res)
+        if (res) sessionStates.set(`session:${id}`, res)
+        return res
       }
 
       const pickBest = (current, next) => (rankGroupState(next) > rankGroupState(current) ? next : current)
@@ -354,20 +373,18 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
           if (!byId[id]) continue
           accounted.add(id)
           best = pickBest(best, stateForSession(id))
-          if (best === 'awaiting') break
         }
-        if (best) out.set(`workspace:${ws.workspaceId}`, best)
+        if (best) groupStates.set(`workspace:${ws.workspaceId}`, best)
       }
 
       let strayBest = ''
       for (const id of ids) {
         if (!byId[id] || accounted.has(id)) continue
         strayBest = pickBest(strayBest, stateForSession(id))
-        if (strayBest === 'awaiting') break
       }
-      if (strayBest) out.set('workspace:', strayBest)
+      if (strayBest) groupStates.set('workspace:', strayBest)
     } catch { /* ignore unexpected DSH store schema changes */ }
-    return out
+    return { groupStates, sessionStates }
   }
 
   function attachWorkspaceStatusBridge() {
@@ -489,7 +506,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
 
     // Tag workspace & session tree items for editorial chapter styling
-    const groupStates = computeWorkspaceGroupStates()
+    const { groupStates, sessionStates } = computeWorkspaceAndSessionStates()
     let globalState = ''
     for (const st of groupStates.values()) {
       if (rankGroupState(st) > rankGroupState(globalState)) globalState = st
@@ -540,7 +557,10 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
         row.removeAttribute('data-ruruka-group-state')
       }
       if (isSession) {
-        const rowState = detectSessionRowState(row)
+        const rowKey = row.getAttribute?.('data-row-key') || ''
+        const rowState = (workspaceServices && rowKey.startsWith('session:'))
+          ? (sessionStates.get(rowKey) || '')
+          : detectSessionRowState(row)
         if (rowState) {
           if (row.getAttribute?.('data-ruruka-row-state') !== rowState) {
             row.setAttribute('data-ruruka-row-state', rowState)
@@ -580,17 +600,14 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
         rail.remove()
         ownedNodes.delete(rail)
         headerRails.delete(hdr)
+        toggleFlag(hdr, 'data-ruruka-conv-header', false)
       }
     }
-    let headers = []
-    try {
-      headers = document.querySelectorAll?.('header:has([data-conversation-tabs])') || []
-    } catch {
-      const candidates = document.querySelectorAll?.('[data-slot="conversation.header"] > header') || []
-      headers = Array.from(candidates).filter((hdr) => Boolean(hdr.querySelector?.('[data-conversation-tabs]')))
-    }
-    for (const hdr of headers) {
-      if (!hdr.querySelector?.('[data-conversation-tabs]')) continue
+    const tabLists = document.querySelectorAll?.('[data-conversation-tabs]') || []
+    for (const tabList of tabLists) {
+      const hdr = tabList.closest?.('header')
+      if (!hdr) continue
+      toggleFlag(hdr, 'data-ruruka-conv-header', true)
       if (headerRails.has(hdr)) continue
       const rail = createHeaderOrnament()
       headerRails.set(hdr, rail)
@@ -642,6 +659,15 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     const sidebarBox = document.querySelector(SIDEBAR_COL_SEL)
       || (sidebarSlot?.parentElement && hasBox(sidebarSlot.parentElement) ? sidebarSlot.parentElement : (hasBox(sidebarSlot) ? sidebarSlot : null))
 
+    // Read-before-Write: measure geometry BEFORE mutating DOM attributes/styles
+    const collapsed = Boolean(document.querySelector('[data-sidebar-collapsed="true"]'))
+    const sw = collapsed ? 0 : (sidebarBox ? Math.round(sidebarBox.getBoundingClientRect().width) : 260)
+    const colW = centerCol && typeof centerCol.getBoundingClientRect === 'function'
+      ? Math.round(centerCol.getBoundingClientRect().width)
+      : ((window.innerWidth || 1280) - sw)
+    const isHero = detectIsHero()
+    const busy = Boolean(document.querySelector('[data-streaming="true"], [data-agent-state="thinking"], [data-agent-state="running"], [aria-busy="true"][data-conversation-content]'))
+
     setMark('data-ruruka-pane', centerCol)
     setMark('data-ruruka-sidebar', sidebarBox)
     applyPanelPage()
@@ -658,30 +684,44 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     }
 
     // Sidebar width & size tier
-    const collapsed = Boolean(document.querySelector('[data-sidebar-collapsed="true"]'))
-    const sw = collapsed ? 0 : (sidebarBox ? Math.round(sidebarBox.getBoundingClientRect().width) : 260)
     const sidebarSize = sw <= 120 ? 'rail' : (sw <= 220 ? 'narrow' : 'wide')
     prefs.runtime.sidebarSize = sidebarSize
 
-    // Measure actual centerCol width for zero-collision flank guard (with 60px hysteresis)
-    const colW = centerCol && typeof centerCol.getBoundingClientRect === 'function'
-      ? Math.round(centerCol.getBoundingClientRect().width)
-      : ((window.innerWidth || 1280) - sw)
+    // Zero-collision flank guard (with 60px hysteresis)
     const narrow = colW < 1040
     prefs.runtime.narrow = narrow
-    const isHero = detectIsHero()
     const hideThresh = isHero ? 960 : 1180
     const showThresh = isHero ? 1020 : 1240
     const nextCrowded = lastFlanksCrowded ? (colW < showThresh) : (colW < hideThresh)
     lastFlanksCrowded = nextCrowded
     prefs.runtime.flanksCrowded = nextCrowded
 
+    const nextRail = (sw > 0 && sw < 120) ? '1' : '0'
+    const nextNarrowAttr = narrow ? '1' : '0'
+    const nextCrowdedAttr = nextCrowded ? '1' : '0'
+    const nextBusyAttr = busy ? '1' : '0'
+
     if (document.documentElement) {
-      document.documentElement.style.setProperty('--ruruka-sidebar-w', `${sw}px`)
-      document.documentElement.dataset.rurukaSidebarSize = sidebarSize
-      document.documentElement.dataset.rurukaRail = (sw > 0 && sw < 120) ? '1' : '0'
-      document.documentElement.dataset.rurukaNarrow = narrow ? '1' : '0'
-      document.documentElement.dataset.rurukaFlanksCrowded = nextCrowded ? '1' : '0'
+      if (sw !== lastSw) {
+        lastSw = sw
+        document.documentElement.style.setProperty('--ruruka-sidebar-w', `${sw}px`)
+      }
+      if (sidebarSize !== lastSidebarSize) {
+        lastSidebarSize = sidebarSize
+        document.documentElement.dataset.rurukaSidebarSize = sidebarSize
+      }
+      if (nextRail !== lastRail) {
+        lastRail = nextRail
+        document.documentElement.dataset.rurukaRail = nextRail
+      }
+      if (nextNarrowAttr !== lastNarrowAttr) {
+        lastNarrowAttr = nextNarrowAttr
+        document.documentElement.dataset.rurukaNarrow = nextNarrowAttr
+      }
+      if (nextCrowdedAttr !== lastCrowdedAttr) {
+        lastCrowdedAttr = nextCrowdedAttr
+        document.documentElement.dataset.rurukaFlanksCrowded = nextCrowdedAttr
+      }
     }
 
     const prevPhase = prefs.runtime.phase
@@ -691,13 +731,15 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       backdrop.sync()
     }
 
-    const busy = Boolean(document.querySelector('[data-streaming="true"], [data-agent-state="thinking"], [data-agent-state="running"], [aria-busy="true"][data-conversation-content]'))
     if (busy !== prevBusy) {
       if (prevBusy && !busy) sfx?.play('reply-done')
       prevBusy = busy
     }
     prefs.runtime.busy = busy
-    if (document.documentElement) document.documentElement.dataset.rurukaBusy = busy ? '1' : '0'
+    if (document.documentElement && nextBusyAttr !== lastBusyAttr) {
+      lastBusyAttr = nextBusyAttr
+      document.documentElement.dataset.rurukaBusy = nextBusyAttr
+    }
 
     syncSidebarDecoration(sidebarBox)
     if (!sidebarBox) {
@@ -711,7 +753,16 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     syncComposerOrnaments()
     syncHeaderOrnaments()
     composerModes?.sync?.()
-    particles?.sync?.()
+    if (
+      stageHost !== lastStageHost
+      || prefs.runtime.panelPage !== lastPanelForParticles
+      || prefs.runtime.subTab !== lastSubTabForParticles
+    ) {
+      lastStageHost = stageHost
+      lastPanelForParticles = prefs.runtime.panelPage
+      lastSubTabForParticles = prefs.runtime.subTab
+      particles?.sync?.()
+    }
 
     if (resizeObserver) {
       const targets = new Set([sidebarBox, centerCol].filter(Boolean))
@@ -750,6 +801,9 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     if (disposed) return
     const p = prefs.getSnapshot()
     if (!p.focusMode && !prefs.runtime.panelPage && e.target?.closest?.('.ruruka-launcher, .ruruka-settings-drawer') == null) {
+      if (!e.target?.closest?.('input, textarea, [contenteditable="true"]')) {
+        particles?.burst(e.clientX, e.clientY)
+      }
       const rip = document.createElement('span')
       rip.className = 'ruruka-click-ripple'
       rip.dataset.rurukaOwned = 'true'
@@ -758,9 +812,6 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
       rip.innerHTML = SVG_DIAMOND_STAR
       document.body?.append(rip)
       window.setTimeout(() => rip.remove(), 300)
-      if (!e.target?.closest?.('input, textarea, [contenteditable="true"]')) {
-        particles?.burst(e.clientX, e.clientY)
-      }
     }
     const sendBtn = e.target?.closest?.('button[data-action="send"], [data-composer-card] button[type="submit"], [data-composer-card] button[class*="primary"]')
     if (sendBtn) {
@@ -787,14 +838,39 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
     })
   }
 
-  if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(schedule)
+  const onResizeObserved = () => {
+    if (disposed) return
+    particles?.sync?.()
+    schedule()
+  }
+
+  if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(onResizeObserved)
+
+  function nodeTouchesChrome(node) {
+    if (!node || node.nodeType !== 1) return false
+    if (node.matches?.('[data-composer-card], [data-conversation-tabs], header')) return true
+    return Boolean(node.querySelector?.('[data-composer-card], [data-conversation-tabs], header'))
+  }
 
   const observer = typeof MutationObserver !== 'undefined'
     ? new MutationObserver((records) => {
       if (disposed) return
+      const isActive = prefs.runtime.phase === 'active'
       for (const rec of records) {
         const tgt = rec.target
         if (tgt && tgt.nodeType === 1 && tgt.closest?.('[data-ruruka-owned]')) continue
+        if (isActive && rec.type === 'childList' && tgt && tgt.nodeType === 1 && tgt.closest?.('[data-conversation-content]')) {
+          let relevant = false
+          for (const n of (rec.addedNodes || [])) {
+            if (nodeTouchesChrome(n)) { relevant = true; break }
+          }
+          if (!relevant) {
+            for (const n of (rec.removedNodes || [])) {
+              if (nodeTouchesChrome(n)) { relevant = true; break }
+            }
+          }
+          if (!relevant) continue
+        }
         schedule()
         break
       }

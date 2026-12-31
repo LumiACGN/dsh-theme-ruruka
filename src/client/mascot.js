@@ -148,6 +148,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
   let lastMoveT = 0
   let dragMoved = false
   let tiltDeg = 0
+  let dragRafId = 0
 
   // DOM structure
   const root = document.createElement('div')
@@ -271,8 +272,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
       posX = clamp(posX, EDGE_MARGIN, Math.max(EDGE_MARGIN, w - MASCOT_SIZE - EDGE_MARGIN))
     }
     posY = clamp(posY, TOP_SAFE_MARGIN, Math.max(TOP_SAFE_MARGIN, h - MASCOT_SIZE - EDGE_MARGIN))
-    root.style.left = `${Math.round(posX)}px`
-    root.style.top = `${Math.round(posY)}px`
+    root.style.transform = `translate3d(${Math.round(posX)}px, ${Math.round(posY)}px, 0)`
     updateEdgeFlips()
   }
 
@@ -595,16 +595,26 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     lastMoveX = e.clientX
     lastMoveT = nowT
     tiltDeg = clamp(-vx * 1.15, -24, 24)
-    tiltWrap.style.setProperty('--rk-tilt', `${tiltDeg.toFixed(1)}deg`)
     posX = dragOriginX + dx
     posY = dragOriginY + dy
-    applyPosition()
+    if (!dragRafId) {
+      dragRafId = window.requestAnimationFrame(() => {
+        dragRafId = 0
+        if (disposed) return
+        tiltWrap.style.setProperty('--rk-tilt', `${tiltDeg.toFixed(1)}deg`)
+        applyPosition()
+      })
+    }
   }
 
   const onPointerUp = (e) => {
     if (pointerId === null || e.pointerId !== pointerId) return
     try { bodyEl.releasePointerCapture?.(pointerId) } catch { /* ignore */ }
     pointerId = null
+    if (dragRafId) {
+      window.cancelAnimationFrame(dragRafId)
+      dragRafId = 0
+    }
     if (!dragMoved) {
       handlePat()
       return
@@ -688,6 +698,10 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
   function dispose() {
     if (disposed) return
     disposed = true
+    if (dragRafId) {
+      window.cancelAnimationFrame(dragRafId)
+      dragRafId = 0
+    }
     for (const id of [...timers]) window.clearTimeout(id)
     timers.clear()
     root.removeEventListener('pointerenter', onPointerEnter)

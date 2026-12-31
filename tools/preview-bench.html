@@ -220,7 +220,10 @@
 
     window.__ModuleLoader__ = {
       load({ factory }) {
-        const mod = factory();
+        const mockRequire = {
+          asset: (ref) => '../' + String(ref).replace(/^plugins\/@lumiacgn\/dsh-theme-ruruka\//, ''),
+        };
+        const mod = factory(mockRequire);
         mod.apply({
           theme: {
             getTheme: () => ({ active: { id: scheme, colorScheme: scheme } }),

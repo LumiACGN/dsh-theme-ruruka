@@ -15,7 +15,6 @@ html[data-ruruka-edition="duotone"] {
   --rk-subtab-surface-2: #ECE3F8;
   --rk-subtab-toolbar: rgba(235, 224, 249, 0.90);
   --rk-subtab-bg: linear-gradient(155deg, rgba(240, 232, 250, 0.95) 0%, rgba(246, 240, 253, 0.95) 52%, rgba(250, 238, 247, 0.95) 100%);
-  --rk-panel-sheet: rgba(250, 247, 253, 0.96);
   --rk-ink: #2B213B;
   --rk-ink-soft: #5A4972;
   --rk-ink-muted: #786694;
@@ -50,7 +49,6 @@ html[data-ruruka-edition="manuscript"] {
   --rk-subtab-surface-2: #EFE5DC;
   --rk-subtab-toolbar: rgba(240, 230, 221, 0.90);
   --rk-subtab-bg: linear-gradient(155deg, rgba(243, 235, 227, 0.95) 0%, rgba(249, 243, 238, 0.95) 55%, rgba(250, 238, 244, 0.95) 100%);
-  --rk-panel-sheet: rgba(250, 246, 242, 0.96);
   --rk-ink: #2B2032;
   --rk-ink-soft: #54425E;
   --rk-ink-muted: #705D78;
@@ -81,7 +79,6 @@ html[data-ruruka-edition="gothic"] {
   --rk-subtab-surface-2: #221B34;
   --rk-subtab-toolbar: rgba(33, 26, 50, 0.92);
   --rk-subtab-bg: linear-gradient(155deg, rgba(22, 18, 34, 0.96) 0%, rgba(28, 22, 44, 0.96) 55%, rgba(36, 21, 44, 0.96) 100%);
-  --rk-panel-sheet: rgba(20, 17, 30, 0.96);
   --rk-ink: #F2EFF7;
   --rk-ink-soft: #C8BFD8;
   --rk-ink-muted: #A49AB8;
@@ -103,7 +100,7 @@ html[data-ruruka-edition="gothic"] {
 }
 
 /* Base typography & paper floor. NEVER target [class$="_root"] (protects dsh-better-sidebar). */
-html:has(body[data-dsh-ruruka]),
+html[data-ruruka-edition],
 body[data-dsh-ruruka] {
   overflow: hidden !important;
 }
@@ -499,7 +496,8 @@ html[data-ruruka-edition="duotone"] .ruruka-ring {
   -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.11) 24%, rgba(0, 0, 0, 0.60) 45%, rgba(0, 0, 0, 1) 63%);
   mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.11) 24%, rgba(0, 0, 0, 0.60) 45%, rgba(0, 0, 0, 1) 63%);
   animation: ruruka-spin-slow 56s linear infinite;
-  transition: top 320ms ease;
+  translate: 0 0;
+  transition: translate 320ms ease;
 }
 
 .ruruka-ring.is-center-inner {
@@ -513,12 +511,13 @@ html[data-ruruka-edition="duotone"] .ruruka-ring {
   -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.11) 24%, rgba(0, 0, 0, 0.60) 45%, rgba(0, 0, 0, 1) 63%);
   mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.11) 24%, rgba(0, 0, 0, 0.60) 45%, rgba(0, 0, 0, 1) 63%);
   animation: ruruka-spin-slow-rev 38s linear infinite;
-  transition: top 320ms ease;
+  translate: 0 0;
+  transition: translate 320ms ease;
 }
 
 html[data-ruruka-phase="hero"] .ruruka-ring.is-center,
 html[data-ruruka-phase="hero"] .ruruka-ring.is-center-inner {
-  top: 54%;
+  translate: 0 4vh;
 }
 
 .ruruka-ring.is-left {
@@ -553,18 +552,19 @@ html[data-ruruka-phase="hero"] .ruruka-ring.is-center-inner {
   justify-content: center;
   pointer-events: none;
   opacity: 0.36;
-  transition: opacity 320ms ease, top 320ms ease;
+  translate: 0 0;
+  transition: opacity 320ms ease, translate 320ms ease;
 }
 
 html[data-ruruka-phase="hero"] .ruruka-center-figure {
-  top: 57%;
+  translate: 0 6vh;
   height: min(70vh, 680px);
   max-width: min(700px, 50vw);
   opacity: 0.38;
 }
 
 html[data-ruruka-phase="active"] .ruruka-center-figure {
-  top: 51%;
+  translate: 0 0;
   height: min(82vh, 800px);
   max-width: min(760px, 54vw);
   opacity: 0.40;
