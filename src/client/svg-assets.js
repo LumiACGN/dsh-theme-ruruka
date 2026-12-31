@@ -99,16 +99,20 @@ export const SVG_CENTER_BOW_CREST = `<svg viewBox="0 0 180 56" fill="none" xmlns
   <!-- Main gothic ribbon loops -->
   <path d="M86 24C69 6 42 9 46 27C49 38 72 34 86 28Z" fill="var(--rk-bow-dark, #261C34)" stroke="var(--rk-gold)" stroke-width="1.9" stroke-linejoin="round"/>
   <path d="M94 24C111 6 138 9 134 27C131 38 108 34 94 28Z" fill="var(--rk-bow-dark, #261C34)" stroke="var(--rk-gold)" stroke-width="1.9" stroke-linejoin="round"/>
-  <!-- Inner ruby satin folds -->
+  <!-- Inner ruby satin folds + specular silk sheen -->
   <path d="M82 24C71 14 54 16 56 26C58 31 72 29 82 26Z" fill="var(--rk-accent)" opacity="0.82"/>
   <path d="M98 24C109 14 126 16 124 26C122 31 108 29 98 26Z" fill="var(--rk-accent)" opacity="0.82"/>
+  <path d="M55 18C61 13 71 13 78 19" stroke="rgba(255,255,255,0.48)" stroke-width="1.35" stroke-linecap="round"/>
+  <path d="M125 18C119 13 109 13 102 19" stroke="rgba(255,255,255,0.48)" stroke-width="1.35" stroke-linecap="round"/>
   <!-- Starry flanking pips -->
   <path d="M26 13l1.4 3.6L31 18l-3.6 1.4L26 23l-1.4-3.6L21 18l3.6-1.4Z" fill="var(--rk-accent)"/>
   <path d="M154 13l1.4 3.6L159 18l-3.6 1.4L154 23l-1.4-3.6L150 18l3.6-1.4Z" fill="var(--rk-accent)"/>
-  <!-- Gold-rimmed heart jewel clasp -->
+  <!-- Gold-rimmed heart jewel clasp with fine facet highlights -->
   <path d="M90 12L99 24L90 38L81 24Z" fill="var(--rk-gold)" stroke="var(--rk-border)" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M90 15L96.2 24L90 34.5L83.8 24Z" stroke="rgba(255,255,255,0.42)" stroke-width="0.7" fill="none"/>
   <path d="M90 32.5C82 27 81 20.5 85.8 19C87.9 18.4 89.4 19.8 90 21C90.6 19.8 92.1 18.4 94.2 19C99 20.5 98 27 90 32.5Z" fill="var(--rk-accent)" stroke="var(--rk-border)" stroke-width="1.1"/>
-  <circle cx="87.2" cy="22.6" r="1.4" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="87.2" cy="22.6" r="1.4" fill="#FFFFFF" opacity="0.92"/>
+  <circle cx="92.8" cy="27.2" r="0.8" fill="rgba(255,255,255,0.68)"/>
 </svg>`
 
 /* Intricate Baroque-Manga Sidebar Corner Filigree */
@@ -126,14 +130,24 @@ export const SVG_SIDEBAR_CORNER = `<svg viewBox="0 0 60 60" fill="none" xmlns="h
   <circle cx="10" cy="34" r="1.4" fill="var(--rk-accent)"/>
 </svg>`
 
-/* Seamless repeatable SVG scalloped lace border strip (top edge) */
+/* Seamless repeatable SVG double-scallop eyelet lace border strip (top/header/composer edges) */
 export const SVG_LACE_TILE_DATA_URI = (color = '#16141A', accent = '#B01957', fill = '#FFFFFF') => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="28" viewBox="0 0 56 28">`
-    + `<path d="M0 0h56v8c-4 0-6 14-14 14S32 8 28 8 22 22 14 22 4 8 0 8Z" fill="${fill}" fill-opacity="0.94" stroke="${color}" stroke-width="1.35"/>`
-    + `<path d="M0 4h56" stroke="${accent}" stroke-width="1" stroke-dasharray="3 3"/>`
-    + `<circle cx="14" cy="14" r="2.4" fill="${accent}" opacity="0.88"/>`
-    + `<circle cx="42" cy="14" r="2.4" fill="${accent}" opacity="0.88"/>`
-    + `<path d="M28 11l1.2 3 3 1.2-3 1.2L28 19l-1.2-3-3-1.2 3-1.2Z" fill="${color}" opacity="0.7"/>`
+    + `<path d="M0 0h56v8c-4 0-6 14-14 14S32 8 28 8 22 22 14 22 4 8 0 8Z" fill="${fill}" fill-opacity="0.95" stroke="${color}" stroke-width="1.35"/>`
+    + `<path d="M2 6c4.2 0 6.2 12.2 12 12.2S21.8 6 28 6s8.2 12.2 14 12.2S49.8 6 54 6" fill="none" stroke="${color}" stroke-width="0.65" stroke-opacity="0.45" stroke-dasharray="1.8 2"/>`
+    + `<path d="M0 3.8h56" stroke="${accent}" stroke-width="0.95" stroke-dasharray="3 3"/>`
+    + `<circle cx="14" cy="14" r="2.6" fill="${accent}" opacity="0.88"/>`
+    + `<circle cx="14" cy="14" r="1" fill="${fill}" opacity="0.9"/>`
+    + `<circle cx="42" cy="14" r="2.6" fill="${accent}" opacity="0.88"/>`
+    + `<circle cx="42" cy="14" r="1" fill="${fill}" opacity="0.9"/>`
+    + `<circle cx="8" cy="10" r="1" fill="${color}" opacity="0.55"/>`
+    + `<circle cx="20" cy="10" r="1" fill="${color}" opacity="0.55"/>`
+    + `<circle cx="36" cy="10" r="1" fill="${color}" opacity="0.55"/>`
+    + `<circle cx="48" cy="10" r="1" fill="${color}" opacity="0.55"/>`
+    + `<path d="M28 10.6l1.3 3.1 3.1 1.3-3.1 1.3L28 19.4l-1.3-3.1-3.1-1.3 3.1-1.3Z" fill="${color}" opacity="0.72"/>`
+    + `<circle cx="28" cy="24.2" r="1.15" fill="${accent}" opacity="0.6"/>`
+    + `<circle cx="14" cy="25.2" r="1.3" fill="${fill}" stroke="${color}" stroke-width="0.65" opacity="0.9"/>`
+    + `<circle cx="42" cy="25.2" r="1.3" fill="${fill}" stroke="${color}" stroke-width="0.65" opacity="0.9"/>`
     + `</svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }

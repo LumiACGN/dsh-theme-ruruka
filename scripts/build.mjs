@@ -43,12 +43,16 @@ const ASSET_MAP = {
   mascotPlatinumCasting: 'assets/mascot/platinum-casting.webp',
   mascotPlatinumHappy: 'assets/mascot/platinum-happy.webp',
   mascotPlatinumDrag: 'assets/mascot/platinum-drag.webp',
+  mascotPlatinumShy: 'assets/mascot/platinum-shy.webp',
+  mascotPlatinumSleepy: 'assets/mascot/platinum-sleepy.webp',
 }
 const OPTIONAL_ASSET_MAP = {
   mascotShadowIdle: 'assets/mascot/shadow-idle.webp',
   mascotShadowCasting: 'assets/mascot/shadow-casting.webp',
   mascotShadowHappy: 'assets/mascot/shadow-happy.webp',
   mascotShadowDrag: 'assets/mascot/shadow-drag.webp',
+  mascotShadowShy: 'assets/mascot/shadow-shy.webp',
+  mascotShadowSleepy: 'assets/mascot/shadow-sleepy.webp',
 }
 for (const ed of ['duotone', 'manuscript', 'gothic']) {
   for (const art of PANEL_ART_KEYS) {

@@ -416,19 +416,21 @@ html[data-ruruka-phase="active"] .ruruka-stage-speedlines {
   opacity: 0.24;
 }
 
-/* Soft pastel center mana aura (replaces static constellation lines) */
+/* Soft pastel center mana aura & delicate outer vignette */
 .ruruka-stage-aura {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 58% 60% at 50% 52%, rgba(255, 183, 213, 0.16) 0%, rgba(168, 128, 232, 0.12) 44%, transparent 78%);
+    radial-gradient(ellipse 58% 60% at 50% 52%, rgba(255, 183, 213, 0.16) 0%, rgba(168, 128, 232, 0.12) 44%, transparent 78%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 64%, rgba(139, 108, 198, 0.08) 100%);
   transition: opacity 260ms ease;
 }
 
 html[data-ruruka-edition="gothic"] .ruruka-stage-aura {
   background:
-    radial-gradient(ellipse 58% 60% at 50% 52%, rgba(179, 157, 219, 0.20) 0%, rgba(129, 212, 250, 0.09) 44%, rgba(224, 48, 116, 0.07) 64%, transparent 82%);
+    radial-gradient(ellipse 58% 60% at 50% 52%, rgba(179, 157, 219, 0.20) 0%, rgba(129, 212, 250, 0.09) 44%, rgba(224, 48, 116, 0.07) 64%, transparent 82%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 62%, rgba(8, 5, 16, 0.34) 100%);
 }
 
 /* Rising pastel rainbow aurora triggered by magical keywords */

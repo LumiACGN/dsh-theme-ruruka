@@ -135,7 +135,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.9.0')
+  assert.equal(pkg.version, '1.0.0')
   assert.deepEqual(pkg.dsh?.client?.inject, [
     '@deepseek-ai/dsh-client-ui-theme',
     '@deepseek-ai/dsh-client-ui-layout',
@@ -255,6 +255,7 @@ async function run() {
       return '/' + ref
     },
   }
+  const docListeners = new Map()
   const sandbox = {
     Symbol, Object, Array, Map, Set, Math, Number, String, Boolean, JSON, Date, RegExp, Promise, Error, URL,
     encodeURIComponent,
@@ -266,7 +267,16 @@ async function run() {
       createElement: createMockElement,
       querySelector: (sel) => (sel.includes('data-windows-titlebar') ? htmlEl : (sel.includes('sidebarCol') ? mockSidebar : null)),
       querySelectorAll: (sel) => (sel === '[data-conversation-tabs]' ? [mockTabs] : []),
-      addEventListener() {}, removeEventListener() {},
+      addEventListener: (ev, fn) => {
+        if (!docListeners.has(ev)) docListeners.set(ev, new Set())
+        docListeners.get(ev).add(fn)
+      },
+      removeEventListener: (ev, fn) => docListeners.get(ev)?.delete(fn),
+      dispatchEvent: (ev) => {
+        const type = typeof ev === 'string' ? ev : ev?.type
+        for (const fn of [...(docListeners.get(type) || [])]) fn(ev)
+        return true
+      },
     },
     localStorage: {
       getItem: (k) => (fakeStorage.has(k) ? fakeStorage.get(k) : null),
@@ -384,9 +394,9 @@ async function run() {
 
   // Server-side package asset resolution matching DSH dsh-client-modules verbatim
   const pkgRequire = createRequire(path.join(ROOT, 'package.json'))
-  assert.equal(resolvedAssets.length, 50, `Expected 50 require.asset() entries, got ${resolvedAssets.length}`)
+  assert.equal(resolvedAssets.length, 54, `Expected 54 require.asset() entries, got ${resolvedAssets.length}`)
   const uniqueRefs = new Set(resolvedAssets)
-  assert.equal(uniqueRefs.size, 50, 'All 50 asset references must be unique')
+  assert.equal(uniqueRefs.size, 54, 'All 54 asset references must be unique')
   for (const ref of resolvedAssets) {
     assert.ok(ref.startsWith('plugins/@lumiacgn/dsh-theme-ruruka/assets/'), `Unexpected asset ref prefix: ${ref}`)
     const u = new URL('/' + ref, 'http://x')
@@ -395,7 +405,7 @@ async function run() {
     const resolvedFile = pkgRequire.resolve(`@lumiacgn/dsh-theme-ruruka/assets/${decodeURIComponent(assetSubPath)}`)
     assert.ok(fs.existsSync(resolvedFile), `Resolved asset file missing on disk: ${resolvedFile}`)
   }
-  console.log(`[PASS] All 50 require.asset() entries resolved via package.json ./assets/* export`)
+  console.log(`[PASS] All 54 require.asset() entries resolved via package.json ./assets/* export`)
 
   // Collapsed workspace live status resonance ("封印魔导书共鸣" Option A)
   const particleCanvas = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-particles-canvas'))
@@ -490,16 +500,27 @@ async function run() {
     data: { preset: 'dual', launcherMode: 'mascot', mascotTransformMode: 'auto', mascotForm: 'platinum' },
   }))
   loadedModule.exports.apply(mockCtx)
-  flushTimeouts()
   const activeLauncher = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-launcher'))
   const activeMascot = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-mascot'))
   assert.ok(activeLauncher && activeLauncher.hidden === true, 'Mascot mode must hide classic launcher')
   assert.ok(activeMascot && activeMascot.hidden === false, 'Mascot mode must display mascot')
   assert.equal(activeMascot.dataset.form, 'platinum')
   assert.equal(activeMascot.dataset.pose, 'idle')
+  flushTimeouts()
+  assert.equal(activeMascot.dataset.pose, 'sleepy', 'Flushed 75s idle timer must transition mascot to sleepy')
   assert.match(activeMascot.style.getPropertyValue('transform'), /^translate3d\(\d+px, \d+px, 0\)$/, 'Mascot must position via GPU translate3d()')
+  const mascotSizePx = parseInt(activeMascot.style.getPropertyValue('--rk-mascot-size'), 10)
+  assert.ok(Number.isFinite(mascotSizePx) && mascotSizePx >= 128, `Mascot --rk-mascot-size must be >= 128px, got ${activeMascot.style.getPropertyValue('--rk-mascot-size')}`)
   assert.equal(activeMascot.style.getPropertyValue('left'), '', 'Mascot must not write style.left')
   assert.equal(activeMascot.style.getPropertyValue('top'), '', 'Mascot must not write style.top')
+
+  // Verify visibilitychange pauses & resumes mascot animations cleanly
+  sandbox.document.hidden = true
+  sandbox.document.dispatchEvent('visibilitychange')
+  assert.equal(activeMascot.classList.contains('is-paused'), true, 'Hidden document must pause mascot via .is-paused')
+  sandbox.document.hidden = false
+  sandbox.document.dispatchEvent('visibilitychange')
+  assert.equal(activeMascot.classList.contains('is-paused'), false, 'Visible document must clear .is-paused')
 
   mockStatusMap = new Map([['s-1', { running: true }]])
   notifyWsStatus()
@@ -584,7 +605,7 @@ async function run() {
   assert.equal(activeRafs.size, 0)
   console.log('[PASS] Spotless teardown verified (0 layers, 0 panel listeners, 0 DOM nodes, 0 attrs, 0 timers, 0 rAFs)')
 
-  for (const key of ['duotone_butterfly', 'duotone_daily', 'duotone_pink', 'duotone_swing', 'duotone_sunset', 'duotone_nap', 'duotone_bun', 'duotone_glance', 'duotone_pop', 'bubbleChibi', 'centerStandee', 'mascotPlatinumIdle', 'mascotShadowIdle']) {
+  for (const key of ['duotone_butterfly', 'duotone_daily', 'duotone_pink', 'duotone_swing', 'duotone_sunset', 'duotone_nap', 'duotone_bun', 'duotone_glance', 'duotone_pop', 'bubbleChibi', 'centerStandee', 'mascotPlatinumIdle', 'mascotPlatinumShy', 'mascotPlatinumSleepy', 'mascotShadowIdle', 'mascotShadowShy', 'mascotShadowSleepy']) {
     assert.ok(bundleCode.includes(`"${key}"`), `Bundle must include asset key ${key}`)
   }
   assert.ok(!bundleCode.includes('[data-conversation-content] [class*="_markdown"]'), 'Must NOT match generic _markdown file icon nodes')
@@ -606,7 +627,7 @@ async function run() {
   assert.ok(!/(^|[,\s}])\[class\$=["']_root["']\]/.test(bundleCode), 'Must NOT introduce a global [class$="_root"] selector')
   assert.ok(!bundleCode.includes('[class*=\\"entry\\"]'), 'Must NOT use broad [class*="entry"] substring selector')
   assert.ok(!bundleCode.includes('[class*=\\"tabHost\\"]'), 'Must NOT use broad [class*="tabHost"] substring selector')
-  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-mascot', 'mascotTransformMode', 'ruruka-mascot-ring', 'ruruka-mascot-burst', 'mascotHasShadow', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait', '--rk-icon-grimoire-closed', '--rk-icon-grimoire-open', '--rk-icon-grimoire-burst', 'data-ruruka-book-flip', 'ruruka-grimoire-open', 'data-ruruka-group-state', 'data-ruruka-conv-header', 'ruruka-grimoire-casting', 'ruruka-grimoire-awaiting', 'ruruka-grimoire-done', 'sidebar-backdrop', 'ruruka-sb-watermark', 'ruruka-sb-bow', '--rk-sheet-watermark', 'ruruka-boot-lace', 'ruruka-boot-bg-speedlines', 'data-sidebar-right-open', 'filterTabActive', '_recommendation', '_entry', '_tabHost', '[data-plugin-rows]', '[data-plugin-bar]']) {
+  for (const token of ['"bubbleChibi"', '"centerStandee"', 'ruruka-mascot', 'mascotTransformMode', 'ruruka-mascot-ring', 'ruruka-mascot-burst', 'ruruka-mascot-zzz', 'is-paused', 'mascotHasShadow', 'ruruka-center-figure', 'ruruka-stage-aura', 'ruruka-magic-aurora', 'triggerMagicCast', 'triggerAurora', 'is-center-inner', 'data-ruruka-hide-ambient', '--rk-bubble-chibi', '--rk-bubble-watermark', '--rk-bubble-tail', 'data-ruruka-subtab', '--rk-subtab-bg', '--rk-subtab-surface', 'data-dsh-market-plugins-tab', 'ruruka-slot-spin', '--rk-icon-magic-circle', '--rk-icon-spell-done', '--rk-icon-spell-wait', '--rk-icon-grimoire-closed', '--rk-icon-grimoire-open', '--rk-icon-grimoire-burst', 'data-ruruka-book-flip', 'ruruka-grimoire-open', 'data-ruruka-group-state', 'data-ruruka-conv-header', 'ruruka-grimoire-casting', 'ruruka-grimoire-awaiting', 'ruruka-grimoire-done', 'sidebar-backdrop', 'ruruka-sb-watermark', 'ruruka-sb-bow', '--rk-sheet-watermark', 'ruruka-boot-lace', 'ruruka-boot-bg-speedlines', 'data-sidebar-right-open', 'filterTabActive', '_recommendation', '_entry', '_tabHost', '[data-plugin-rows]', '[data-plugin-bar]']) {
     assert.ok(bundleCode.includes(token), `Bundle must include ${token}`)
   }
   for (const tf of ['tokens-duotone.json', 'tokens-manuscript.json', 'tokens-gothic.json']) {
@@ -616,7 +637,7 @@ async function run() {
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Native asset refs, CSS minification guards, dead-code removal, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.9.0 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v1.0.0 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })
