@@ -117,7 +117,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '0.7.2')
+  assert.equal(pkg.version, '0.8.0')
   assert.deepEqual(pkg.dsh?.client?.inject, [
     '@deepseek-ai/dsh-client-ui-theme',
     '@deepseek-ai/dsh-client-ui-layout',
@@ -435,15 +435,32 @@ async function run() {
   notifyWsStatus()
   assert.equal(activeMascot.dataset.status, 'casting')
   assert.equal(activeMascot.dataset.pose, 'casting')
+  assert.equal(activeMascot.dataset.form, 'shadow', 'Combat auto-transform must switch to shadow during casting')
 
   mockStatusMap = new Map([['s-1', { pendingInteraction: { kind: 'question' } }]])
   notifyWsStatus()
   assert.equal(activeMascot.dataset.status, 'awaiting')
+  assert.equal(activeMascot.dataset.form, 'shadow', 'Combat auto-transform must stay shadow during awaiting')
 
   mockStatusMap = new Map([['s-1', { completionUnread: true, completionFailed: false }]])
   notifyWsStatus()
   assert.equal(activeMascot.dataset.status, 'done')
   assert.equal(activeMascot.dataset.pose, 'happy')
+  assert.equal(activeMascot.dataset.form, 'shadow', 'Mascot stays shadow during 4s calm debounce window')
+  flushTimeouts()
+  assert.equal(activeMascot.dataset.form, 'platinum', 'Flushed calm debounce timer must revert mascot back to platinum')
+
+  // Locked shadow mode must display shadow immediately even when idle
+  disposeEffect()
+  mockStatusMap = new Map()
+  fakeStorage.set('dsh-theme-ruruka:prefs:v4', JSON.stringify({
+    schemaVersion: 4,
+    data: { preset: 'dual', launcherMode: 'mascot', mascotTransformMode: 'shadow' },
+  }))
+  loadedModule.exports.apply(mockCtx)
+  flushTimeouts()
+  const shadowLockedMascot = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-mascot'))
+  assert.equal(shadowLockedMascot?.dataset.form, 'shadow', 'Shadow lock mode must stay in shadow form when idle')
 
   // Focus mode must safely hide mascot and restore classic launcher
   disposeEffect()
@@ -457,7 +474,7 @@ async function run() {
   const focusMascot = collectOwned(bodyEl).find((n) => n.classList.contains('ruruka-mascot'))
   assert.ok(focusLauncher && focusLauncher.hidden === false, 'Focus mode must restore classic launcher')
   assert.ok(focusMascot && focusMascot.hidden === true, 'Focus mode must hide mascot')
-  console.log('[PASS] Chibi mascot mode verified (platinum, casting/awaiting/done sync, focusMode fallback)')
+  console.log('[PASS] Dual-form chibi mascot verified (platinum↔shadow combat auto-transform, revert, shadow lock, focusMode fallback)')
 
   // Verify 1-click "native" official DSH restore mode completely unmounts skin layers & mascot
   fakeStorage.set('dsh-theme-ruruka:prefs:v4', JSON.stringify({ schemaVersion: 4, data: { preset: 'native', launcherMode: 'mascot' } }))
@@ -516,6 +533,11 @@ async function run() {
     const sample = fs.readFileSync(path.join(ROOT, `assets/mascot/platinum-${pose}.webp`)).toString('base64').slice(0, 64)
     assert.equal(bundleCode.split(sample).length - 1, 1, `platinum-${pose}.webp must be embedded once`)
   }
+  assert.ok(bundleCode.includes('"mascotHasShadow":true'), 'Bundle must automatically enable mascotHasShadow:true when all 4 shadow WebPs exist')
+  for (const pose of ['idle', 'casting', 'happy', 'drag']) {
+    const sample = fs.readFileSync(path.join(ROOT, `assets/mascot/shadow-${pose}.webp`)).toString('base64').slice(0, 64)
+    assert.equal(bundleCode.split(sample).length - 1, 1, `shadow-${pose}.webp must be embedded once`)
+  }
   assert.ok(!bundleCode.includes('ruruka-stage-constellation'), 'Static ruruka-stage-constellation must be removed')
   assert.ok(!bundleCode.includes('SVG_CENTER_CONSTELLATION'), 'Static SVG_CENTER_CONSTELLATION must be removed')
   assert.ok(!/(^|[,\s}])\[class\$=["']_root["']\]/.test(bundleCode), 'Must NOT introduce a global [class$="_root"] selector')
@@ -530,8 +552,8 @@ async function run() {
   }
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
-  console.log('[PASS] Single-instance 13-art + 4-mascot embedding, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v0.7.2 VERIFICATION CHECKS PASSED!')
+  console.log('[PASS] Single-instance 13-art + 8-mascot (dual-form) embedding, header ornament, subtab & magical status glyphs verified')
+  console.log('\nALL v0.8.0 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

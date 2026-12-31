@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (2026-12-31)
+
+- **解锁完整双形态 Q 版森亚露露卡看板娘（Phase B · 黑紫「奥秘·暗影天使」完整补齐）**：
+  - 新增精绘 4 态黑紫透明底 Q 版立绘（`shadow-idle.webp` / `shadow-casting.webp` / `shadow-happy.webp` / `shadow-drag.webp`，`280×280` RGBA WebP，合计 `91.4 KB`，`0` 残绿像素），还原黑金蝴蝶结、暗紫蝙蝠翼头冠与紫水晶泪滴、金色蝠翼护肩、心形领结宝石与暗紫魔杖；与白金 4 态轮廓像素级对齐，变身切换零抖动。
+  - **零代码改动热插拔激活**：构建自动开启 `mascotHasShadow: true`，完整解锁**作战自动变身**（日常闲置保持白金奥秘天使 → 任意工作区出现运行中 / 等待回答时伴随星环爆裂自动变身黑紫奥秘·暗影天使 → 平静 `4s` 后自动变回白金）、悬浮环 `✦` **手动一键变身**，以及设置抽屉 **常驻暗影** 锁定选项。
+  - **双形态校验升级**：`scripts/verify-plugin.mjs` 新增作战自动变身、冷静复原、常驻暗影锁定及 4 张暗影 WebP 单例内嵌断言。
+
 ## 0.7.2 (2026-12-30)
 
 - **修复插件页粘性顶栏透出滚动内容的问题**：`[data-plugin-bar]` / `.pageBarWorkspace` 依赖 `--dsw-alias-bg-base`（主题下为 `transparent`），导致滚动时详情预览图与按钮从顶栏背后透出。现保留原生 `position: sticky; top: 0;`，为其补上 `z-index: 12 !important` 与不透明的网点丝绸底色（`var(--rk-header-bg), var(--rk-paper)`），同时给其余面板页 `<header>` 补 `z-index: 10` 与 `var(--rk-paper)` 实色垫底。
