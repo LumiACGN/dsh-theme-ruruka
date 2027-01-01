@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2027-01-01)
+
+- **修复无未读会话却常驻 `done` 欢呼/绿光的根因**：在 `src/client/dom-chrome.js` 中收集所有 `subagentCatalog` 隐藏子智能体，在 `strayBest` 全局聚合时排除子智能体（含 `parentSessionId` / `parentId` / `isSubagent` / `kind === 'subagent'`）及已归档会话（`archived === true`），并忽略当前已打开会话的 `completionUnread`（子智能体运行态仍正常汇总到父会话）。
+- **取消常驻绿光并兼容当前会话完成庆祝**：移除 `data-status="done"` 的永久 `happy` 姿势与薄荷绿光晕锁定，改为在对话完成瞬间（同时覆盖当前会话 `casting -> idle` 与后台会话 `casting/awaiting -> done`）播放 **3.2 秒**暖樱粉鎏金星光庆祝（`.is-celebrating`），结束后自然恢复待机并正常触发 75s 闲置打盹。
+- **统一看板娘阶段动画互斥管理**：新增 `playStageAnim()` 互斥管理 `is-patted` / `is-celebrate` / `is-landing` / `is-hover-hop` / `is-wake` / `is-attentive`，避免悬停轻跳覆盖拍头或 5 连戳动画；拖拽开始时同步清理进行中的庆祝光晕与动画计时器。
+- **防回归测试**：`scripts/verify-plugin.mjs` 新增子智能体 `completionUnread` 不泄漏、当前会话 `casting -> idle` 庆祝与消退、及无永久 `[data-status="done"] .ruruka-mascot-sprite` 发光样式断言。
+
 ## 1.0.1 (2027-01-01)
 
 - **修复看板娘施法时脚下魔法阵覆盖脚部的层叠顺序问题**：为 `.ruruka-mascot-stage` 显式补充 `z-index: 2`，确保其内部立绘稳固位于脚下魔法阵（`.ruruka-mascot-aura`，`z-index: 1`）之上、变身光爆（`z-index: 3`）/ 星铃（`z-index: 4`）/ `Zzz` 与粒子（`z-index: 5`）之下，严格限定在 `.ruruka-mascot` 局部容器内，对其他界面元素零影响。

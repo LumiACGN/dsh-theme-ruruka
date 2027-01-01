@@ -161,21 +161,30 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
   let hasInitialPaint = false
   let preloadedImages = []
 
+  const STAGE_ANIMS = ['is-patted', 'is-celebrate', 'is-landing', 'is-hover-hop', 'is-wake', 'is-attentive']
+
   // Timer slots
   let revertTimer = 0
   let happyTimer = 0
-  let patTimer = 0
+  let stageAnimTimer = 0
   let morphTimer = 0
-  let hoverHopTimer = 0
-  let wakeTimer = 0
-  let attentiveTimer = 0
   let burstTimer = 0
   let bubbleTimer = 0
-  let landingTimer = 0
   let ringOpenTimer = 0
   let ringCloseTimer = 0
   let comboResetTimer = 0
   let sleepTimer = 0
+
+  function playStageAnim(cls, ms) {
+    stageAnimTimer = clearTimer(stageAnimTimer)
+    stage.classList.remove(...STAGE_ANIMS)
+    try { void stage.offsetWidth } catch { /* mock DOM */ }
+    stage.classList.add(cls)
+    stageAnimTimer = setTimer(() => {
+      stageAnimTimer = 0
+      stage.classList.remove(cls)
+    }, ms)
+  }
 
   // Drag tracking
   let pointerId = null
@@ -323,7 +332,6 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     if (poseOverride === 'shy') return 'shy'
     if (poseOverride === 'happy') return 'happy'
     if (currentStatus === 'casting') return 'casting'
-    if (currentStatus === 'done') return 'happy'
     if (isSleepy) return 'sleepy'
     return 'idle'
   }
@@ -373,11 +381,13 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
   function scheduleIdleSleep() {
     sleepTimer = clearTimer(sleepTimer)
     if (disposed || document.hidden || root.hidden) return
-    if (currentStatus !== 'idle' || isDragging || isHovering || poseOverride || isSleepy) return
+    const isCalm = currentStatus === 'idle' || currentStatus === 'done'
+    if (!isCalm || isDragging || isHovering || poseOverride || isSleepy) return
     sleepTimer = setTimer(() => {
       sleepTimer = 0
       if (disposed || document.hidden || root.hidden) return
-      if (currentStatus !== 'idle' || isDragging || isHovering || poseOverride) return
+      const stillCalm = currentStatus === 'idle' || currentStatus === 'done'
+      if (!stillCalm || isDragging || isHovering || poseOverride) return
       isSleepy = true
       applyVisuals()
     }, IDLE_SLEEP_MS)
@@ -388,11 +398,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     if (isSleepy) {
       isSleepy = false
       if (bounce) {
-        stage.classList.remove('is-wake')
-        wakeTimer = clearTimer(wakeTimer)
-        try { void stage.offsetWidth } catch { /* mock DOM */ }
-        stage.classList.add('is-wake')
-        wakeTimer = setTimer(() => stage.classList.remove('is-wake'), 420)
+        playStageAnim('is-wake', 420)
       }
       if (speak) say(pickRandom(DIALOGUE.wakeLines, lastLineIdx), 2400)
       applyVisuals()
@@ -519,28 +525,22 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
   }
 
   function triggerPatBounce() {
-    stage.classList.remove('is-patted')
-    patTimer = clearTimer(patTimer)
-    try { void stage.offsetWidth } catch { /* mock DOM */ }
-    stage.classList.add('is-patted')
-    patTimer = setTimer(() => {
-      stage.classList.remove('is-patted')
-    }, 400)
+    playStageAnim('is-patted', 400)
   }
 
   function triggerTemporaryPose(pose, ms, withCelebrate = false) {
     poseOverride = pose
     sleepTimer = clearTimer(sleepTimer)
     isSleepy = false
+    root.classList.toggle('is-celebrating', Boolean(withCelebrate))
     if (withCelebrate) {
-      stage.classList.remove('is-celebrate')
-      try { void stage.offsetWidth } catch { /* mock DOM */ }
-      stage.classList.add('is-celebrate')
+      playStageAnim('is-celebrate', 700)
     }
     happyTimer = clearTimer(happyTimer)
     applyVisuals()
     happyTimer = setTimer(() => {
       stage.classList.remove('is-celebrate')
+      root.classList.remove('is-celebrating')
       if (poseOverride === pose) poseOverride = ''
       applyVisuals()
       scheduleIdleSleep()
@@ -611,7 +611,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     const normalized = normalizeState(nextState)
     const prev = currentStatus
     currentStatus = normalized
-    if (normalized !== 'idle') {
+    if (normalized === 'casting' || normalized === 'awaiting' || normalized === 'error') {
       isSleepy = false
       sleepTimer = clearTimer(sleepTimer)
     }
@@ -620,7 +620,11 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
         say(pickRandom(DIALOGUE.casting, lastLineIdx), 2400)
       } else if (normalized === 'awaiting' && !root.hidden) {
         say(pickRandom(DIALOGUE.awaiting, lastLineIdx), 3000)
-      } else if ((prev === 'casting' || prev === 'awaiting') && normalized === 'done' && !root.hidden) {
+      } else if (
+        ((prev === 'casting' && (normalized === 'done' || normalized === 'idle'))
+          || (prev === 'awaiting' && normalized === 'done'))
+        && !root.hidden
+      ) {
         triggerCelebrate(3200)
         spawnSparks(6, { preferHearts: true })
         say(pickRandom(DIALOGUE.done, lastLineIdx), 2900)
@@ -676,7 +680,6 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     comboResetTimer = clearTimer(comboResetTimer)
     comboResetTimer = setTimer(() => { comboCount = 0 }, 2400)
     sfx?.play('ui-click')
-    triggerPatBounce()
     if (comboCount >= 5) {
       comboCount = 0
       triggerBurst()
@@ -685,6 +688,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
       say(pickRandom(DIALOGUE.comboLines, lastLineIdx), 3000)
       return
     }
+    triggerPatBounce()
     if (wasSleepy) {
       triggerTemporaryPose('shy', 2100)
       spawnSparks(3, { preferHearts: true })
@@ -712,11 +716,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     const now = Date.now()
     if (!isDragging && !isPeek && now - lastHoverSparkTime >= HOVER_SPARK_COOLDOWN_MS) {
       lastHoverSparkTime = now
-      stage.classList.remove('is-hover-hop')
-      hoverHopTimer = clearTimer(hoverHopTimer)
-      try { void stage.offsetWidth } catch { /* mock DOM */ }
-      stage.classList.add('is-hover-hop')
-      hoverHopTimer = setTimer(() => stage.classList.remove('is-hover-hop'), 380)
+      playStageAnim('is-hover-hop', 380)
       spawnSparks(3)
     }
     if (isPeek) applyVisuals()
@@ -788,6 +788,10 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
       isPeek = false
       isSleepy = false
       sleepTimer = clearTimer(sleepTimer)
+      happyTimer = clearTimer(happyTimer)
+      stageAnimTimer = clearTimer(stageAnimTimer)
+      stage.classList.remove(...STAGE_ANIMS)
+      root.classList.remove('is-celebrating')
       poseOverride = 'drag'
       root.classList.add('is-dragging')
       root.classList.remove('is-ring-open')
@@ -843,11 +847,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     applyVisuals()
     scheduleIdleSleep()
 
-    stage.classList.remove('is-landing')
-    landingTimer = clearTimer(landingTimer)
-    try { void stage.offsetWidth } catch { /* mock DOM */ }
-    stage.classList.add('is-landing')
-    landingTimer = setTimer(() => stage.classList.remove('is-landing'), 380)
+    playStageAnim('is-landing', 380)
   }
 
   const onContextMenu = (e) => {
@@ -873,11 +873,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     const wasSleepy = isSleepy
     wakeUp({ bounce: wasSleepy, speak: wasSleepy })
     if (!wasSleepy && currentStatus === 'idle' && !isDragging && !poseOverride) {
-      stage.classList.remove('is-attentive')
-      attentiveTimer = clearTimer(attentiveTimer)
-      try { void stage.offsetWidth } catch { /* mock DOM */ }
-      stage.classList.add('is-attentive')
-      attentiveTimer = setTimer(() => stage.classList.remove('is-attentive'), 380)
+      playStageAnim('is-attentive', 380)
     }
   }
 
@@ -912,6 +908,7 @@ export function createMascot({ assets, prefs, settingsPanel, sfx }) {
     } else {
       sleepTimer = clearTimer(sleepTimer)
       root.classList.remove('is-ring-open')
+      root.classList.remove('is-celebrating')
       bubble.classList.remove('is-visible')
     }
   }

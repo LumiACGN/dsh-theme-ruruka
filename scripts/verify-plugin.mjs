@@ -135,7 +135,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '1.0.1')
+  assert.equal(pkg.version, '1.0.2')
   assert.deepEqual(pkg.dsh?.client?.inject, [
     '@deepseek-ai/dsh-client-ui-theme',
     '@deepseek-ai/dsh-client-ui-layout',
@@ -537,9 +537,31 @@ async function run() {
   notifyWsStatus()
   assert.equal(activeMascot.dataset.status, 'done')
   assert.equal(activeMascot.dataset.pose, 'happy')
+  assert.equal(activeMascot.classList.contains('is-celebrating'), true, 'Mascot must glow celebrating immediately on awaiting->done')
   assert.equal(activeMascot.dataset.form, 'shadow', 'Mascot stays shadow during 4s calm debounce window')
   flushTimeouts()
   assert.equal(activeMascot.dataset.form, 'platinum', 'Flushed calm debounce timer must revert mascot back to platinum')
+  assert.equal(activeMascot.classList.contains('is-celebrating'), false, 'Celebration glow must clear after timer completes')
+  assert.notEqual(activeMascot.dataset.pose, 'happy', 'Mascot must not stay frozen in happy pose when done persists')
+
+  // Hidden subagent completionUnread must NOT leak into global done state
+  mockStatusMap = new Map([['s-child', { completionUnread: true, completionFailed: false }]])
+  notifyWsStatus()
+  assert.equal(activeMascot.dataset.status, 'idle', 'Hidden subagent completionUnread must not pin mascot status to done')
+  assert.equal(mockWsRow.getAttribute('data-ruruka-group-state'), null, 'Hidden subagent completionUnread must not pin collapsed workspace to done')
+
+  // Active-chat completion (casting -> idle) must still celebrate briefly and clear cleanly
+  mockStatusMap = new Map([['s-1', { running: true }]])
+  notifyWsStatus()
+  assert.equal(activeMascot.dataset.status, 'casting')
+  mockStatusMap = new Map()
+  notifyWsStatus()
+  assert.equal(activeMascot.dataset.status, 'idle')
+  assert.equal(activeMascot.dataset.pose, 'happy', 'Active-chat casting->idle must trigger brief happy celebration')
+  assert.equal(activeMascot.classList.contains('is-celebrating'), true, 'Active-chat casting->idle must toggle .is-celebrating')
+  flushTimeouts()
+  assert.equal(activeMascot.classList.contains('is-celebrating'), false, 'Active-chat celebration glow must clear after timer completes')
+  assert.notEqual(activeMascot.dataset.pose, 'happy', 'Active-chat celebration pose must relax after timer completes')
 
   // Locked shadow mode must display shadow immediately even when idle
   disposeEffect()
@@ -635,10 +657,12 @@ async function run() {
     assert.ok(!String(tokens['--dsw-specific-guide-hero']).includes('255, 255, 255'), `${tf} --dsw-specific-guide-hero must not be invisible white`)
   }
   assert.ok(/\.ruruka-mascot-stage\{[^}]*z-index:2\b/.test(bundleCode), '.ruruka-mascot-stage must set z-index: 2 so under-foot aura stays behind mascot feet')
+  assert.ok(!bundleCode.includes('[data-status="done"] .ruruka-mascot-sprite'), 'Must not apply permanent done green halo on mascot sprite')
+  assert.ok(bundleCode.includes('.ruruka-mascot.is-celebrating .ruruka-mascot-sprite'), 'Must scope celebration halo to temporary .is-celebrating class')
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Native asset refs, CSS minification guards, dead-code removal, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v1.0.1 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v1.0.2 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })

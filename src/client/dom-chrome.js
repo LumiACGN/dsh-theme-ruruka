@@ -329,6 +329,15 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
         }
       }
 
+      const subagentIds = new Set()
+      for (const proj of Object.values(projections)) {
+        const children = proj?.values?.subagentCatalog
+        if (!Array.isArray(children)) continue
+        for (const ch of children) {
+          if (ch?.id) subagentIds.add(ch.id)
+        }
+      }
+
       const stateCache = new Map()
       const stateForSession = (id) => {
         if (stateCache.has(id)) return stateCache.get(id)
@@ -356,7 +365,7 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
             }
           }
           if (running) res = 'casting'
-          else if (st?.completionUnread === true) res = st?.completionFailed === true ? 'error' : 'done'
+          else if (id !== currentId && st?.completionUnread === true) res = st?.completionFailed === true ? 'error' : 'done'
         }
         stateCache.set(id, res)
         if (res) sessionStates.set(`session:${id}`, res)
@@ -379,7 +388,9 @@ export function createDomChrome({ ctx, assets, prefs, themeEngine, backdrop, par
 
       let strayBest = ''
       for (const id of ids) {
-        if (!byId[id] || accounted.has(id)) continue
+        const s = byId[id]
+        if (!s || accounted.has(id)) continue
+        if (subagentIds.has(id) || s.parentSessionId || s.parentId || s.isSubagent || s.kind === 'subagent' || s.archived === true) continue
         strayBest = pickBest(strayBest, stateForSession(id))
       }
       if (strayBest) groupStates.set('workspace:', strayBest)
