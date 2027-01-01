@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (2027-01-01)
+
+- **修复看板娘施法时脚下魔法阵覆盖脚部的层叠顺序问题**：为 `.ruruka-mascot-stage` 显式补充 `z-index: 2`，确保其内部立绘稳固位于脚下魔法阵（`.ruruka-mascot-aura`，`z-index: 1`）之上、变身光爆（`z-index: 3`）/ 星铃（`z-index: 4`）/ `Zzz` 与粒子（`z-index: 5`）之下，严格限定在 `.ruruka-mascot` 局部容器内，对其他界面元素零影响。
+- **防回归校验**：`scripts/verify-plugin.mjs` 新增 `.ruruka-mascot-stage` 的 `z-index: 2` 产物断言。
+
 ## 1.0.0 (2027-01-01)
 
 - **Q 版双形态看板娘 `512×512` 高清重绘与 6 态扩充**：

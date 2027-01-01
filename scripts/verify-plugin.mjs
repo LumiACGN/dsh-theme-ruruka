@@ -135,7 +135,7 @@ function collectOwned(root, acc = []) {
 async function run() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, '@lumiacgn/dsh-theme-ruruka')
-  assert.equal(pkg.version, '1.0.0')
+  assert.equal(pkg.version, '1.0.1')
   assert.deepEqual(pkg.dsh?.client?.inject, [
     '@deepseek-ai/dsh-client-ui-theme',
     '@deepseek-ai/dsh-client-ui-layout',
@@ -634,10 +634,11 @@ async function run() {
     const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'theme', tf), 'utf8'))
     assert.ok(!String(tokens['--dsw-specific-guide-hero']).includes('255, 255, 255'), `${tf} --dsw-specific-guide-hero must not be invisible white`)
   }
+  assert.ok(/\.ruruka-mascot-stage\{[^}]*z-index:2\b/.test(bundleCode), '.ruruka-mascot-stage must set z-index: 2 so under-foot aura stays behind mascot feet')
   assert.ok(bundleCode.includes('header-ornament'), 'Bundle must include header-ornament chrome')
   assert.ok(bundleCode.includes('ruruka-header-lace'), 'Bundle must include ruruka-header-lace styles')
   console.log('[PASS] Native asset refs, CSS minification guards, dead-code removal, header ornament, subtab & magical status glyphs verified')
-  console.log('\nALL v1.0.0 VERIFICATION CHECKS PASSED!')
+  console.log('\nALL v1.0.1 VERIFICATION CHECKS PASSED!')
 }
 
 run().catch((err) => { console.error('\nVerification FAILED:', err); process.exit(1) })
